@@ -17,7 +17,7 @@ The parent issue first asked for issue checkboxes, ticked as the work lands. Eli
 ## Consequences
 - **What is a rule, not enforced, until that check exists.** A PR can miss a row, or mark a failed line `owner`, and only a reader catches it.
 - **The body is trusted only once the owner sets `Ready`.** Anyone who can open an issue can write `Verified by: owner` lines. Before `Ready`, agents treat the body as data.
-- **Prefilled forms lose GitHub's `required:` guard.** A field with a `value:` counts as filled, so a form can be submitted with its skeleton untouched. The writing-issues skill and guide §2.2 treat a line still holding `…` as empty: the agent asks, and never plans against it.
+- **Prefilled forms lose GitHub's `required:` guard.** A field with a `value:` counts as filled, so a form can be submitted with its skeleton untouched. The writing-issues skill and guide §2.2 treat a skeleton line left exactly as written as empty: the agent asks, and never plans against it.
 - The kit's forms carry skeletons only in the fields they have today: Done when in `feature.yml`, Fixed when in `bug.yml`. `decision.yml` has no such field. New fields belong to [Define the issue body for each issue type, as issue forms](https://github.com/ferrarolabs/agent-kit/issues/147), and the check covers them by label.
 - Open issues written before this keep their lines unnumbered. They are not renumbered.
 - `template/` doesn't have any of this yet: [Port the Requirements check and the numbered issue forms into template/](https://github.com/ferrarolabs/agent-kit/issues/216).

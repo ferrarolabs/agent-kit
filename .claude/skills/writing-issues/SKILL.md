@@ -67,7 +67,7 @@ Copy `templates/<type>.md` and fill it in. Keep its sections, in its order, and 
 - **Self-contained.** No "as discussed", no reference to this conversation. Every project term is explained in the line where it first appears.
 - **Problem before solution.** The Problem names no solution, so the Goal can be challenged.
 - **One requirement, one test.** Each functional requirement is one *Given / When / Then*, followed by *Verified by:* and how.
-- **Every checkable line has an ID**, `- **FR1** · …`, with the rules in [reference.md §3](reference.md#3-writing-rules-in-detail). A skeleton line left as written, still holding `…`, counts as empty: fill it, or put the point under Open questions.
+- **Every checkable line has an ID**, `- **FR1** · …`, with the rules in [reference.md §3](reference.md#3-writing-rules-in-detail). A skeleton line left exactly as the template wrote it counts as empty: fill it, write `None: <reason>` when the section has nothing to prove, or put the point under Open questions.
 - **Numbers, not adjectives.** Every non-functional requirement has one: "under 2 s on a mid-range phone", not "fast".
 - **An example where behaviour isn't obvious**: a real input and its expected output.
 - **Assumptions are marked** as `Assumption:` in the line they shape.

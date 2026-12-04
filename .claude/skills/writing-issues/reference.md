@@ -56,7 +56,8 @@ Every case below that applies to the work and isn't settled yet is one question.
 ## 3. Writing rules in detail
 - **Given / When / Then.** *Given* is the starting state. *When* is one event or action. *Then* is one observable result. Two results are two requirements.
 - **IDs.** Every checkable line is a list item that starts with its ID in bold, then ` · `: `- **FR1** · …`. Prefixes: `FR` (Functional requirements), `NFR` (Non-functional requirements), `R` (Requirements), `D` (Done when). Numbers restart per prefix. The PR's requirements table lists each ID ([issue structure](../../../docs/issue-structure.md#ids-of-checkable-lines)).
-- **Verified by** ends every FR, NFR and R line; it is optional on a D line. Its value is `test` (an automated test), `e2e` (the agent uses the result as a user would and records what it saw) or `owner` (only the owner can check it: a device, a real account, production), then how: the test's name, the command, or what to look at.
+- **Verified by** ends every FR, NFR and R line; it is optional on a D line. Its value is `test` (an automated test), `e2e` (the agent uses the result as a user would and records what it saw) or `owner` (only the owner can check it: a device, a real account, production), then ` — ` and how: the test's name, the command, or what to look at.
+- **A section with nothing to prove** holds one line, `None: <reason>`, instead of an ID line. A skeleton line is never kept just to fill the section.
 - **IDs are never renumbered.** A new line takes the next free number.
 - **A dropped line stays**, struck: `~~FR3~~ dropped: <reason>`. Its ID is never reused.
 - **Assumptions** are written in the line they shape, starting with `Assumption:`. The owner confirms them, or they stay in Open questions.

@@ -49,7 +49,7 @@ After `Ready`, the body is frozen: only the owner changes it.
 ### 2.2 Ready → the plan
 The owner sets Stage `Ready`. An agent takes the issue, sets `Working`, reads the body and drafts the technical plan.
 
-A checkable line still holding its skeleton (`…`), or with no ID, counts as empty: a form filled in by hand can be submitted that way. The agent never plans against it. It asks on the issue and sets `Asking` ([§2.4](#24-the-plan-verdict)).
+A checkable line left exactly as the template or form wrote it, or with no ID, counts as empty: a form filled in by hand can be submitted that way. The agent never plans against it. It asks on the issue and sets `Asking` ([§2.4](#24-the-plan-verdict)).
 
 Then **refuters**, agents in parallel on a clean context, one per area, try to break the draft. Each is a subagent in `.claude/agents/` ([ADR 0031](../decisions/0031-plan-refuters-are-kit-agents-one-per-area.md)):
 
@@ -131,11 +131,11 @@ Only when §2.5 and §2.6 are all met, the agent opens the PR from the repo's PR
 - what the owner should look at, for the review level, and where to read it: "the latest comment marked Review level". No value and no link: the comment holds them;
 - the learn note ([ADR 0013](../decisions/0013-every-feature-pr-ships-a-learn-note.md)).
 
-**The requirements table** is the gate ([ADR 0035](../decisions/0035-the-prs-requirements-table-is-the-gate.md)). A section headed `## Requirements met`, with a table whose columns are `ID | Evidence | Result`, one row per ID of the issue ([the IDs](../issue-structure.md#ids-of-checkable-lines)). `owner` rows come first, so the owner sees at once what is left to do. A struck ID gets no row. Result is one of:
+**The requirements table** is the gate ([ADR 0035](../decisions/0035-the-prs-requirements-table-is-the-gate.md)). A section headed `## Requirements met`, with a table whose columns are `ID | Evidence | Result`, one row per ID of the issue ([the IDs](../issue-structure.md#ids-of-checkable-lines)). `owner` rows come first, so the owner sees at once what is left to do; the others follow in the issue's order. A struck ID gets no row. Result is one of:
 
 | Result | When | Evidence |
 |---|---|---|
-| `pass` | The line was checked and holds | A test name, a log line or a screenshot link |
+| `pass` | The line was checked and holds | A test name, a log line or a screenshot link; for an `e2e` line, what the agent did and saw |
 | `owner` | Only for a line whose *Verified by* is `owner` | What the owner checks, and how |
 | `fail` | Tried and failed. A PR is not opened with one, but the check names it | What failed |
 
@@ -147,6 +147,7 @@ Evidence never holds a token, a secret or a path outside the repo. Until [the ja
 |---|---|---|
 | D2 | Open the board on a phone; the column shows | owner |
 | FR1 | `capture.test.js` › "saves the take" | pass |
+| FR2 | e2e: tapped Record with no microphone; saw "Allow the microphone" | pass |
 | NFR1 | `capture.test.js` › "under 2 s": 1.4 s | pass |
 | D1 | CI run green on the PR | pass |
 ```

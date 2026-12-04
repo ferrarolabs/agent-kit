@@ -22,7 +22,7 @@ body:
     id: done-when
     attributes:
       label: Done when
-      description: "Replace the skeleton before submitting. One observable proof per line, numbered D1, D2; a check only the owner can do after the build ends with `Verified by: owner` and how."
+      description: "Replace the skeleton before submitting. One observable proof per line, numbered D1, D2; for a check only the owner can do after the build, end the line with `Verified by: owner` and how."
       value: |
         - **D1** · … runs green on the real repo
         - **D2** · … runs red on a broken copy

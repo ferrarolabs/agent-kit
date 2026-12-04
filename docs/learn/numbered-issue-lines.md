@@ -39,7 +39,7 @@ function prefixListErrors(where, got) {
 ```
 
 ### 4. `placeholder:` versus `value:` in an issue form
-In a GitHub issue form, `placeholder:` is grey hint text: it vanishes on submit. `value:` is real text in the box, and it stays in the body. The skeleton must reach the issue, so it uses `value:`. The price: GitHub's `required: true` now passes a field nobody touched, because it isn't empty. So the description starts with "Replace the skeleton before submitting", and guide §2.2 treats a line still holding `…` as empty: the agent asks instead of planning against it.
+In a GitHub issue form, `placeholder:` is grey hint text: it vanishes on submit. `value:` is real text in the box, and it stays in the body. The skeleton must reach the issue, so it uses `value:`. The price: GitHub's `required: true` now passes a field nobody touched, because it isn't empty. So the description starts with "Replace the skeleton before submitting", and guide §2.2 treats a line left exactly as the form wrote it as empty: the agent asks instead of planning against it.
 
 ### 5. A check must fail when there is nothing to check
 A first draft checked "every form field whose label has a prefix". Delete the Done when field and that loop has nothing to visit, so it passes. A refuter caught it. `FORM_EXPECT` lists what each form must carry at least, and a form read as no field at all is an error. When you write a check, ask what happens when its input is empty.

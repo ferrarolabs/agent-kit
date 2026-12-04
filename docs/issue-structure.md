@@ -74,11 +74,11 @@ Every line an agent must prove is a list item that starts with its ID in bold: `
 | Done when | `D` | every type |
 
 - **The format.** The ID, in bold, then ` · ` and the line. Numbers restart per prefix: an issue can have FR1 and NFR1. Example: `- **NFR2** · Under 2 s on a mid-range phone · Verified by: test — capture.test.js`.
-- **Verified by** ends every FR, NFR and R line; it is optional on a D line. Its value is `test` (an automated test), `e2e` (the agent uses the result as a user would and records what it saw) or `owner` (only the owner can check it: a device, a real account, production), then how.
+- **Verified by** ends every FR, NFR and R line; it is optional on a D line. Its value is `test` (an automated test), `e2e` (the agent uses the result as a user would and records what it saw) or `owner` (only the owner can check it: a device, a real account, production), then ` — ` and how.
 - **IDs are never renumbered.** A new line takes the next free number.
 - **A dropped line stays**, struck: `~~FR3~~ dropped: <reason>`. Its ID is never reused, and the PR gives it no row.
 
-The templates and the kit's issue forms hold a skeleton line for each section with a prefix. A skeleton line left as written, still holding `…`, counts as empty. `scripts/check/issue-bodies.js` keeps this table equal to the one in its code, and checks every template and form for its skeleton.
+The templates and the kit's issue forms hold a skeleton line for each section with a prefix. A skeleton line left exactly as the template or form wrote it counts as empty. `scripts/check/issue-bodies.js` keeps this table equal to the one in its code, and checks every template and form for its skeleton.
 
 ## 3. Issue fields
 
