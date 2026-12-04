@@ -11,7 +11,7 @@ A harness piece is anything that shapes how agents work: rules, permissions, hoo
 - **Proven:** the PR or issue where it was merged and, for a check, seen failing. *No* means it isn't ready for `template/`.
 - **Template:** where it goes, or went, in `template/`. *Ported* or *to port*.
 
-Checked against jamly `dev` at `35b6077` (2026-11-01). Every harness merge since `6e28048` is ported: [jamly#33](https://github.com/ferrarolabs/jamly/pull/33) (every force-push spelling denied, [agent-kit#121](https://github.com/ferrarolabs/agent-kit/issues/121)) and [jamly#31](https://github.com/ferrarolabs/jamly/pull/31) (command log). [jamly#29](https://github.com/ferrarolabs/jamly/pull/29) (board doc and labels) is checked below.
+Checked against jamly `dev` at `6ed9528` (2026-12-04). Every harness merge since `6e28048` is ported or checked: [jamly#33](https://github.com/ferrarolabs/jamly/pull/33) (every force-push spelling denied, [agent-kit#121](https://github.com/ferrarolabs/agent-kit/issues/121)), [jamly#31](https://github.com/ferrarolabs/jamly/pull/31) (command log), and [jamly#44](https://github.com/ferrarolabs/jamly/pull/44) and [jamly#47](https://github.com/ferrarolabs/jamly/pull/47) (the user pass, below). [jamly#29](https://github.com/ferrarolabs/jamly/pull/29) (board doc and labels) is checked below. [jamly#36](https://github.com/ferrarolabs/jamly/pull/36) only links the kit's model policy from jamly's `CLAUDE.md`: nothing to port.
 
 ## Contract and conventions
 
@@ -58,6 +58,20 @@ Checked against jamly `dev` at `35b6077` (2026-11-01). Every harness merge since
 | Piece on jamly | Scope | Proven | Template | Notes |
 |---|---|---|---|---|
 | `.claude/hooks/command-log.js` + its test, the `hooks` block in `.claude/settings.json`, `.claude/logs/` gitignored | generic | [jamly#31](https://github.com/ferrarolabs/jamly/pull/31): a real session logged ok, failed, denied and redacted commands, and upserted the comment; each of the 11 redaction patterns seen failing (D58) | `.claude/hooks/command-log.js` · ported | The kit's test uses `node:test`, jamly's uses Jest ([ADR 0020](decisions/0020-template-hooks-tested-with-node-test.md)). Same cases. Comment examples made generic |
+
+## User pass
+
+The pass before a PR with a user-visible change: a separate agent that read only the issue uses it in the running app ([ADR 0034](decisions/0034-the-user-pass-is-ported-as-a-contract.md)). The kit holds the contract, not the tech: the rules, the declared file and what a project's `as-user` command must do. Each project writes its own tools; jamly's are the references.
+
+| Piece on jamly | Scope | Proven | Template | Notes |
+|---|---|---|---|---|
+| `.claude/skills/use-as-user/SKILL.md` | split | [jamly#47](https://github.com/ferrarolabs/jamly/pull/47) (D63): three planted bugs found on the third brief revision, and a clean run | `.claude/skills/use-as-user/SKILL.md` · ported | Generic: when, the gate, the contract, start a pass, read the result, decide each finding, re-runs, before posting, the PR. jamly-only: its command, folders, owner, and the "no band" order, now in the declared file. New in the kit: the gate on a proven guard, and screenshots always looked at before posting (Elia, on [issue 209](https://github.com/ferrarolabs/agent-kit/issues/209)) |
+| `.claude/skills/use-as-user/pass-agent.md` | split | [jamly#47](https://github.com/ferrarolabs/jamly/pull/47) | `.claude/skills/use-as-user/pass-agent.md` · ported | Tool calls became the declared helpers, by role. jamly's quirks (one theme, "no band" first) go in the declared file's `notes` |
+| `.claude/agents/use-as-user-pass.md` | generic | [jamly#47](https://github.com/ferrarolabs/jamly/pull/47) | `.claude/agents/use-as-user-pass.md` · ported | Same tools and model, checked exactly by `scripts/check/template.js` |
+| `e2e/viewports.json` | split | [jamly#44](https://github.com/ferrarolabs/jamly/pull/44) | `.claude/use-as-user.json` · ported | The kit's declared file holds every project value, not only the viewports. jamly moves to it in [jamly runs the user pass from the kit's declared file](https://github.com/ferrarolabs/agent-kit/issues/210) |
+| `scripts/as-user.js` and `e2e/fixtures.ts` (the `as-user` command) | jamly | [jamly#44](https://github.com/ferrarolabs/jamly/pull/44) | — | Web build, Supabase test account, Playwright. The kit states what the command must do ([the contract](../template/.claude/skills/use-as-user/SKILL.md#3-the-as-user-contract)); reference: [as-user.js](https://github.com/ferrarolabs/jamly/blob/6ed9528be74efd5957ef2ae195b04026bf6968c1/scripts/as-user.js) |
+| `.claude/hooks/use-as-user-guard.js` + its test | jamly | [jamly#47](https://github.com/ferrarolabs/jamly/pull/47): the live probe showed frontmatter hooks skipped under `claude -p`, so it is keyed on `agent_type` in `settings.json` | — | Its paths, command and spec scan are jamly's, and a generic guard is proven nowhere (ADR 0001). The skill says what a guard must enforce and gates the pass on one. Reference: [use-as-user-guard.js](https://github.com/ferrarolabs/jamly/blob/6ed9528be74efd5957ef2ae195b04026bf6968c1/.claude/hooks/use-as-user-guard.js) |
+| `.claude/skills/use-as-user/check-post.js` + its test | jamly | [jamly#47](https://github.com/ferrarolabs/jamly/pull/47) | — | Its secret patterns are jamly's. The declared file names a project's own `postCheck`. Reference: [check-post.js](https://github.com/ferrarolabs/jamly/blob/6ed9528be74efd5957ef2ae195b04026bf6968c1/.claude/skills/use-as-user/check-post.js) |
 
 ## Built in the kit first
 A piece built in agent-kit, because agent-kit is the real project that proves it. The kit holds the original; jamly gets a copy by PR, and `template/` follows once jamly has used it ([ADR 0030](decisions/0030-every-issue-is-written-with-one-procedure.md)).

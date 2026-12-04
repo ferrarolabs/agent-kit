@@ -1,0 +1,23 @@
+{
+  "userFacing": true,
+  "primary": "phone",
+  "viewports": [
+    { "name": "phone", "width": 390, "height": 844 },
+    { "name": "tablet-portrait", "width": 820, "height": 1180 },
+    { "name": "tablet-landscape", "width": 1180, "height": 820 },
+    { "name": "desktop-small", "width": 1366, "height": 768 },
+    { "name": "desktop-fhd", "width": 1920, "height": 1080 },
+    { "name": "tv-4k", "width": 3840, "height": 2160 }
+  ],
+  "command": "<the command, without its argument: a spec or the run folder is appended>",
+  "testFolder": "<the folder the pass agent may read: the helpers and one example spec>",
+  "runFolder": "<the folder it writes its specs and screenshots to; git-ignored>",
+  "helpers": {
+    "viewport": "<the exported name of the helper that sets a declared viewport, by its name>",
+    "shot": "<the exported name of the helper that saves a screenshot under the run folder>",
+    "failRequest": "<the exported name of the helper that makes a matching request fail, offline or with a server error; or null>"
+  },
+  "owner": "<the owner's GitHub login, without @>",
+  "postCheck": "<a command that reads text on stdin and exits non-zero to refuse a secret; or null>",
+  "notes": ["<a quirk of this project the pass agent must know, or remove this line>"]
+}

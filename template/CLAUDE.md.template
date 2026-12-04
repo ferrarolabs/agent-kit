@@ -63,7 +63,9 @@ an issue.
   Post the plan as a comment on the issue before any code, set `Asking` and stop.
   Resume when the owner sets `Ready` again, and do what their last comment says.
   Every change of plan is a new comment. Open the PR only when every "Done when" is
-  met and you've used the result as a user would; no steps for the owner in it.
+  met and you've used the result as a user would
+  ([use-as-user skill](.claude/skills/use-as-user/SKILL.md)); no steps for the owner
+  in it.
 - **Product questions stop you: ask on the issue, not in a PR.** If the issue doesn't
   settle a product choice (scope, wording, who sees what), or only the owner can
   unblock it, don't guess: comment on the issue with the problem and the one thing
