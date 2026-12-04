@@ -21,7 +21,8 @@
 <!-- What the fix must not change. -->
 
 ## Done when
-<!-- First line: the regression test, as Given … When … Then …, seen failing before the fix. Each line checkable. -->
+<!-- D1 is the regression test, seen failing before the fix. Each line checkable, numbered D1, D2. Replace the skeleton. -->
+- **D1** · Given … When … Then … · Verified by: test — …
 
 ## Open questions
 <!-- Only while questions are parked: one per line, each with the recommended answer. Remove the section when it is empty. -->

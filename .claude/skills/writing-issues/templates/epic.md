@@ -15,7 +15,8 @@
 <!-- What this will not do. Rejected reframes, with the owner's reason. -->
 
 ## Done when
-<!-- All sub-issues are closed, plus what proves the Goal as a whole. Each line checkable. -->
+<!-- All sub-issues are closed, plus what proves the Goal as a whole. Each line checkable, numbered D1, D2. Replace the skeleton. -->
+- **D1** · …
 
 ## Open questions
 <!-- Only while questions are parked: one per line, each with the recommended answer. Remove the section when it is empty. -->

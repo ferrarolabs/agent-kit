@@ -49,6 +49,8 @@ After `Ready`, the body is frozen: only the owner changes it.
 ### 2.2 Ready → the plan
 The owner sets Stage `Ready`. An agent takes the issue, sets `Working`, reads the body and drafts the technical plan.
 
+A checkable line still holding its skeleton (`…`), or with no ID, counts as empty: a form filled in by hand can be submitted that way. The agent never plans against it. It asks on the issue and sets `Asking` ([§2.4](#24-the-plan-verdict)).
+
 Then **refuters**, agents in parallel on a clean context, one per area, try to break the draft. Each is a subagent in `.claude/agents/` ([ADR 0031](../decisions/0031-plan-refuters-are-kit-agents-one-per-area.md)):
 
 | Area | Agent | Looks for |
@@ -117,7 +119,7 @@ Tests are written from the requirements, not from the code ([PLAN §4](../PLAN.m
 ### 2.6 E2E as a real user
 Last, an agent uses the result as a real user would ([Before the PR, the agent uses the feature](https://github.com/ferrarolabs/agent-kit/issues/92)). It plays the stakeholder: does it solve the **original problem**? Is it right functionally, non-functionally, in design, in its real environment?
 
-That agent reads **only the issue body**, not the plan or the code, so it judges against what the owner asked, not against what was built. It says what it could not check from a cloud session (real devices, real accounts, production): that list goes in the PR for the owner.
+That agent reads **only the issue body**, not the plan or the code, so it judges against what the owner asked, not against what was built. It says what it could not check from a cloud session (real devices, real accounts, production). A point whose line says `Verified by: owner` becomes an `owner` row in the PR's requirements table ([§2.7](#27-the-pr)). Any other point it could not check is a change of plan, posted on the issue ([§2.5](#25-implementation-and-tests)).
 
 The rules a project follows are in the [use-as-user skill](../../template/.claude/skills/use-as-user/SKILL.md): when the pass runs, the gate before it, what a project's `as-user` command must do, and how the building agent decides each finding ([ADR 0034](../decisions/0034-the-user-pass-is-ported-as-a-contract.md)).
 
@@ -125,10 +127,29 @@ The rules a project follows are in the [use-as-user skill](../../template/.claud
 Only when §2.5 and §2.6 are all met, the agent opens the PR from the repo's PR template:
 
 - what was done, in a few lines, and the core of the issue;
-- the requirements table: each FR, NFR and Done when, its test, its result;
+- the requirements table, below;
 - what the owner should look at, for the review level, and where to read it: "the latest comment marked Review level". No value and no link: the comment holds them;
-- what only the owner can check;
 - the learn note ([ADR 0013](../decisions/0013-every-feature-pr-ships-a-learn-note.md)).
+
+**The requirements table** is the gate ([ADR 0035](../decisions/0035-the-prs-requirements-table-is-the-gate.md)). A section headed `## Requirements met`, with a table whose columns are `ID | Evidence | Result`, one row per ID of the issue ([the IDs](../issue-structure.md#ids-of-checkable-lines)). `owner` rows come first, so the owner sees at once what is left to do. A struck ID gets no row. Result is one of:
+
+| Result | When | Evidence |
+|---|---|---|
+| `pass` | The line was checked and holds | A test name, a log line or a screenshot link |
+| `owner` | Only for a line whose *Verified by* is `owner` | What the owner checks, and how |
+| `fail` | Tried and failed. A PR is not opened with one, but the check names it | What failed |
+
+Evidence never holds a token, a secret or a path outside the repo. Until [the jamly Requirements check](https://github.com/ferrarolabs/agent-kit/issues/215) exists, nothing enforces that `owner` is used only on a `Verified by: owner` line: it is a rule.
+
+```markdown
+## Requirements met
+| ID | Evidence | Result |
+|---|---|---|
+| D2 | Open the board on a phone; the column shows | owner |
+| FR1 | `capture.test.js` › "saves the take" | pass |
+| NFR1 | `capture.test.js` › "under 2 s": 1.4 s | pass |
+| D1 | CI run green on the PR | pass |
+```
 
 An **independent agent**, on a clean context, re-assesses the review level against what was really built, right after the PR opens. It sets **the PR's `Review level` field**, the same field the issues use, with one script ([ADR 0032](../decisions/0032-the-review-level-is-the-prs-own-field.md)):
 

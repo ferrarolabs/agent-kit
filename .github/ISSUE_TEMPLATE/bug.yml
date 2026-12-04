@@ -35,6 +35,8 @@ body:
     id: fixed-when
     attributes:
       label: Fixed when
-      description: The check that proves it's fixed. It should become a test or a probe case.
+      description: Replace the skeleton before submitting. D1 is the check that proves it's fixed, a test or a probe case seen failing first; number more lines D2, D3.
+      value: |
+        - **D1** · Given … When … Then … · Verified by: test — …
     validations:
       required: true
