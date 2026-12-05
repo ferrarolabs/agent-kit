@@ -1,6 +1,6 @@
 # 0011 · Org first; what can't live in the org is synced from one source
 
-**Status:** proposed · 2026-10-31
+**Status:** superseded by [ADR 0036](0036-the-kits-live-files-are-the-original-synced-by-pr.md) · 2026-12-05 (proposed 2026-10-31)
 
 ## Context
 Tokens, labels, templates and rules are set repo by repo today. With one repo that's fine. With five, they drift, and every new repo is set up by hand.

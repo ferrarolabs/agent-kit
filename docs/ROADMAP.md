@@ -1,6 +1,6 @@
 # Roadmap
 
-Each phase is useful on its own and has a verifiable **exit criterion**. We don't move to the next phase until it's met. The pilot is **jamly**: pieces are built there, and the generic ones are ported into this repo at every harness merge (ADR 0014). Phase 4 adds the scripts and a second project.
+Each phase is useful on its own and has a verifiable **exit criterion**. We don't move to the next phase until it's met. Pieces run first on a real repo, jamly or agent-kit itself. This repo's live files are the original, and a sync gives each opted-in repo a copy by PR ([ADR 0036](decisions/0036-the-kits-live-files-are-the-original-synced-by-pr.md)). Phase 4 adds a second project.
 
 ## Phase 0 · Plan ✅
 - [x] Goal, principles and architecture in [PLAN.md](PLAN.md)
@@ -37,9 +37,10 @@ Each phase is useful on its own and has a verifiable **exit criterion**. We don'
 - [x] [Every issue is written with one procedure](https://github.com/ferrarolabs/agent-kit/issues/151) (ADR 0030): the `writing-issues` skill finds the type, the real need and every gap, writes the type's body, and has it cold-read. In `.claude/skills/`, the original for every repo. The cold reader was seen catching a seeded ambiguous body, and the template test seen red. Checked 2026-11-19: Elia described a rough idea without naming the skill; it loaded by itself, reframed the need, asked one question at a time, ran two cold reads, and wrote [Night picks](https://github.com/ferrarolabs/agent-kit/issues/188) after his OK
 - [ ] [Every feature PR ships a learn note](https://github.com/ferrarolabs/agent-kit/issues/91) (ADR 0013): rule written in `account/CLAUDE.md`. Checked once Elia says the format works on a note he didn't ask for
 - [x] `account/CLAUDE.md` installed by the cloud setup script (2026-10-31). A session started with the file in `~/.claude/` loads it as global instructions
-- [ ] [Org first, then sync](https://github.com/ferrarolabs/agent-kit/issues/85): settings at org level, the rest synced from agent-kit (ADR 0011, proposed)
+- [ ] [Every org repo follows agent-kit](https://github.com/ferrarolabs/agent-kit/issues/85) ([ADR 0036](decisions/0036-the-kits-live-files-are-the-original-synced-by-pr.md)): repos opt in through the `harness` property and get the kit, its environments and keys by PR. Started 2026-12-05, ahead of Phase 4, by Elia's choice
+  - [x] [The ADR, and the rules rewritten to match](https://github.com/ferrarolabs/agent-kit/issues/218)
 - [ ] Cloud environment configured: setup script, network allowlist (`*.supabase.co` allowed), no Supabase secret keys. Until real users, the live project's URL, publishable key and a test account are allowed for agent tests (ADR 0016)
-- [x] [Kit aligned with jamly at every harness merge](https://github.com/ferrarolabs/agent-kit/issues/101) (ADR 0014): [inventory](inventory.md) of every harness piece on jamly
+- [x] [Kit aligned with jamly at every harness merge](https://github.com/ferrarolabs/agent-kit/issues/101) (ADR 0014): [inventory](inventory.md) of every harness piece on jamly. Superseded by ADR 0036 for its direction
 - [x] [Sessions open from the repo root](https://github.com/ferrarolabs/agent-kit/issues/3): [guide](guides/open-sessions-from-the-repo-root.md), proven by a headless probe. Multi-repo cloud sessions [load no project deny rules](https://github.com/ferrarolabs/agent-kit/issues/103)
 - [ ] [Account deny floor](https://github.com/ferrarolabs/agent-kit/issues/103) (ADR 0017): `account/settings.json` and a SessionStart hook, installed by `account/install.sh`. Probed: 19 of 19 push cases and `rm -rf` denied with only the floor loaded. Checked once the setup script runs the installer and a two-repo cloud session denies `rm -rf` and says the project rules didn't load
 - [x] [Personal deny floor](https://github.com/ferrarolabs/agent-kit/issues/8): `install.sh` merges the floor into an existing `settings.json`. The laptop sandbox floor is designed and [deferred](https://github.com/ferrarolabs/agent-kit/issues/120) (ADR 0019): native Windows has no sandbox, and work is cloud-first
@@ -74,13 +75,10 @@ Each phase is useful on its own and has a verifiable **exit criterion**. We don'
 **Exit:** a feature moves forward for 24 hours without me, across at least one usage limit.
 
 ## Phase 4 · Extraction into the kit
-- [ ] Split jamly's generic files from its project-specific ones: done along the way in the [inventory](inventory.md) (ADR 0014)
-- [ ] Fill `template/` in this repo, including the generic labels (area) and the board spec: done along the way, one port per harness merge (ADR 0014)
-- [ ] `scripts/bootstrap.sh` and `scripts/sync-kit.sh`
+- [ ] A second repo opts in through the sync ([Every org repo follows agent-kit](https://github.com/ferrarolabs/agent-kit/issues/85))
 - [ ] Account-level skills: `write-spec`, `critic`, `explain-feature`
-- [ ] This repo set up as a GitHub template repository
 
-**Exit:** a second project set up with the kit in under 30 minutes, and a kit update propagated to jamly with the script.
+**Exit:** a second repo opts in through the sync and gets the kit in one PR, and a kit update reaches jamly through the sync's PR.
 
 ## Phase 5 · Continuous quality
 - [ ] `explainer` subagent and `docs/learn/`

@@ -1,17 +1,17 @@
 # Inventory: the pilot's harness, piece by piece
 
-Every harness piece on [jamly](https://github.com/ferrarolabs/jamly), the pilot, and where it stands in the kit ([ADR 0014](decisions/0014-kit-aligned-at-every-harness-merge.md)).
+Every harness piece on [jamly](https://github.com/ferrarolabs/jamly), the pilot, and in agent-kit, and where it stands in the kit ([ADR 0036](decisions/0036-the-kits-live-files-are-the-original-synced-by-pr.md)). The kit's live files are the original; the sync copies the ones listed in `kit-manifest.json`.
 
 A harness piece is anything that shapes how agents work: rules, permissions, hooks, CI, templates, labels, conventions. Product code is not here.
 
-**Update this file in the same PR that ports a piece, and whenever a harness PR merges on jamly.**
+**Update this file whenever a harness PR merges on jamly or a piece changes where it stands. `template/` is frozen (ADR 0036).**
 
 ## Columns
 - **Scope:** *generic* (any project), *split* (a generic core plus jamly-only parts), or *jamly* (stays in jamly).
 - **Proven:** the PR or issue where it was merged and, for a check, seen failing. *No* means it isn't ready for `template/`.
-- **Template:** where it goes, or went, in `template/`. *Ported* or *to port*.
+- **Template:** where the piece stands in the kit. New values: *manifest candidate* or *waits for the manifest*. *Ported* cells are history: the piece sits in the frozen `template/`, and the manifest sub-issue moves it.
 
-Checked against jamly `dev` at `6ed9528` (2026-12-04). Every harness merge since `6e28048` is ported or checked: [jamly#33](https://github.com/ferrarolabs/jamly/pull/33) (every force-push spelling denied, [agent-kit#121](https://github.com/ferrarolabs/agent-kit/issues/121)), [jamly#31](https://github.com/ferrarolabs/jamly/pull/31) (command log), and [jamly#44](https://github.com/ferrarolabs/jamly/pull/44) and [jamly#47](https://github.com/ferrarolabs/jamly/pull/47) (the user pass, below). [jamly#29](https://github.com/ferrarolabs/jamly/pull/29) (board doc and labels) is checked below. [jamly#36](https://github.com/ferrarolabs/jamly/pull/36) only links the kit's model policy from jamly's `CLAUDE.md`: nothing to port.
+Checked against jamly `dev` at `6ed9528` (2026-12-04). Every harness merge since `6e28048` is recorded or checked: [jamly#33](https://github.com/ferrarolabs/jamly/pull/33) (every force-push spelling denied, [agent-kit#121](https://github.com/ferrarolabs/agent-kit/issues/121)), [jamly#31](https://github.com/ferrarolabs/jamly/pull/31) (command log), and [jamly#44](https://github.com/ferrarolabs/jamly/pull/44) and [jamly#47](https://github.com/ferrarolabs/jamly/pull/47) (the user pass, below). [jamly#29](https://github.com/ferrarolabs/jamly/pull/29) (board doc and labels) is checked below. [jamly#36](https://github.com/ferrarolabs/jamly/pull/36) only links the kit's model policy from jamly's `CLAUDE.md`: nothing for the manifest.
 
 ## Contract and conventions
 
@@ -23,7 +23,7 @@ Checked against jamly `dev` at `6ed9528` (2026-12-04). Every harness merge since
 | `AGENTS.md` (read the Expo v57 docs) | jamly | — | — | |
 | `docs/process/41-decision-log.md` + `docs/tech/adr/` convention | split | [jamly#1](https://github.com/ferrarolabs/jamly/pull/1) | `docs/decisions/README.md` · ported | Generic: big decision → ADR, never edited, superseded; small → decision log. The entries are jamly's |
 | `docs/process/40-ways-of-working.md` | jamly | — | — | Solo-project rhythm. Its "Working with AI" section is already covered by the contract |
-| `docs/process/42-project-board.md` | jamly | [jamly#29](https://github.com/ferrarolabs/jamly/pull/29) | — | **Behind [ADR 0024](decisions/0024-the-board-on-issue-fields.md)**: it still says Stage wins every disagreement, and that the built-in workflows move Status. The board is now columns on Stage, Status aligned both ways (most recent change wins), and *item added → Status* off. Updated on jamly first (ADR 0014). Otherwise up to date with [ADR 0007](decisions/0007-project-boards.md) and [ADR 0008](decisions/0008-numeric-priority-and-projects-from-the-template.md): Project built from the template, "Not built yet" section. It links to the generic design in [project-boards.md](project-boards.md) and only says how it applies to jamly. Nothing to port: the kit has no board page for `template/` |
+| `docs/process/42-project-board.md` | jamly | [jamly#29](https://github.com/ferrarolabs/jamly/pull/29) | — | **Behind [ADR 0024](decisions/0024-the-board-on-issue-fields.md)**: it still says Stage wins every disagreement, and that the built-in workflows move Status. The board is now columns on Stage, Status aligned both ways (most recent change wins), and *item added → Status* off. Updated on jamly first (ADR 0014). Otherwise up to date with [ADR 0007](decisions/0007-project-boards.md) and [ADR 0008](decisions/0008-numeric-priority-and-projects-from-the-template.md): Project built from the template, "Not built yet" section. It links to the generic design in [project-boards.md](project-boards.md) and only says how it applies to jamly. Nothing for the manifest: the kit has no board page for other repos |
 | `docs/tech/33-conventions.md` · definition of done | split | [jamly#1](https://github.com/ferrarolabs/jamly/pull/1) | `CLAUDE.md.template` · ported | Same list as in `CLAUDE.md` |
 | `docs/learn/<story>.md` | generic | [jamly#17](https://github.com/ferrarolabs/jamly/pull/17) ([ADR 0013](decisions/0013-every-feature-pr-ships-a-learn-note.md)) | `docs/learn/README.md` · ported | The format, not the note |
 
@@ -51,7 +51,7 @@ Checked against jamly `dev` at `6ed9528` (2026-12-04). Every harness merge since
 | `.github/labels.yml` · `priority:*` | — | [jamly#29](https://github.com/ferrarolabs/jamly/pull/29) | — | Removed from jamly: Priority is an org number field ([ADR 0008](decisions/0008-numeric-priority-and-projects-from-the-template.md)). The kit's `.github/labels.yml` never had them |
 | `.github/labels.yml` · `epic:*` | — | — | — | Dropped in [jamly#41](https://github.com/ferrarolabs/jamly/pull/41): an epic is an Epic issue |
 | `.github/project-extra-views.json` | jamly | [jamly#11](https://github.com/ferrarolabs/jamly/pull/11) | — | The mechanism (`build-project.js --extra`) is already in the kit |
-| Branch rulesets on `dev`, `staging`, `main` | generic | [jamly#2](https://github.com/ferrarolabs/jamly/issues/2) | `scripts/bootstrap.sh` · to build | Not a file: GitHub settings. [Bootstrap script](https://github.com/ferrarolabs/agent-kit/issues/4) |
+| Branch rulesets on `dev`, `staging`, `main` | generic | [jamly#2](https://github.com/ferrarolabs/jamly/issues/2) | the sync · to build | Not a file: GitHub settings, applied by the sync or the org ([Every org repo follows agent-kit](https://github.com/ferrarolabs/agent-kit/issues/85)) |
 
 ## Hooks
 
@@ -74,12 +74,12 @@ The pass before a PR with a user-visible change: a separate agent that read only
 | `.claude/skills/use-as-user/check-post.js` + its test | jamly | [jamly#47](https://github.com/ferrarolabs/jamly/pull/47) | — | Its secret patterns are jamly's. The declared file names a project's own `postCheck`. Reference: [check-post.js](https://github.com/ferrarolabs/jamly/blob/6ed9528be74efd5957ef2ae195b04026bf6968c1/.claude/skills/use-as-user/check-post.js) |
 
 ## Built in the kit first
-A piece built in agent-kit, because agent-kit is the real project that proves it. The kit holds the original; jamly gets a copy by PR, and `template/` follows once jamly has used it ([ADR 0030](decisions/0030-every-issue-is-written-with-one-procedure.md)).
+A piece built in agent-kit, because agent-kit is the real project that proves it. The kit holds the original; jamly gets a copy by PR, through the sync once it exists ([ADR 0030](decisions/0030-every-issue-is-written-with-one-procedure.md), ADR 0036).
 
 | Piece in agent-kit | Scope | Proven | On jamly | Template | Notes |
 |---|---|---|---|---|---|
-| `.claude/agents/refuter-*.md` (six) and `scripts/check/agents.js` | generic | [Plan refuters](https://github.com/ferrarolabs/agent-kit/issues/152) | to copy, with the check | `.claude/agents/` · to port | Every plan goes through them ([ADR 0031](decisions/0031-plan-refuters-are-kit-agents-one-per-area.md)). The check keeps the shared block identical and the tools read-only |
-| `.claude/skills/writing-issues/` and `.claude/agents/cold-reader.md` | generic | [Spec skill: turn an idea into a complete issue](https://github.com/ferrarolabs/agent-kit/issues/151) | to copy | `.claude/skills/`, `.claude/agents/` · to port | Every issue is written with it. Its templates are tested against [the body of each type](issue-structure.md#the-body-of-each-type) |
+| `.claude/agents/refuter-*.md` (six) and `scripts/check/agents.js` | generic | [Plan refuters](https://github.com/ferrarolabs/agent-kit/issues/152) | to copy, with the check | `.claude/agents/` · waits for the manifest | Every plan goes through them ([ADR 0031](decisions/0031-plan-refuters-are-kit-agents-one-per-area.md)). The check keeps the shared block identical and the tools read-only |
+| `.claude/skills/writing-issues/` and `.claude/agents/cold-reader.md` | generic | [Spec skill: turn an idea into a complete issue](https://github.com/ferrarolabs/agent-kit/issues/151) | to copy | `.claude/skills/`, `.claude/agents/` · waits for the manifest | Every issue is written with it. Its templates are tested against [the body of each type](issue-structure.md#the-body-of-each-type) |
 
 ## Not on jamly yet
 
