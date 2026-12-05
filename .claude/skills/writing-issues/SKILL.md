@@ -62,11 +62,12 @@ Keep a list of open points and show it as it shrinks. For each case an agent wou
 **Save early.** Once the problem is agreed (after step 3), ask once, as its own question: "Shall I save the draft now, in `Inbox`, so nothing is lost?" On a yes, create it and update its body after each round. A session that dies loses nothing: the next one resumes from the issue's link. **Say you saved, filed or wrote something only after the tool call returned.** Before that, it is "I will".
 
 ## 5. Write the body
-Copy `templates/<type>.md` and fill it in. Keep its sections, in its order, and replace every `<!-- … -->` comment with content. Then:
+Copy `templates/<type>.md` and fill it in. Keep its sections, in its order, and replace every `<!-- … -->` comment and every skeleton line with content. Then:
 
 - **Self-contained.** No "as discussed", no reference to this conversation. Every project term is explained in the line where it first appears.
 - **Problem before solution.** The Problem names no solution, so the Goal can be challenged.
 - **One requirement, one test.** Each functional requirement is one *Given / When / Then*, followed by *Verified by:* and how.
+- **Every checkable line has an ID**, `- **FR1** · …`, with the rules in [reference.md §3](reference.md#3-writing-rules-in-detail). A skeleton line left exactly as the template wrote it counts as empty: fill it, write `None: <reason>` when the section has nothing to prove, or put the point under Open questions.
 - **Numbers, not adjectives.** Every non-functional requirement has one: "under 2 s on a mid-range phone", not "fast".
 - **An example where behaviour isn't obvious**: a real input and its expected output.
 - **Assumptions are marked** as `Assumption:` in the line they shape.

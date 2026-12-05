@@ -9,16 +9,19 @@
 <!-- Optional. The files, ADRs and issues an agent must read, as named links. Decisions already taken. Terms the body uses. -->
 
 ## Functional requirements
-<!-- One per item: FR1 · Given … When … Then … · Verified by: … -->
+<!-- One per line, numbered FR1, FR2: Given … When … Then … Verified by: test, e2e or owner, then how (rules: reference.md §3). Replace the skeleton. -->
+- **FR1** · Given … When … Then … · Verified by: test — …
 
 ## Non-functional requirements
-<!-- One per item, each with a number: performance, security, accessibility, cost. Verified by: … -->
+<!-- One per line, numbered NFR1, NFR2, each with a number: performance, security, accessibility, cost. Verified by: test, e2e or owner, then how (rules: reference.md §3). Replace the skeleton. -->
+- **NFR1** · … · Verified by: test — …
 
 ## Out of scope
 <!-- What this will not do, even if it looks small. Rejected reframes, with the owner's reason. -->
 
 ## Done when
-<!-- Only what the requirements don't cover: a setting in place, a dependency unblocked. Each line checkable. -->
+<!-- Only what the requirements don't cover: a setting in place, a dependency unblocked. Each line checkable, numbered D1, D2. Replace the skeleton. -->
+- **D1** · …
 
 ## Open questions
 <!-- Only while questions are parked: one per line, each with the recommended answer. Remove the section when it is empty. -->

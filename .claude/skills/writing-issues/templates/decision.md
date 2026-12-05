@@ -18,7 +18,8 @@
 <!-- The issues waiting on the answer, as named links. -->
 
 ## Done when
-<!-- The answer is recorded as an ADR, and the blocked issues are updated. -->
+<!-- The answer is recorded as an ADR, and the blocked issues are updated. Numbered D1, D2. Replace the skeleton. -->
+- **D1** · …
 
 ## Open questions
 <!-- Only while questions are parked: one per line, each with the recommended answer. Remove the section when it is empty. -->

@@ -56,12 +56,29 @@ Each body ends with the Priority line ([ADR 0018](decisions/0018-agents-set-the-
 - **Context** is optional. It holds the files, ADRs and issues an agent must read, the decisions already taken, and the terms the body uses.
 - **Open questions** appears only while an agent parks questions that only the owner can answer: when it opened the issue alone, or when the owner said "enough". It goes once it is empty.
 - **Problem comes before the solution in every type**, so the goal can be challenged. That is Kubernetes' "Why is this needed?" next to "What would you like to be added?" ([S11](#6-sources)).
-- **Functional requirements** are *Given / When / Then*, each with *Verified by*, numbered FR1, FR2 ([S16](#6-sources)). **Non-functional requirements** each have a number, such as a time, a size or a cost.
+- **Functional requirements** are *Given / When / Then*, each with *Verified by* ([S16](#6-sources)). **Non-functional requirements** each have a number, such as a time, a size or a cost. Both are numbered, as [the IDs](#ids-of-checkable-lines) say.
 - **A Bug keeps expected, actual and steps apart** ([S11](#6-sources)). It asks where the expected behaviour is written: if it is written nowhere and never worked, it is a Feature. *Impact* asks for the last version that worked ([S12](#6-sources)). The first Done when line is the regression test.
-- **A Task's requirements are checkable lines (R1, R2)**, not user scenarios, since no user sees the change.
+- **A Task's requirements are checkable lines**, not user scenarios, since no user sees the change.
 - **An Epic is a hub** ([S13](#6-sources)). Its sub-issues carry the work, one per PR, in "blocked by" order. It has no Effort.
 - **A Decision is a short MADR** ([S14](#6-sources)): question, options, recommendation. *Done when* is MADR's "confirmation": the ADR is written. It has no Effort.
 - **Out of scope** is the KEP's Non-goals ([S15](#6-sources)). A reframe the owner rejected goes there, with the reason.
+
+### IDs of checkable lines
+Every line an agent must prove is a list item that starts with its ID in bold: `- **FR1** · …`. The PR's requirements table lists each ID with its evidence ([work flow §2.7](guides/work-flow.md#27-the-pr), [ADR 0035](decisions/0035-the-prs-requirements-table-is-the-gate.md)).
+
+| Section | Prefix | Types |
+|---|---|---|
+| Functional requirements | `FR` | Feature |
+| Non-functional requirements | `NFR` | Feature |
+| Requirements | `R` | Task |
+| Done when | `D` | every type |
+
+- **The format.** The ID, in bold, then ` · ` and the line. Numbers restart per prefix: an issue can have FR1 and NFR1. Example: `- **NFR2** · Under 2 s on a mid-range phone · Verified by: test — capture.test.js`.
+- **Verified by** ends every FR, NFR and R line; it is optional on a D line. Its value is `test` (an automated test), `e2e` (the agent uses the result as a user would and records what it saw) or `owner` (only the owner can check it: a device, a real account, production), then ` — ` and how.
+- **IDs are never renumbered.** A new line takes the next free number.
+- **A dropped line stays**, struck: `~~FR3~~ dropped: <reason>`. Its ID is never reused, and the PR gives it no row.
+
+The templates and the kit's issue forms hold a skeleton line for each section with a prefix. A skeleton line left exactly as the template or form wrote it counts as empty. `scripts/check/issue-bodies.js` keeps this table equal to the one in its code, and checks every template and form for its skeleton.
 
 ## 3. Issue fields
 
