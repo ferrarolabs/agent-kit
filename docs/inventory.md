@@ -8,7 +8,7 @@ A harness piece is anything that shapes how agents work: rules, permissions, hoo
 
 ## Columns
 - **Scope:** *generic* (any project), *split* (a generic core plus jamly-only parts), or *jamly* (stays in jamly).
-- **Proven:** the PR or issue where it was merged and, for a check, seen failing. *No* means it isn't ready for `template/`.
+- **Proven:** the PR or issue where it was merged and, for a check, seen failing. *No* means it isn't ready for the manifest.
 - **Template:** where the piece stands in the kit. New values: *manifest candidate* or *waits for the manifest*. *Ported* cells are history: the piece sits in the frozen `template/`, and the manifest sub-issue moves it.
 
 Checked against jamly `dev` at `6ed9528` (2026-12-04). Every harness PR merged since `6e28048` is recorded or checked: [jamly#33](https://github.com/ferrarolabs/jamly/pull/33) (every force-push spelling denied, [agent-kit#121](https://github.com/ferrarolabs/agent-kit/issues/121)), [jamly#31](https://github.com/ferrarolabs/jamly/pull/31) (command log), and [jamly#44](https://github.com/ferrarolabs/jamly/pull/44) and [jamly#47](https://github.com/ferrarolabs/jamly/pull/47) (the user pass, below). [jamly#29](https://github.com/ferrarolabs/jamly/pull/29) (board doc and labels) is checked below. [jamly#36](https://github.com/ferrarolabs/jamly/pull/36) only links the kit's model policy from jamly's `CLAUDE.md`: nothing for the manifest.

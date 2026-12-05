@@ -8,7 +8,7 @@ A harness for AI coding agents ([Claude Code](https://claude.com/claude-code)). 
 |---|---|
 | **Goal** | Agents work for hours on real issues; irreversible actions stay out of their reach |
 | **Status** | Phase 1 of 6, foundations ([roadmap](docs/ROADMAP.md)) |
-| **Pilot** | [jamly](https://github.com/ferrarolabs/jamly), a mobile app for bands. Each piece is built and proven there first, then ported here ([ADR 0001](docs/decisions/0001-separate-kit-piloted-on-jamly.md), [ADR 0014](docs/decisions/0014-kit-aligned-at-every-harness-merge.md)) |
+| **Pilot** | [jamly](https://github.com/ferrarolabs/jamly), a mobile app for bands. A piece runs on a real repo first, jamly or agent-kit itself, before it enters the kit's manifest ([ADR 0001](docs/decisions/0001-separate-kit-piloted-on-jamly.md), [ADR 0036](docs/decisions/0036-the-kits-live-files-are-the-original-synced-by-pr.md)) |
 | **Maintainer** | Elia Ferraro, solo |
 | **Licence** | [MIT](LICENSE) |
 
@@ -70,7 +70,7 @@ Planned in later phases of the [roadmap](docs/ROADMAP.md), not claimed here:
 
 - Hooks that block an agent from finishing with red checks (Phase 2).
 - Long autonomy across usage limits (Phase 3).
-- Bootstrap and sync scripts, and a second project (Phase 4).
+- The sync that gives every opted-in repo the kit by PR ([Every org repo follows agent-kit](https://github.com/ferrarolabs/agent-kit/issues/85), started ahead of Phase 4), and a second project (Phase 4).
 - Parallel agents (Phase 6).
 
 ## Repository map
