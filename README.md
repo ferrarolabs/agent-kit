@@ -8,7 +8,7 @@ A harness for AI coding agents ([Claude Code](https://claude.com/claude-code)). 
 |---|---|
 | **Goal** | Agents work for hours on real issues; irreversible actions stay out of their reach |
 | **Status** | Phase 1 of 6, foundations ([roadmap](docs/ROADMAP.md)) |
-| **Pilot** | [jamly](https://github.com/ferrarolabs/jamly), a mobile app for bands. Each piece is built and proven there first, then ported here ([ADR 0001](docs/decisions/0001-separate-kit-piloted-on-jamly.md), [ADR 0014](docs/decisions/0014-kit-aligned-at-every-harness-merge.md)) |
+| **Pilot** | [jamly](https://github.com/ferrarolabs/jamly), a mobile app for bands. A piece runs on a real repo first, jamly or agent-kit itself, before it enters the kit's manifest ([ADR 0001](docs/decisions/0001-separate-kit-piloted-on-jamly.md), [ADR 0036](docs/decisions/0036-the-kits-live-files-are-the-original-synced-by-pr.md)) |
 | **Maintainer** | Elia Ferraro, solo |
 | **Licence** | [MIT](LICENSE) |
 
@@ -27,7 +27,7 @@ A cloud session sees only what is committed to the repo it works on, plus what i
 | Level | Location | Contents |
 |---|---|---|
 | **Account** | `account/`, installed in every session by `account/install.sh` | Rules that apply everywhere: recover before escalating, own a PR to the end, ship a learn note. A deny floor that holds wherever a session starts |
-| **Kit** | `template/` in this repo, copied into each project | Generic pieces: permissions, CI, issue templates, labels, the `CLAUDE.md` skeleton |
+| **Kit** | This repo's live files, synced into each opted-in repo by PR ([ADR 0036](docs/decisions/0036-the-kits-live-files-are-the-original-synced-by-pr.md)) | Generic pieces: permissions, CI, issue templates, labels, the kit's rules |
 | **Project** | The project's own repo | What only that project knows: its stack, its irreversible commands, its decisions |
 
 ### Four roles
@@ -70,7 +70,7 @@ Planned in later phases of the [roadmap](docs/ROADMAP.md), not claimed here:
 
 - Hooks that block an agent from finishing with red checks (Phase 2).
 - Long autonomy across usage limits (Phase 3).
-- Bootstrap and sync scripts, and a second project (Phase 4).
+- The sync that gives every opted-in repo the kit by PR ([Every org repo follows agent-kit](https://github.com/ferrarolabs/agent-kit/issues/85), started ahead of Phase 4), and a second project (Phase 4).
 - Parallel agents (Phase 6).
 
 ## Repository map
@@ -80,7 +80,7 @@ Planned in later phases of the [roadmap](docs/ROADMAP.md), not claimed here:
 | [docs/PLAN.md](docs/PLAN.md) | The target: goal, principles, architecture, roles, boundaries |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | Six phases, each with an exit test |
 | [docs/decisions/](docs/decisions/) | Architecture decision records, one per file |
-| [docs/inventory.md](docs/inventory.md) | Every harness piece on jamly and where it stands in the kit |
+| [docs/inventory.md](docs/inventory.md) | Every harness piece and where it stands |
 | [account/CLAUDE.md](account/CLAUDE.md) | The rules every session receives |
 | [account/settings.json](account/settings.json) | The account deny floor and its SessionStart hook ([ADR 0017](docs/decisions/0017-account-deny-floor.md)) |
-| [template/](template/) | The generic files copied into projects |
+| [template/](template/) | The old copy of the generic files, frozen until the manifest replaces it (ADR 0036) |

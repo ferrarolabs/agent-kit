@@ -1,6 +1,6 @@
 # 0014 · The kit is aligned with the pilot at every harness merge
 
-**Status:** accepted · 2026-11-01 · supersedes [ADR 0001](0001-separate-kit-piloted-on-jamly.md) on *when* extraction happens
+**Status:** superseded by [ADR 0036](0036-the-kits-live-files-are-the-original-synced-by-pr.md) for its direction · 2026-11-01 · supersedes [ADR 0001](0001-separate-kit-piloted-on-jamly.md) on *when* extraction happens
 
 ## Context
 [ADR 0001](0001-separate-kit-piloted-on-jamly.md) builds every piece on jamly first and extracts the generic ones into `template/` in Phase 4.
