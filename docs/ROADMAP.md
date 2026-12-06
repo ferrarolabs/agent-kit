@@ -2,6 +2,23 @@
 
 Each phase is useful on its own and has a verifiable **exit criterion**. We don't move to the next phase until it's met. Pieces run first on a real repo, jamly or agent-kit itself. This repo's live files are the original, and a sync gives each opted-in repo a copy by PR ([ADR 0036](decisions/0036-the-kits-live-files-are-the-original-synced-by-pr.md)). Phase 4 adds a second project.
 
+## Areas and tiers
+Since 2026-12-06 every open issue sits under one of seven area Epics, and its Priority says its tier. Product work comes first: the kit gets only what that work needs now.
+
+- **Top tier, 70 to 100:** needed before going back to product work.
+- **Middle tier, 30 to 69:** a minimal version while developing, made robust later.
+- **Parked, under 30:** frozen until product work asks for it.
+
+| Area | Epic | Tier |
+|---|---|---|
+| Issue standard | [Issue standard: every issue nests, sizes and reads the same way](https://github.com/ferrarolabs/agent-kit/issues/224) | top |
+| Board and issue automation | [Board and issue automation: jobs keep the board and the fields right](https://github.com/ferrarolabs/agent-kit/issues/225) | top |
+| Work flow, from an idea to a PR | [Build the work flow, from an idea to a PR](https://github.com/ferrarolabs/agent-kit/issues/150) | top to middle |
+| The kit in every org repo | [Every org repo follows agent-kit](https://github.com/ferrarolabs/agent-kit/issues/85) | middle |
+| Sensors and quality (Phases 2 and 5) | [Sensors and quality gates](https://github.com/ferrarolabs/agent-kit/issues/226) | parked |
+| Long autonomy and parallelism (Phases 3 and 6) | [Long autonomy and parallelism](https://github.com/ferrarolabs/agent-kit/issues/227) | parked |
+| Agent security and identity | [Agent security and identity](https://github.com/ferrarolabs/agent-kit/issues/228) | parked |
+
 ## Phase 0 · Plan ✅
 - [x] Goal, principles and architecture in [PLAN.md](PLAN.md)
 - [x] First decisions in [decisions/](decisions/)
