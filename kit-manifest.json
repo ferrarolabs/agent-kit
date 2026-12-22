@@ -11,8 +11,7 @@
     "scripts/probe/probe-deny-rules.js",
     "scripts/probe/probe-deny-rules.test.js",
     "scripts/probe/push-to-protected-branches.json",
-    ".github/workflows/kit-review-level.yml",
-    "does/not/exist/*"
+    ".github/workflows/kit-review-level.yml"
   ],
   "seeds": [
     "CLAUDE.md",
