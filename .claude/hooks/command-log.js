@@ -11,9 +11,12 @@
 // outcome reads as "denied, or the session ended first".
 //
 // On Stop, the log is upserted as one comment on the issue named by the branch, so
-// it outlives a cloud container. The log file itself is gitignored: committing it
-// would dirty the tree after every command, and the cloud Stop hook would never let
-// the session end.
+// it outlives a cloud container. The first Stop on an issue branch creates the comment
+// and stores its id with the issue; later Stops PATCH that id, with no list call. Only a
+// 404 sends one search, of the hook's own comments. The log folder ignores itself
+// (.claude/logs/.gitignore): a committed log would dirty the tree after every command,
+// and the cloud Stop hook would never let the session end. Logs older than 14 days are
+// pruned at SessionStart. A repo opts out of publishing with COMMAND_LOG_PUBLISH=0.
 //
 // Every line carries the join key (session id + issue). Secrets are redacted before
 // anything is written: the repo is public. A logging hook must never stop the agent,
@@ -88,6 +91,12 @@ function entryFor(event, now = new Date()) {
   }
 }
 
+// Where the session started, relative to the repo: a home path names the machine's user.
+function relativeCwd(projectDir, cwd) {
+  if (!cwd) return null;
+  return path.relative(projectDir, cwd).split(path.sep).join('/') || '.';
+}
+
 function settingsSummary(file) {
   try {
     const raw = fs.readFileSync(file, 'utf8');
@@ -147,7 +156,7 @@ function renderComment(session, issue, report) {
     '',
     `${rows.length} commands · ${failed} failed · ${denied} with no result (denied, or the session ended).`,
     config
-      ? `Settings loaded: project ${config.project ? `${config.project.deny} deny / ${config.project.ask} ask / ${config.project.allow} allow, sha ${config.project.sha256}` : '**none**'} · user ${config.user ? `${config.user.deny} deny` : 'none'} · started in \`${config.cwd}\`.`
+      ? `Settings loaded: project ${config.project ? `${config.project.deny} deny / ${config.project.ask} ask / ${config.project.allow} allow, sha ${config.project.sha256}` : '**none**'} · user ${config.user ? `${config.user.deny} deny` : 'none'} · started in \`${config.cwd}\` (relative to the repo).`
       : 'No session line: the log started mid-session.',
     '',
     '<details><summary>Every command</summary>',
@@ -161,17 +170,21 @@ function renderComment(session, issue, report) {
     '',
     '_Written by `.claude/hooks/command-log.js`, upserted at every Stop._',
   ];
-  const body = rows.map(
-    (r) => `| ${r.ts.slice(11, 19)} | \`${cell(r.command)}\` | ${cell(r.outcome)} |`,
-  );
-  let text = [...header, ...body, ...footer].join('\n');
-  while (text.length > MAX_COMMENT && body.length > 1) {
-    body.shift();
-    text = [...header, '| … | _older rows cut to fit a comment_ | |', ...body, ...footer].join(
-      '\n',
-    );
+  const row = (r) => `| ${r.ts.slice(11, 19)} | \`${cell(r.command)}\` | ${cell(r.outcome)} |`;
+  const cut = '| … | _older rows cut to fit a comment_ | |';
+  // One pass, newest first: keep rows while they fit, then build the text once.
+  const fixed = [...header, ...footer].join('\n').length + cut.length + 1;
+  const kept = [];
+  let size = fixed;
+  for (let i = rows.length - 1; i >= 0; i--) {
+    const line = row(rows[i]);
+    if (size + line.length + 1 > MAX_COMMENT && kept.length > 0) break;
+    kept.push(line);
+    size += line.length + 1;
   }
-  return text;
+  kept.reverse();
+  const body = kept.length < rows.length ? [cut, ...kept] : kept;
+  return [...header, ...body, ...footer].join('\n');
 }
 
 function git(cwd, args) {
@@ -186,13 +199,44 @@ function git(cwd, args) {
   }
 }
 
+const LOG_DIR = path.join('.claude', 'logs');
+const KEEP_DAYS = 14;
+
 function logPath(projectDir, session) {
-  return path.join(projectDir, '.claude', 'logs', `${session}.jsonl`);
+  return path.join(projectDir, LOG_DIR, `${session}.jsonl`);
+}
+
+// The comment this session posted, with the issue it is on: { repo, issue, id }.
+function statePath(projectDir, session) {
+  return path.join(projectDir, LOG_DIR, `${session}.comment.json`);
+}
+
+// The folder ignores itself, so no repo needs a .gitignore line for it.
+function ensureLogDir(dir) {
+  fs.mkdirSync(dir, { recursive: true });
+  const ignore = path.join(dir, '.gitignore');
+  if (!fs.existsSync(ignore)) fs.writeFileSync(ignore, '*\n');
 }
 
 function append(file, entry) {
-  fs.mkdirSync(path.dirname(file), { recursive: true });
+  ensureLogDir(path.dirname(file));
   fs.appendFileSync(file, `${JSON.stringify(entry)}\n`);
+}
+
+// Deletes the session files not touched for KEEP_DAYS days. Returns the names it deleted.
+function prune(dir, now = Date.now()) {
+  if (!fs.existsSync(dir)) return [];
+  const limit = now - KEEP_DAYS * 24 * 60 * 60 * 1000;
+  const gone = [];
+  for (const name of fs.readdirSync(dir)) {
+    if (!/\.(jsonl|comment\.json)$/.test(name)) continue;
+    const file = path.join(dir, name);
+    if (fs.statSync(file).mtimeMs < limit) {
+      fs.unlinkSync(file);
+      gone.push(name);
+    }
+  }
+  return gone;
 }
 
 function readLog(file) {
@@ -220,10 +264,45 @@ function gh(args, input) {
   });
 }
 
-function publish(projectDir, session) {
-  const branch = git(projectDir, ['rev-parse', '--abbrev-ref', 'HEAD']);
+const is404 = (error) => /HTTP 404/.test(`${error?.stderr ?? ''} ${error?.message ?? ''}`);
+
+function readState(file) {
+  try {
+    return JSON.parse(fs.readFileSync(file, 'utf8'));
+  } catch {
+    return null;
+  }
+}
+
+// After a 404: the newest 100 comments of the repo, this hook's own only (same author,
+// same marker, on this issue). An outsider's comment with the marker is never taken.
+function findOwnComment(run, repo, issue, marker) {
+  let login;
+  try {
+    login = run(['api', 'user', '--jq', '.login']).trim();
+  } catch {
+    return null;
+  }
+  if (!login) return null;
+  const out = run([
+    'api',
+    `repos/${repo}/issues/comments?sort=created&direction=desc&per_page=100`,
+    '--jq',
+    '.[] | [.id, .user.login, .issue_url, (.body | startswith("' + marker + '"))] | @tsv',
+  ]);
+  for (const line of out.split('\n').filter(Boolean)) {
+    const [id, author, issueUrl, marked] = line.split('\t');
+    if (marked === 'true' && author === login && issueUrl.endsWith(`/${repo}/issues/${issue}`)) {
+      return Number(id);
+    }
+  }
+  return null;
+}
+
+function publish(projectDir, session, { run = gh, gitIn = git } = {}) {
+  const branch = gitIn(projectDir, ['rev-parse', '--abbrev-ref', 'HEAD']);
   const issue = issueFromBranch(branch);
-  const repo = repoFromRemote(git(projectDir, ['remote', 'get-url', 'origin']));
+  const repo = repoFromRemote(gitIn(projectDir, ['remote', 'get-url', 'origin']));
   if (!issue || !repo) return `not published: branch "${branch}" names no issue, or no origin`;
   const body = renderComment(
     session,
@@ -231,39 +310,51 @@ function publish(projectDir, session) {
     buildReport(readLog(logPath(projectDir, session))),
   );
   const marker = markerFor(session);
-  const existing = gh([
-    'api',
-    '--paginate',
-    `repos/${repo}/issues/${issue}/comments`,
-    '--jq',
-    `.[] | select(.body | contains("${marker}")) | .id`,
-  ])
-    .split('\n')
-    .filter(Boolean);
   const payload = JSON.stringify({ body });
-  if (existing.length > 0) {
-    gh(
-      ['api', '-X', 'PATCH', `repos/${repo}/issues/comments/${existing[0]}`, '--input', '-'],
-      payload,
-    );
-    return `updated the command log on ${repo}#${issue}`;
+  const stateFile = statePath(projectDir, session);
+  const save = (id) => {
+    ensureLogDir(path.dirname(stateFile));
+    fs.writeFileSync(stateFile, JSON.stringify({ repo, issue, id }));
+  };
+  const patch = (id) =>
+    run(['api', '-X', 'PATCH', `repos/${repo}/issues/comments/${id}`, '--input', '-'], payload);
+  const state = readState(stateFile);
+  // The same issue: PATCH the stored id. A branch change to another issue starts a new comment.
+  if (state && state.repo === repo && state.issue === issue && state.id) {
+    try {
+      patch(state.id);
+      return `updated the command log on ${repo}#${issue}`;
+    } catch (error) {
+      if (!is404(error)) throw error;
+      const found = findOwnComment(run, repo, issue, marker);
+      if (found) {
+        patch(found);
+        save(found);
+        return `updated the command log on ${repo}#${issue}`;
+      }
+    }
   }
-  gh(['api', '-X', 'POST', `repos/${repo}/issues/${issue}/comments`, '--input', '-'], payload);
+  const created = run(
+    ['api', '-X', 'POST', `repos/${repo}/issues/${issue}/comments`, '--input', '-', '--jq', '.id'],
+    payload,
+  );
+  save(Number(String(created).trim()));
   return `posted the command log on ${repo}#${issue}`;
 }
 
-function handle(event, env = process.env) {
+function handle(event, env = process.env, deps = {}) {
   const projectDir = env.CLAUDE_PROJECT_DIR || event.cwd || process.cwd();
   const session = event.session_id || 'unknown-session';
   const file = logPath(projectDir, session);
   if (event.hook_event_name === 'SessionStart') {
     const home = env.HOME || env.USERPROFILE || '';
+    prune(path.dirname(file));
     append(file, {
       ts: new Date().toISOString(),
       session,
       kind: 'session',
       source: event.source,
-      cwd: event.cwd,
+      cwd: relativeCwd(projectDir, event.cwd),
       branch: git(projectDir, ['rev-parse', '--abbrev-ref', 'HEAD']),
       project: settingsSummary(path.join(projectDir, '.claude', 'settings.json')),
       user: home ? settingsSummary(path.join(home, '.claude', 'settings.json')) : null,
@@ -272,7 +363,7 @@ function handle(event, env = process.env) {
   }
   if (event.hook_event_name === 'Stop') {
     if (env.COMMAND_LOG_PUBLISH === '0') return 'not published: COMMAND_LOG_PUBLISH=0';
-    return publish(projectDir, session);
+    return publish(projectDir, session, deps);
   }
   const entry = entryFor(event);
   if (entry) append(file, entry);
@@ -315,4 +406,8 @@ module.exports = {
   renderComment,
   handle,
   markerFor,
+  publish,
+  prune,
+  relativeCwd,
+  MAX_COMMENT,
 };

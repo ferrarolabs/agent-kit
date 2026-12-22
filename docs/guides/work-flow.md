@@ -121,7 +121,7 @@ Last, an agent uses the result as a real user would ([Before the PR, the agent u
 
 That agent reads **only the issue body**, not the plan or the code, so it judges against what the owner asked, not against what was built. It says what it could not check from a cloud session (real devices, real accounts, production). A point whose line says `Verified by: owner` becomes an `owner` row in the PR's requirements table ([§2.7](#27-the-pr)). Any other point it could not check is a change of plan, posted on the issue ([§2.5](#25-implementation-and-tests)).
 
-The rules a project follows are in the [use-as-user skill](../../template/.claude/skills/use-as-user/SKILL.md): when the pass runs, the gate before it, what a project's `as-user` command must do, and how the building agent decides each finding ([ADR 0034](../decisions/0034-the-user-pass-is-ported-as-a-contract.md)).
+The rules a project follows are in the [use-as-user skill](../../.claude/skills/use-as-user/SKILL.md): when the pass runs, the gate before it, what a project's `as-user` command must do, and how the building agent decides each finding ([ADR 0034](../decisions/0034-the-user-pass-is-ported-as-a-contract.md)).
 
 ### 2.7 The PR
 Only when §2.5 and §2.6 are all met, the agent opens the PR from the repo's PR template:

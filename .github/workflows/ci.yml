@@ -1,4 +1,4 @@
-# review-level.yml starts the merge queue's Review level check when this workflow ends (workflow_run, by name): rename it there too.
+# kit-review-level.yml starts the merge queue's Review level check when this workflow ends (workflow_run, by name): rename it there too.
 name: CI
 
 on:
@@ -22,6 +22,10 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
+
+      # First, so a manifest error is the first red step (ADR 0038).
+      - name: Kit manifest
+        run: node scripts/check/manifest.js
 
       - name: Markdown lint
         run: npx --yes markdownlint-cli2@0.18.1
@@ -47,5 +51,5 @@ jobs:
           exit $status
 
       - name: Unit tests
-        # Quoted globs: node --test alone skips dot-folders, so it would miss template/.claude/hooks/.
-        run: node --test "**/*.test.js" "template/.claude/**/*.test.js"
+        # Quoted globs: node --test alone skips dot-folders, so it would miss .claude/hooks/.
+        run: node --test "**/*.test.js" ".claude/**/*.test.js"

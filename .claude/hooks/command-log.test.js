@@ -1,4 +1,4 @@
-// Run with: node --test .claude/hooks/
+// Run with: node --test ".claude/**/*.test.js"
 // node:test, not a project's test runner: the hook is plain Node and must be testable
 // in any project, with no dependency.
 const { describe, it, beforeEach, afterEach } = require('node:test');
@@ -16,7 +16,11 @@ const {
   renderComment,
   handle,
   markerFor,
+  publish,
+  prune,
+  MAX_COMMENT,
 } = require('./command-log');
+const { execFileSync } = require('node:child_process');
 
 const NOW = new Date('2026-11-01T10:00:00Z');
 const event = (name, extra = {}) => ({ hook_event_name: name, session_id: 's1', ...extra });
@@ -172,6 +176,25 @@ describe('buildReport', () => {
     assert.ok(text.includes(' 1999`'));
     assert.ok(text.includes('older rows cut'));
   });
+
+  it('trims a 5,000-row log in one pass, newest rows kept', () => {
+    const many = Array.from({ length: 5000 }, (_, i) => [
+      { kind: 'attempt', id: `x${i}`, ts: '2026-11-01T10:00:00Z', command: `echo ${'z'.repeat(40)} ${i}` },
+      { kind: 'ok', id: `x${i}` },
+    ]).flat();
+    const started = process.hrtime.bigint();
+    const text = renderComment('s1', 30, buildReport(many));
+    const ms = Number(process.hrtime.bigint() - started) / 1e6;
+    assert.ok(text.length <= MAX_COMMENT, `${text.length}`);
+    assert.ok(text.includes(' 4999`'));
+    assert.ok(!text.includes(' 0`'));
+    assert.ok(ms < 500, `took ${ms} ms`);
+  });
+
+  it('keeps every row, with no cut line, when the log fits', () => {
+    const text = renderComment('s1', 30, buildReport(lines));
+    assert.ok(!text.includes('older rows cut'));
+  });
 });
 
 describe('handle', () => {
@@ -200,7 +223,7 @@ describe('handle', () => {
     handle(event('PostToolUse', { tool_use_id: 't', duration_ms: 5 }), env());
     const [session, attempt, ok] = log();
     assert.equal(session.kind, 'session');
-    assert.equal(session.cwd, dir);
+    assert.equal(session.cwd, '.', 'relative to the repo, never a home path');
     assert.deepEqual(
       { deny: session.project.deny, ask: session.project.ask, allow: session.project.allow },
       { deny: 2, ask: 0, allow: 0 },
@@ -214,5 +237,122 @@ describe('handle', () => {
 
   it('does not publish when told not to', () => {
     assert.equal(handle(event('Stop'), env()), 'not published: COMMAND_LOG_PUBLISH=0');
+  });
+});
+
+describe('the log folder', () => {
+  let dir;
+  beforeEach(() => {
+    dir = fs.mkdtempSync(path.join(os.tmpdir(), 'command-log-git-'));
+    execFileSync('git', ['init', '-q', dir]);
+  });
+  afterEach(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const env = () => ({ CLAUDE_PROJECT_DIR: dir, HOME: dir, COMMAND_LOG_PUBLISH: '0' });
+  const status = () => execFileSync('git', ['status', '--porcelain', '--untracked-files=all'], { cwd: dir, encoding: 'utf8' });
+
+  it('ignores itself: the log is written and the tree stays clean', () => {
+    handle(event('SessionStart', { cwd: dir }), env());
+    handle(event('PreToolUse', { tool_use_id: 't', tool_input: { command: 'ls' } }), env());
+    const log = path.join(dir, '.claude', 'logs', 's1.jsonl');
+    assert.ok(fs.statSync(log).size > 0);
+    assert.equal(status(), '');
+  });
+
+  it('control: without its .gitignore, the same log dirties the tree', () => {
+    handle(event('PreToolUse', { tool_use_id: 't', tool_input: { command: 'ls' } }), env());
+    fs.unlinkSync(path.join(dir, '.claude', 'logs', '.gitignore'));
+    assert.match(status(), /\.claude\/logs\/s1\.jsonl/);
+  });
+
+  it('prunes logs older than 14 days and keeps a 13-day-old one', () => {
+    const logs = path.join(dir, '.claude', 'logs');
+    fs.mkdirSync(logs, { recursive: true });
+    const now = Date.now();
+    const day = 24 * 60 * 60 * 1000;
+    for (const [name, age] of [['old.jsonl', 15], ['old.comment.json', 15], ['recent.jsonl', 13]]) {
+      fs.writeFileSync(path.join(logs, name), '{}');
+      const t = new Date(now - age * day);
+      fs.utimesSync(path.join(logs, name), t, t);
+    }
+    assert.deepEqual(prune(logs, now).sort(), ['old.comment.json', 'old.jsonl']);
+    assert.ok(fs.existsSync(path.join(logs, 'recent.jsonl')));
+  });
+});
+
+describe('publish', () => {
+  let dir;
+  let branch;
+  let calls;
+  let replies;
+  beforeEach(() => {
+    dir = fs.mkdtempSync(path.join(os.tmpdir(), 'command-log-pub-'));
+    branch = 'chore/30-command-log';
+    calls = [];
+    replies = [];
+  });
+  afterEach(() => fs.rmSync(dir, { recursive: true, force: true }));
+
+  const gitIn = (_cwd, args) =>
+    args[0] === 'rev-parse' ? branch : 'https://github.com/owner/repo.git';
+  // Each call takes the next scripted reply: a string, or an Error to throw.
+  const run = (args) => {
+    calls.push(args.filter((a) => !a.startsWith('.[]')).join(' '));
+    const r = replies.shift();
+    if (r instanceof Error) throw r;
+    return r ?? '';
+  };
+  const http = (code) => Object.assign(new Error(`gh: HTTP ${code}`), { stderr: `gh: Not Found (HTTP ${code})` });
+  const go = () => publish(dir, 's1', { run, gitIn });
+
+  it('creates the comment at the first Stop, then PATCHes its id with no list call', () => {
+    replies = ['101\n', ''];
+    assert.match(go(), /posted/);
+    assert.match(go(), /updated/);
+    assert.deepEqual(calls, [
+      'api -X POST repos/owner/repo/issues/30/comments --input - --jq .id',
+      'api -X PATCH repos/owner/repo/issues/comments/101 --input -',
+    ]);
+  });
+
+  it('a 404 makes one search, of the hook\'s own comments, and skips an outsider\'s', () => {
+    replies = ['101\n'];
+    go();
+    const marker = 'true';
+    replies = [
+      http(404),
+      'me\n',
+      `555\tstranger\thttps://api.github.com/repos/owner/repo/issues/30\t${marker}\n` +
+        `202\tme\thttps://api.github.com/repos/owner/repo/issues/30\t${marker}\n`,
+      '',
+    ];
+    calls = [];
+    assert.match(go(), /updated/);
+    assert.equal(calls.filter((c) => c.includes('issues/comments?')).length, 1, 'one search');
+    assert.equal(calls.at(-1), 'api -X PATCH repos/owner/repo/issues/comments/202 --input -');
+  });
+
+  it('a 500 makes no search and fails', () => {
+    replies = ['101\n'];
+    go();
+    replies = [http(500)];
+    calls = [];
+    assert.throws(go, /HTTP 500/);
+    assert.equal(calls.length, 1);
+  });
+
+  it('a branch change creates the comment on the new issue', () => {
+    replies = ['101\n'];
+    go();
+    branch = 'chore/31-other';
+    replies = ['102\n'];
+    calls = [];
+    assert.match(go(), /posted the command log on owner\/repo#31/);
+    assert.deepEqual(calls, ['api -X POST repos/owner/repo/issues/31/comments --input - --jq .id']);
+  });
+
+  it('publishes nothing on a branch that names no issue', () => {
+    branch = 'claude/some-session';
+    assert.match(go(), /not published/);
+    assert.deepEqual(calls, []);
   });
 });

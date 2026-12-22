@@ -9,7 +9,7 @@ const lib = require('./lib');
 
 const ROOT = path.join(__dirname, '..', '..');
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
-const WF = read('.github/workflows/review-level.yml');
+const WF = read('.github/workflows/kit-review-level.yml');
 const code = (text) => text.split('\n').filter((l) => !l.trim().startsWith('#')).join('\n');
 const WF_CODE = code(WF);
 
@@ -17,6 +17,17 @@ function triggers(text) {
   const on = code(text).split(/^on:\s*$/m)[1].split(/^\S/m)[0];
   return [...on.matchAll(/^ {2}(\w+):/gm)].map((m) => m[1]);
 }
+
+test('the workflow is the kit\'s kit-review-level.yml, and the old file is gone', () => {
+  assert.ok(!fs.existsSync(path.join(ROOT, '.github', 'workflows', 'review-level.yml')));
+  assert.match(WF, /^name: Review level$/m);
+});
+
+test('the check run is named Review level, read from the script that posts it', () => {
+  assert.equal(lib.CHECK_NAME, 'Review level');
+  const check = read('scripts/review-level/check.js');
+  assert.match(check, /name: lib\.CHECK_NAME/);
+});
 
 test('it runs only on the comment and on CI finishing in the queue', () => {
   assert.deepEqual(triggers(WF), ['issue_comment', 'workflow_run']);

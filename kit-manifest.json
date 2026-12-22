@@ -1,0 +1,23 @@
+{
+  "$comment": "The kit manifest (ADR 0038). files: agent-kit's live files the sync copies into every opted-in repo and puts back to agent-kit's version. seeds: files the sync writes only where a repo has none; each seed's content is at kit-seeds/<path>. Globs expand over git-tracked files: ** is any depth, * stays inside one name. Run node scripts/check/manifest.js to list them.",
+  "files": [
+    ".claude/kit-rules.md",
+    ".claude/settings.json",
+    ".claude/agents/*.md",
+    ".claude/skills/**",
+    ".claude/hooks/**",
+    "scripts/review-level/**",
+    "scripts/probe/README.md",
+    "scripts/probe/probe-deny-rules.js",
+    "scripts/probe/probe-deny-rules.test.js",
+    "scripts/probe/push-to-protected-branches.json",
+    ".github/workflows/kit-review-level.yml"
+  ],
+  "seeds": [
+    "CLAUDE.md",
+    ".claude/use-as-user.json",
+    "docs/learn/README.md",
+    "docs/decisions/README.md",
+    ".github/review-level-red.txt"
+  ]
+}

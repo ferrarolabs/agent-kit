@@ -9,7 +9,7 @@ const FIELD = { id: 49500036, name: 'Review level' };
 const MARKER = '<!-- review-level -->';
 const MAX_REASON = 300;
 const CHECK_NAME = 'Review level';
-// The queue's check is started when this workflow ends (review-level.yml, workflow_run).
+// The queue's check is started when this workflow ends (kit-review-level.yml, workflow_run).
 const CI_WORKFLOW = 'CI';
 const MAX_FILES = 3000; // GitHub's cap on a PR's file list
 const MAX_LISTED = 50; // files listed in a summary; a summary holds at most 65,535 characters

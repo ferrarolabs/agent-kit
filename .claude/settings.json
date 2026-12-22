@@ -1,6 +1,6 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
-  "$comment": "agent-kit's own project rules (issue: Harness agent-kit itself before agents work on it). The deny list is the account floor's (account/settings.json, ADR 0017): the template's list plus the --force variants the probe found missing. agent-kit has only main; the dev and staging rules are kept so the list stays the kit's and the probe cases stay generic. Run scripts/probe/ after every change to this file. skillOverrides and the mcp__Claude_Docs deny cut the tools nobody asked for (issue: Count active tools, skills and MCP servers): see docs/tools.md before adding or re-enabling one.",
+  "$comment": "The kit's project settings, synced from agent-kit's kit-manifest.json into every opted-in repo. The deny list is the account floor's (agent-kit ADR 0017); the dev, staging and main rules stay even where a repo lacks a branch, so the list and the probe cases stay generic. The hooks run the command log (.claude/hooks/command-log.js); a repo opts out of publishing it with COMMAND_LOG_PUBLISH=0. skillOverrides and the mcp__Claude_Docs deny cut the tools nobody asked for: see agent-kit's docs/tools.md before adding or re-enabling one. Run agent-kit's scripts/probe/ after every change to the deny list.",
   "permissions": {
     "ask": [
       "Edit(./.github/workflows/**)"
@@ -44,6 +44,62 @@
       "Bash(git push *+main *)",
       "Bash(rm -rf *)",
       "mcp__Claude_Docs"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/command-log.js\""
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/command-log.js\""
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/command-log.js\""
+          }
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/command-log.js\""
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/command-log.js\"",
+            "timeout": 30
+          }
+        ]
+      }
     ]
   },
   "skillOverrides": {

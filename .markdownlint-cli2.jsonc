@@ -8,8 +8,11 @@
     "MD022": false,
     "MD032": false,
     // Numbered lists sometimes continue across sections on purpose (project-boards §1).
-    "MD029": false
+    "MD029": false,
+    // A CLAUDE.md imports the kit's rules on line 1 (@.claude/kit-rules.md, ADR 0038), above its heading.
+    "MD041": false
   },
   "globs": ["**/*.md"],
-  "ignores": ["node_modules/**"]
+  // The seed CLAUDE.md is a skeleton: its <…> placeholders read as inline HTML until a repo fills them in.
+  "ignores": ["node_modules/**", "kit-seeds/CLAUDE.md"]
 }

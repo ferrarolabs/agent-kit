@@ -45,10 +45,10 @@ The technical constraint that shapes everything: **a cloud session sees only wha
 | **Account** | Skills on my claude.ai account | The *method* that needs no repo: implementing an issue, critiquing, explaining, resuming work | Every cloud session, on every repo |
 | **Account rules** | `account/CLAUDE.md`, installed as `~/.claude/CLAUDE.md` by the setup script and on my machine | Rules that hold everywhere, always on (a skill only loads when it matches) | Every session, cloud or local, on every repo |
 | **Account deny floor** | `account/settings.json` and its SessionStart hook, installed in `~/.claude/` | The generic denies, and a warning when a project's own rules didn't load | Every session, wherever it starts |
-| **Kit** | This repo's live files, synced into opted-in repos by PR | Roles (subagents), hooks, permissions, rules, issue templates, baseline CI, a `CLAUDE.md` skeleton, and the skills everyone on a repo must use, such as writing issues (ADR 0030) | Every project that adopts it |
+| **Kit** | This repo's live files, synced into opted-in repos by PR | Roles (subagents), hooks, permissions, the shared rules (`.claude/kit-rules.md`), the review-level check, the skills everyone on a repo must use, such as writing issues (ADR 0030), and seeds written once: a `CLAUDE.md` skeleton, the ADR and learn-note READMEs ([ADR 0038](decisions/0038-the-kit-manifest-and-what-template-became.md)). Issue forms live in the org's `.github`; each repo keeps its own CI | Every project that adopts it |
 | **Project** | The project's repo | Project-specific `CLAUDE.md`, architectural decisions, `progress.md`, `docs/learn/` | That project only |
 
-The kit is distributed like a library: **this repo's live files are the original**, each opted-in repo holds a **copy** (ADR 0036). A repo opts in through the org custom property `harness` = `agentic`, which only the org can set. The sync acts as the App `ferrarolabs-agent`, whose key stays in agent-kit; only the Review-level App's key is copied into repos ([ADR 0037](decisions/0037-two-apps-split-by-where-the-key-lives.md)). A sync in this repo opens one PR in each opted-in repo with the files listed in `kit-manifest.json`, and creates its environments; the first PR is the repo's bootstrap. Each repo needs its own copy because a cloud session clones only the repo it works on. The sync updates the kit's files without touching the project's own. [inventory.md](inventory.md) tracks every piece. No git submodules.
+The kit is distributed like a library: **this repo's live files are the original**, each opted-in repo holds a **copy** (ADR 0036). A repo opts in through the org custom property `harness` = `agentic`, which only the org can set. The sync acts as the App `ferrarolabs-agent`, whose key stays in agent-kit; only the Review-level App's key is copied into repos ([ADR 0037](decisions/0037-two-apps-split-by-where-the-key-lives.md)). A sync in this repo opens one PR in each opted-in repo with the files listed in `kit-manifest.json` and the seeds a repo lacks, and creates its environments; the first PR is the repo's bootstrap. Each repo needs its own copy because a cloud session clones only the repo it works on. The sync updates the kit's files without touching the project's own. [inventory.md](inventory.md) tracks every piece. No git submodules.
 
 ### Final layout of this repo
 
@@ -61,23 +61,10 @@ agent-kit/
 │   ├── ROADMAP.md            # phases and checklists
 │   ├── inventory.md          # every harness piece and where it stands
 │   └── decisions/            # the kit's ADRs
-├── kit-manifest.json         # the live files the sync copies (planned, ADR 0036)
-├── .github/workflows/        # the sync, among the CI workflows (planned, ADR 0036)
-├── template/                 # frozen, retired by the manifest sub-issue (ADR 0036)
-│   ├── CLAUDE.md.template
-│   ├── .claude/
-│   │   ├── settings.json     # permissions + hooks
-│   │   ├── agents/           # roles
-│   │   ├── skills/           # development skills
-│   │   ├── rules/            # style, testing, security (path-scoped)
-│   │   └── hooks/            # hook scripts
-│   ├── .github/
-│   │   ├── ISSUE_TEMPLATE/   # feature, bug
-│   │   └── workflows/ci.yml  # test, lint, typecheck
-│   └── docs/
-│       ├── decisions/        # where the project records its ADRs
-│       ├── learn/            # learning notes
-│       └── progress.md       # state of the work in progress
+├── kit-manifest.json         # the live files the sync copies, and the seeds it writes once (ADR 0038)
+├── kit-seeds/                # each seed's content, at its target path: CLAUDE.md, docs/decisions/README.md…
+├── .claude/kit-rules.md      # the rules every repo shares, imported by each CLAUDE.md (ADR 0038)
+├── .github/workflows/        # CI; kit-*.yml are synced, and the sync joins them (planned, ADR 0036)
 ├── account/
 │   ├── CLAUDE.md             # always-on rules, installed as ~/.claude/CLAUDE.md
 │   ├── settings.json         # deny floor + SessionStart hook, as ~/.claude/settings.json
