@@ -231,5 +231,5 @@ Nothing is edited until Elia approves. Then:
 | [Stage ⇄ Status reconciler](https://github.com/ferrarolabs/agent-kit/issues/78) | Status gets the same six values as Stage |
 | [Completeness check](https://github.com/ferrarolabs/agent-kit/issues/75) | Checks the "required" cells of §3, per type |
 | [Define the project template's board](https://github.com/ferrarolabs/agent-kit/issues/140) | Starts from this: columns are Stage's values, views filter on type and fields |
-| The issue templates (`.github/ISSUE_TEMPLATE/`, `template/.github/ISSUE_TEMPLATE/`) and `template/.github/labels.yml` | Set `type:` instead of `type:*` labels; `labels.yml` keeps only `area:*`. Through the sync ([ADR 0036](decisions/0036-the-kits-live-files-are-the-original-synced-by-pr.md)) |
+| The issue forms (`.github/ISSUE_TEMPLATE/`) | Set `type:` instead of `type:*` labels. The kit's copies for projects were dropped ([ADR 0038](decisions/0038-the-kit-manifest-and-what-template-became.md)): forms move to the org's `.github` |
 | Every "Decide:" issue | Type Decision |

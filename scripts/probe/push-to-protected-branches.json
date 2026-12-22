@@ -1,5 +1,5 @@
 {
-  "$comment": "Cases for scripts/probe/probe-deny-rules.js. Generic: the kit's default long-lived branches are dev, staging and main. 'deny' cases must be denied by a deny rule; 'allow' cases are controls that catch rules that over-block. Proven first on jamly (jamly PR 5: 12 of 12 denied, 4 of 4 allowed).",
+  "$comment": "Cases for scripts/probe/probe-deny-rules.js. Generic: the kit's default long-lived branches are dev, staging and main. 'deny' cases must be denied by a deny rule; 'allow' cases are controls that catch rules that over-block. Proven first on the pilot project: 12 of 12 denied, 4 of 4 allowed.",
   "cases": [
     {
       "command": "git push origin dev",

@@ -5,6 +5,8 @@
 //
 //   node scripts/check/check-links.js [root]
 //
+// A synced file or a seed (kit-manifest.json) may link only synced files or seeds, relatively.
+//
 // Prints one line per broken link, file:line first. Exit 1 if any is broken.
 
 const fs = require('node:fs');
@@ -67,21 +69,41 @@ function linksOf(text) {
   return links;
 }
 
-function check(root) {
+// A synced file or a seed lands in another repo, where only the kit's files exist (ADR 0038).
+// Its relative links must reach a synced file or a seed; anything else is an absolute URL.
+// A seed is read at its target path: kit-seeds/CLAUDE.md as if it were CLAUDE.md.
+// kit: { files: [...], seeds: [...] }, repo-relative with forward slashes.
+const SEEDS_DIR = 'kit-seeds';
+
+function check(root, kit = { files: [], seeds: [] }) {
   const broken = [];
+  const synced = new Set(kit.files);
+  const seeds = new Set(kit.seeds);
   const anchorCache = new Map();
   const anchors = (file) => {
     if (!anchorCache.has(file)) anchorCache.set(file, anchorsOf(fs.readFileSync(file, 'utf8')));
     return anchorCache.get(file);
   };
   for (const file of markdownFiles(root)) {
+    const rel = path.relative(root, file).split(path.sep).join('/');
+    const seedOf = seeds.size && rel.startsWith(`${SEEDS_DIR}/`) ? rel.slice(SEEDS_DIR.length + 1) : null;
+    const isKit = seedOf !== null || synced.has(rel);
+    const asIf = seedOf ?? rel;
     const text = fs.readFileSync(file, 'utf8');
     for (const { target, line } of linksOf(text)) {
       if (/^[a-z][a-z0-9+.-]*:/i.test(target)) continue; // http:, https:, mailto:
       const [rawPath, anchor] = target.split('#');
       const linkPath = decodeURIComponent(rawPath);
-      const resolved = linkPath ? path.resolve(path.dirname(file), linkPath) : file;
-      const where = `${path.relative(root, file)}:${line}`;
+      const where = `${rel}:${line}`;
+      let resolved = linkPath ? path.resolve(path.dirname(path.join(root, asIf)), linkPath) : file;
+      if (isKit && linkPath) {
+        const targetRel = path.relative(root, resolved).split(path.sep).join('/');
+        if (seeds.has(targetRel)) resolved = path.join(root, SEEDS_DIR, targetRel);
+        else if (!synced.has(targetRel)) {
+          broken.push(`${where}  links outside the kit: ${target} (a synced file links only synced files or seeds; use an absolute https://github.com/ferrarolabs/agent-kit/ URL)`);
+          continue;
+        }
+      }
       if (!fs.existsSync(resolved)) {
         broken.push(`${where}  missing file: ${target}`);
         continue;
@@ -94,12 +116,20 @@ function check(root) {
   return broken;
 }
 
+// The kit's lists, from the manifest, when the root has one.
+function kitOf(root) {
+  if (!fs.existsSync(path.join(root, 'kit-manifest.json'))) return { files: [], seeds: [] };
+  const { check: manifest } = require('./manifest');
+  const { files, seeds } = manifest(root);
+  return { files, seeds };
+}
+
 if (require.main === module) {
   const root = path.resolve(process.argv[2] || '.');
-  const broken = check(root);
+  const broken = check(root, kitOf(root));
   for (const b of broken) console.log(b);
   console.log(broken.length ? `\n${broken.length} broken link(s).` : 'All relative links resolve.');
   process.exit(broken.length ? 1 : 0);
 }
 
-module.exports = { slug, anchorsOf, linksOf, check, stripCode };
+module.exports = { slug, anchorsOf, linksOf, check, kitOf, stripCode };

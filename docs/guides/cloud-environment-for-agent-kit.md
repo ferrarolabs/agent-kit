@@ -25,4 +25,4 @@ npm cache add markdownlint-cli2@0.18.1
 Node 22, `git`, `gh` and the `claude` CLI are already in the cloud image.
 
 ## Checked when
-A session started on this environment, from an issue, opens a PR against `main` that follows [Working as an agent](../../CLAUDE.md#working-as-an-agent), and the [deny-rule probe](../../scripts/probe/README.md) run inside it prints `19 of 19 as expected`.
+A session started on this environment, from an issue, opens a PR against `main` that follows [Working as an agent](../../.claude/kit-rules.md#working-as-an-agent), and the [deny-rule probe](../../scripts/probe/README.md) run inside it prints `19 of 19 as expected`.

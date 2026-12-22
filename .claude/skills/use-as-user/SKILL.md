@@ -80,6 +80,7 @@ What each key holds:
 
 ### The declared file's checks
 
+Run them with `node .claude/skills/use-as-user/declared.js .claude/use-as-user.json`.
 Each rule has an id. **Shape** rules:
 
 - `primary-listed`: `primary` names one of the `viewports`.

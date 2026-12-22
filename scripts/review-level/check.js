@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Computes a PR's review level against its floor and posts the `Review level` check run (ADR 0033).
-// Run by .github/workflows/review-level.yml only, on the default branch's code, in two modes:
+// Run by .github/workflows/kit-review-level.yml only, on the default branch's code, in two modes:
 //   comment: a marked comment from set.js on PR $PR_NUMBER
 //   queue:   CI finished on a merge-queue commit $HEAD_SHA on branch $HEAD_BRANCH
 // Reads go through `read` (Actions' token), the one write through `write` (the App's token).

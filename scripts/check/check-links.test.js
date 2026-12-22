@@ -56,3 +56,39 @@ test('external links are not checked', () => {
   const dir = repo({ 'README.md': '[gh](https://github.com/nope) [mail](mailto:x@y.z)' });
   assert.deepEqual(check(dir), []);
 });
+
+// R5 (ADR 0038): a synced file or a seed lands in another repo, so its relative links must reach the kit.
+test('a synced file or a seed links only synced files or seeds; absolute agent-kit URLs pass', () => {
+  const fsx = require('node:fs');
+  const os = require('node:os');
+  const p = require('node:path');
+  const root = fsx.mkdtempSync(p.join(os.tmpdir(), 'links-kit-'));
+  const put = (rel, text) => {
+    fsx.mkdirSync(p.dirname(p.join(root, rel)), { recursive: true });
+    fsx.writeFileSync(p.join(root, rel), text);
+  };
+  put('.claude/skills/a/SKILL.md', '# A\n');
+  put('docs/guide.md', '# Guide\n');
+  put('kit-seeds/docs/decisions/README.md', '# Decisions\n');
+  put('.claude/kit-rules.md', [
+    '[ok synced](skills/a/SKILL.md#a)',
+    '[ok absolute](https://github.com/ferrarolabs/agent-kit/blob/main/docs/guide.md)',
+    '[bad outside](../docs/guide.md)',
+    '',
+  ].join('\n'));
+  put('kit-seeds/CLAUDE.md', [
+    '[ok seed](docs/decisions/README.md)',
+    '[ok synced](.claude/skills/a/SKILL.md)',
+    '[bad outside](docs/guide.md)',
+    '',
+  ].join('\n'));
+  put('docs/other.md', '[a project file may link anything](guide.md)\n');
+  const kit = { files: ['.claude/kit-rules.md', '.claude/skills/a/SKILL.md'], seeds: ['CLAUDE.md', 'docs/decisions/README.md'] };
+  const broken = check(root, kit);
+  assert.equal(broken.length, 2, broken.join('\n'));
+  assert.match(broken.join('\n'), /\.claude\/kit-rules\.md:3 {2}links outside the kit: \.\.\/docs\/guide\.md/);
+  assert.match(broken.join('\n'), /kit-seeds\/CLAUDE\.md:3 {2}links outside the kit: docs\/guide\.md/);
+  // Control: without the kit lists, the synced file's outside link passes: the rule is what fails it.
+  assert.doesNotMatch(check(root).join('\n'), /kit-rules\.md/);
+  fsx.rmSync(root, { recursive: true });
+});

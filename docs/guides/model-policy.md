@@ -27,4 +27,4 @@ When a new model family ships, update the ids in this guide and in every place l
 
 ## How to check
 
-`grep -rn "^model:" .claude/agents/ template/.claude/agents/` lists every subagent's model. Each value must be a full id such as `claude-sonnet-5-5`, never a bare alias.
+`grep -rn "^model:" .claude/agents/` lists every subagent's model. Each value must be a full id such as `claude-sonnet-5-5`, never a bare alias.

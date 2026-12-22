@@ -8,18 +8,18 @@ const lib = require('./lib');
 const RED = lib.parseGlobs(fs.readFileSync(path.join(__dirname, '..', '..', '.github', 'review-level-red.txt'), 'utf8'));
 const f = (filename, previous_filename) => ({ filename, previous_filename });
 
-test('the red list holds the six globs of the issue', () => {
-  assert.deepEqual(RED, ['.claude/**', 'account/**', '.github/**', 'scripts/**', 'template/**', '**/CLAUDE.md']);
+test('the red list holds the kit\'s globs (ADR 0033, ADR 0038)', () => {
+  assert.deepEqual(RED, ['.claude/**', 'account/**', '.github/**', 'scripts/**', 'kit-manifest.json', 'kit-seeds/**', '**/CLAUDE.md']);
 });
 
 test('red and not red, edges included', () => {
   const red = [
-    'CLAUDE.md', 'template/CLAUDE.md', 'a/b/CLAUDE.md', '.claude/settings.json', '.claude/a/b.md',
+    'CLAUDE.md', 'kit-seeds/CLAUDE.md', 'a/b/CLAUDE.md', 'kit-manifest.json', 'kit-seeds/docs/learn/README.md', '.claude/settings.json', '.claude/a/b.md',
     'account/settings.json', '.github/workflows/ci.yml', '.github/review-level-red.txt',
-    'scripts/review-level/set.js', 'template/.claude/hooks/x.js',
+    'scripts/review-level/set.js', '.claude/hooks/x.js',
   ];
   const notRed = [
-    'docs/PLAN.md', 'README.md', '.claudex/a', 'docs/scripts/a.md', 'template-notes.md',
+    'docs/PLAN.md', 'README.md', '.claudex/a', 'docs/scripts/a.md', 'kit-seedsx/a', 'kit-manifest.json.bak', 'docs/kit-seeds/a',
     'CLAUDE.md.bak', 'docs/CLAUDE.mdx', 'my.claude/x', 'xscripts/a.js', '.githubx/a',
   ];
   for (const p of red) assert.deepEqual(lib.redFiles([f(p)], RED), [p], `${p} is red`);

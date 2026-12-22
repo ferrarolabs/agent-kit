@@ -1,0 +1,41 @@
+# Kit rules
+
+The rules every repo that follows agent-kit shares. This file is synced from agent-kit ([kit manifest](https://github.com/ferrarolabs/agent-kit/blob/main/kit-manifest.json)): edit it there, never in a repo. The repo's own `CLAUDE.md` imports it on its first line and adds what is the repo's own: its owner, its default branch, its commands, its project rules.
+
+## Rules
+- Every non-obvious choice becomes an ADR in `docs/decisions/`, numbered in sequence, with context, decision and consequences.
+- Every hook or check added comes with proof that it can fail.
+- Short sentences.
+- Refer to issues, PRs, ADRs and projects by their name, as a clickable link. Never by a bare number.
+- An issue that needs the owner's approval is atomic: one question or one task, readable in under a minute. Bigger work becomes a parent issue with sub-issues.
+- Nothing deferred lives only in chat: it becomes an issue.
+- **Recover before you ask**: read the real error, try the alternatives, fix what's reversible; ask only for what only the owner can do, with options and a recommendation ([agent-kit ADR 0010](https://github.com/ferrarolabs/agent-kit/blob/main/docs/decisions/0010-agents-recover-before-they-escalate.md)).
+- **A PR you open is yours until it is merged or closed**: follow it in the same turn, without asking, and drive it to green ([agent-kit ADR 0012](https://github.com/ferrarolabs/agent-kit/blob/main/docs/decisions/0012-agents-own-their-pr-to-the-end.md)).
+
+## Working as an agent
+These hold whenever you work on your own, for example in a cloud session started from an issue.
+
+- **One issue, one branch, one PR.** Branch `<type>/<issue>-<slug>`, e.g. `chore/55-harness`, cut from the default branch. Open the PR against the default branch; never merge it, never push to a branch the owner promotes. It merges after the owner's approval. Always push with the branch named: `git push -u origin <your-branch>`. A bare `git push`, `git push origin` or `... HEAD` is denied, because it can't be told apart from a push to a protected branch.
+- **Stage is the handshake** ([issue structure §3](https://github.com/ferrarolabs/agent-kit/blob/main/docs/issue-structure.md#3-issue-fields)). `Stage` is an org issue field, read and set over REST with `gh api`. Start only on `Ready`, or on an issue the owner names in the session; set `Working` when you start. If you stop for any reason other than done, set `Asking` and say in a comment what the owner must do. When the PR is complete, set `In validation`. Never set `Ready`: that one is the owner's. Nothing technical stops a write of `Ready`; the rule does.
+  - **Find work.** It prints the number of each open issue whose Stage is the value after `--arg s`. GitHub search can't filter on fields, but the issues list carries them. No output means nothing is in that Stage. An error means the list came back without fields: read one issue's `issue-field-values` and recover.
+
+    ```sh
+    gh api "repos/ferrarolabs/<repo>/issues?state=open&per_page=100" --paginate --slurp | jq -r --arg s Ready 'add | map(select(.pull_request | not)) | if all(.[]; (.issue_field_values // []) | all(.issue_field_name != "Stage")) then "no open issue has a Stage: the list returned no fields\n" | halt_error(1) else .[] | select(any(.issue_field_values[]; .issue_field_name == "Stage" and .single_select_option.name == $s)) | .number end'
+    ```
+
+  - **Set it** to `Working`, `Asking` or `In validation`. `49499967` is Stage's id, as `GET …/issue-field-values` shows it; sessions can't list the org's fields. The other fields are kept.
+
+    ```sh
+    echo '{"issue_field_values":[{"field_id":49499967,"value":"Working"}]}' \
+      | gh api -X POST repos/ferrarolabs/<repo>/issues/<n>/issue-field-values --input -
+    gh api repos/ferrarolabs/<repo>/issues/<n>/issue-field-values \
+      --jq '.[] | select(.issue_field_name == "Stage") | .single_select_option.name'
+    ```
+
+    The second command must print the value you set. Anything else is a failed write: recover, don't go on.
+- **The work flow: plan on the issue, PR only when complete** ([agent-kit ADR 0023](https://github.com/ferrarolabs/agent-kit/blob/main/docs/decisions/0023-the-work-flow-from-an-idea-to-a-pr.md), [guide](https://github.com/ferrarolabs/agent-kit/blob/main/docs/guides/work-flow.md)). Plan on the issue first, refuted by parallel agents unless it's Effort S and green, with a review level set by a separate agent. Post it, set `Asking`, stop. Resume when the owner sets `Ready` again, and do what their last comment says: go, or change the plan and ask again. Open the PR only when every requirement and Done when is validated and you've used the result as a user would ([use-as-user skill](skills/use-as-user/SKILL.md)); no steps for the owner in it. On the PR, an independent agent sets the PR's `Review level` field.
+- **Every issue is written with the [writing-issues skill](skills/writing-issues/SKILL.md)**: new, rewritten or split, whether the owner asked for it or you opened it on your own. Alone, park what only the owner can answer under Open questions. Never set Stage `Ready`.
+- **Blocked or a product question → ask on the issue, not in a PR.** If the issue doesn't settle a choice that is the owner's (scope, what the product should do, a trade-off between its principles), or only the owner can unblock it, don't guess: comment on the issue with the problem and the one thing the owner must do, set `Asking`, and stop. No partial PR.
+- **Project rules.** The repo's `CLAUDE.md` names, under Project rules, the branches only the owner promotes and the irreversible commands you never run. Write such a change as a file and say in the PR that it needs applying.
+- **Deny rules change, the probe runs.** A PR that changes the repo's own entries in `.claude/settings.json` pastes the output of the [deny-rule probe](../scripts/probe/README.md) run on the branch. The kit's own entries are probed in agent-kit.
+- **Before saying done**, run what the repo's CI runs, as its `CLAUDE.md` lists it.

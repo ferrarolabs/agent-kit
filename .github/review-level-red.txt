@@ -5,5 +5,6 @@
 account/**
 .github/**
 scripts/**
-template/**
+kit-manifest.json
+kit-seeds/**
 **/CLAUDE.md

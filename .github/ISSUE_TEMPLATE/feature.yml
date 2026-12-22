@@ -1,5 +1,5 @@
 # agent-kit's own: a harness piece, written so an agent can build it without asking.
-# Adapted from template/.github/ISSUE_TEMPLATE/feature.yml.
+# Adapted from the kit's first feature form.
 name: Harness piece
 description: A rule, hook, script, check or template the kit should have.
 labels: [type:feature, area:harness]
@@ -15,7 +15,7 @@ body:
     id: what
     attributes:
       label: What
-      description: The piece, in a few lines. Where it lives (this repo, `template/`, `account/`).
+      description: The piece, in a few lines. Where it lives (this repo, `account/`).
     validations:
       required: true
   - type: textarea

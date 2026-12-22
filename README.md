@@ -83,4 +83,5 @@ Planned in later phases of the [roadmap](docs/ROADMAP.md), not claimed here:
 | [docs/inventory.md](docs/inventory.md) | Every harness piece and where it stands |
 | [account/CLAUDE.md](account/CLAUDE.md) | The rules every session receives |
 | [account/settings.json](account/settings.json) | The account deny floor and its SessionStart hook ([ADR 0017](docs/decisions/0017-account-deny-floor.md)) |
-| [template/](template/) | The old copy of the generic files, frozen until the manifest replaces it (ADR 0036) |
+| [kit-manifest.json](kit-manifest.json) | The live files the sync copies into every opted-in repo, and the seeds in [kit-seeds/](kit-seeds/) it writes once ([ADR 0038](docs/decisions/0038-the-kit-manifest-and-what-template-became.md)) |
+| [.claude/kit-rules.md](.claude/kit-rules.md) | The rules every repo that follows the kit shares, imported by each `CLAUDE.md` |

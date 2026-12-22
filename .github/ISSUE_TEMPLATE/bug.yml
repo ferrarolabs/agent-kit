@@ -1,7 +1,7 @@
 # agent-kit's own: a kit file, script or rule that behaves wrongly.
-# Adapted from template/.github/ISSUE_TEMPLATE/bug.yml.
+# Adapted from the kit's first bug form.
 name: Bug
-description: A script, check, rule or template file that behaves wrongly.
+description: A script, check, rule or kit file that behaves wrongly.
 labels: [type:bug, area:harness]
 body:
   - type: textarea

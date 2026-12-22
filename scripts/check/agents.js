@@ -7,7 +7,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const ROOT = path.join(__dirname, '..', '..');
-const AGENT_DIRS = [path.join('.claude', 'agents'), path.join('template', '.claude', 'agents')];
+const AGENT_DIRS = [path.join('.claude', 'agents')];
 const GUIDE = path.join('docs', 'guides', 'work-flow.md');
 
 const FULL_ID = /^claude-[a-z]+-\d+-\d+$/;
@@ -127,8 +127,7 @@ function check(root = ROOT) {
   const { all, kit, guide } = load(root);
   return [
     ...agentErrors(all),
-    // Refuter rules hold per folder: the cap and the shared block are compared within each one,
-    // so a refuter ported to template/ keeps them.
+    // Refuter rules hold per folder: the cap and the shared block are compared within each one.
     ...AGENT_DIRS.flatMap((dir) => refuterErrors(all.filter((a) => a.dir === dir))),
     ...(guide ? guideErrors(guide, kit.map((a) => a.file)) : []),
   ];
