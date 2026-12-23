@@ -34,8 +34,8 @@ Two facts weigh on all of them. The App's token can write to every repo of the o
 The job holds the org's widest key. Its two actions are pinned by commit, it uses the runner's own Node, and it runs no code from any other repo. The App's token is narrowed to contents, pull requests and workflows. The report uses the job's own token.
 
 ## Consequences
-- **Nothing here has run against GitHub yet.** The `kit-sync` environment takes only `main`, so the live proofs come after the merge, in [The kit sync proven live, on a sandbox repo](https://github.com/ferrarolabs/agent-kit/issues/239), before [the protection step](https://github.com/ferrarolabs/agent-kit/issues/233).
-- If GitHub doesn't sign the App's commits, or records another committer, every run would replace its own commit and comment on the PR. The live proofs check it first.
+- **A change to the sync is proven live only after its merge**, because the `kit-sync` environment takes only `main`. The first version was, on 2026-12-23, in [The kit sync proven live, on a sandbox repo](https://github.com/ferrarolabs/agent-kit/issues/239).
+- The commit check rests on what GitHub records for the App's commits. Seen live: `verified`, author the App, committer `web-flow`. If GitHub ever changes that, every run would replace its own commit and comment on the PR.
 - A repo whose lock names a commit that is no longer in `main` is skipped, red, until the lock is removed by a PR. `main` is never rewritten, so it takes a hand edit.
 - An aligned repo costs 5 API calls, 6 with an open PR. One more if GitHub's list ever comes without properties.
 - A repo with over 100,000 files is skipped: GitHub cuts its tree.

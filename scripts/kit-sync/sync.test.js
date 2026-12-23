@@ -7,7 +7,8 @@ const os = require('node:os');
 const path = require('node:path');
 const { fakeGitHub, BOT } = require('./fake-github');
 const { createApi } = require('./api');
-const { run, main, isDryRun, hashIn, DEADLINE_MS } = require('./sync');
+const { run, main, hashIn, DEADLINE_MS } = require('./sync');
+const { isDryRun } = require('./mode');
 const { mergeSettings, entriesBrought } = require('./settings');
 const report = require('./report');
 
