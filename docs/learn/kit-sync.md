@@ -1,0 +1,77 @@
+# The kit sync
+
+## The feature
+agent-kit's agents, skills, rules and checks have to be in every repo that works with agents, because a cloud session loads only the repo it clones. The kit sync carries them. It is an Action in agent-kit that compares each opted-in repo with the kit and keeps **one PR** open where they differ. You merge it like any other PR. Nothing is ever pushed to a default branch.
+
+## How the code is layered
+
+```text
+kit-sync.yml        when, with which key
+  report.js --check   did anything change since the last finished run?
+  sync.js             the run: which repos, one at a time
+    kit.js              the kit, read once from the checkout
+    plan.js             kit + repo → changes          (pure)
+      settings.js         merge .claude/settings.json (pure)
+      claude-md.js        two additions to CLAUDE.md  (pure)
+    api.js              the only file that touches the network
+  report.js           results → issue and summary
+```
+
+The rule: **decide first, act after**. `plan.js` gets data and returns data. It knows no network and no git, so its cases are cheap to test. `sync.js` turns its answer into calls. It is the same split as a React component that takes props and a container that fetches them.
+
+## Concepts, and why they are here
+
+**Comparing without downloading.** Git names each file by a hash of its content, the *blob sha*. One call to the trees API returns the sha of every file in a repo. The sync computes the same hash for the kit's files and compares:
+
+```js
+crypto.createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex');
+```
+
+So an aligned repo costs 5 calls, whatever the number of kit files. Only three files are downloaded, those that mix the kit's content with the repo's: the lock, the settings and `CLAUDE.md`.
+
+**A commit with no clone.** The Git Data API builds a commit from its parts: a tree (`base_tree` plus the changes), a commit pointing at it, a branch pointing at the commit. All files go up in one call, and the PR has one commit.
+
+**Idempotency.** Running twice must do the same as running once. The sync gets there by never remembering what it did: it looks at the repo, computes what it wants, and compares. A run that dies between the push and the PR needs no repair code. The next one finds its own branch and goes on.
+
+**A hash that answers "is this new?".** `kit-sync-content` is a sha256 of what the PR proposes. Same hash as the open PR: leave it. Same as the PR you closed: you already said no. The first idea was a hash of the whole kit. It fails quietly: you refuse one change, then another file drifts, the kit's hash is still the same, and the second problem never shows.
+
+**Trust, one field at a time.** The interesting part of this code is what it refuses to believe:
+
+| Input | Who can write it | So |
+|---|---|---|
+| The lock, which lists what to delete | Anyone with write access to the repo | Checked against agent-kit's git history |
+| The PR's body | The same people | Never used to recognize the sync's own work |
+| A commit's author | Anyone: it is a free text field | Counts only when GitHub signed the commit |
+| GitHub's error messages | GitHub, but they hold the repo's name | Never printed |
+
+A commit made by an App through the API is signed by GitHub. So the hash goes in the commit's *message*: nobody can write a signed message but the App.
+
+**Private by default.** The report names a repo only when `visibility === 'public'`. Compare with `visibility !== 'private'`, which looks the same: it leaks `internal` repos, and any repo whose answer is missing. When a mistake is expensive, test for the safe case, not for the dangerous one.
+
+**Rate limits.** GitHub answers 403 or 429 with `Retry-After`. The sync waits that long, three times at most. If a repo still fails, it stops the whole run: the limit belongs to the App, so the next repo would hit it too.
+
+**Concurrency groups.** Only one run at a time, and only one waits. A third cancels the second. So "did this push change the kit?" is the wrong question: the push that did may be the cancelled one. The report issue stores the hash of the kit the last *finished* run carried, and a push compares with that.
+
+## Decisions
+[ADR 0039](../decisions/0039-how-the-kit-sync-works.md), on top of [ADR 0036](../decisions/0036-the-kits-live-files-are-the-original-synced-by-pr.md) (live files, by PR), [ADR 0037](../decisions/0037-two-apps-split-by-where-the-key-lives.md) (the App and its key) and [ADR 0038](../decisions/0038-the-kit-manifest-and-what-template-became.md) (the manifest). The nine choices of the plan are on [the issue](https://github.com/ferrarolabs/agent-kit/issues/232).
+
+## Alternatives rejected
+- **`gh api`, as the other scripts do.** It hides response headers, and `Retry-After` is one.
+- **Cloning each repo.** Simple, but slow, and it puts other repos' code on the machine that holds the key.
+- **Trusting a marker in the PR's body** to spot foreign commits. A writer can edit the marker too.
+- **Dropping the check on the lock** and relying on review. The edit would hide in a routine PR.
+- **`setup-node`.** One action fewer next to the org's widest key.
+
+## What testing found
+- The refuters broke the plan twice before any code. A commit pushed onto an open sync PR went unnoticed, and the first fix could be forged by the same person.
+- The code was broken on purpose in 33 places. One break passed every test: a merged PR was read as a refusal, so the same hand edit made twice would never have been put back. It has a test now.
+- Putting the real kit in an empty repo and running its tests there failed two of them: they expected agent-kit's own red list. Every synced repo would have started with a red CI. The tests now use a fixed list, and [in-a-repo.test.js](../../scripts/kit-sync/in-a-repo.test.js) repeats that run on every PR.
+- The privacy test has a control: the same run with a public repo must print its name. Without it, a test that captured nothing would pass.
+- **Not tested yet:** GitHub itself. The key works only from `main`, so the live proofs come right after the merge, in [The kit sync proven live, on a sandbox repo](https://github.com/ferrarolabs/agent-kit/issues/239).
+
+## Where to look
+- [plan.js](../../scripts/kit-sync/plan.js), `planRepo` and `readLock`: start here.
+- [sync.js](../../scripts/kit-sync/sync.js), `decide`: open, update, close or leave alone.
+- [report.js](../../scripts/kit-sync/report.js), `REASONS` and `lines`.
+- [sync.test.js](../../scripts/kit-sync/sync.test.js), one block per requirement, over [fake-github.js](../../scripts/kit-sync/fake-github.js).
+- [The guide](../guides/kit-sync.md), to run it.

@@ -6,7 +6,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const m = require('./manifest');
-const { globToRegex } = require('../review-level/lib');
+const { globToRegex, parseGlobs, redFiles } = require('../review-level/lib');
 const { declaredErrors, SHAPE_RULES, RULES } = require('../../.claude/skills/use-as-user/declared');
 
 const ROOT = path.join(__dirname, '..', '..');
@@ -51,7 +51,8 @@ test('R1: every file the issue\'s globs match is synced, account-floor.json the 
   const R1 = ['.claude/kit-rules.md', '.claude/settings.json', '.claude/agents/*.md', '.claude/skills/**',
     '.claude/hooks/**', 'scripts/review-level/**', 'scripts/probe/**', '.github/workflows/kit-review-level.yml'];
   const EXCLUDED = ['scripts/probe/account-floor.json'];
-  const { files } = m.check();
+  const { files: net, held } = m.check();
+  const files = [...net, ...held];
   const want = TRACKED.map((t) => t.file).filter((f) => R1.some((g) => globToRegex(g).test(f)));
   assert.ok(want.length > 20);
   for (const f of want) {
@@ -104,6 +105,40 @@ test('R2: a path in both lists, an absolute path, .., a symlink and an unlisted 
   assert.match(errorsOf(stray), /kit-seeds\/orphan\.md: in kit-seeds\/ but not a seed/);
 });
 
+// Held files (ADR 0039)
+const HOOKED = JSON.stringify({ hooks: { Stop: [{ hooks: [{ type: 'command', command: 'node "$CLAUDE_PROJECT_DIR/h/a.js"' }, { type: 'command', command: 'echo ok' }] }] } });
+
+test('held: a held file is not synced, and neither is the hook that runs it', () => {
+  const dir = fixture({
+    'kit-manifest.json': JSON.stringify({ files: ['h/*', '.claude/settings.json'], held: ['h/*'], seeds: [] }),
+    'h/a.js': '', '.claude/settings.json': HOOKED,
+  });
+  const r = m.check(dir);
+  assert.deepEqual([r.errors, r.files, r.held], [[], ['.claude/settings.json'], ['h/a.js']]);
+  assert.deepEqual(r.settings.hooks, { Stop: [{ hooks: [{ type: 'command', command: 'echo ok' }] }] });
+});
+
+test('held: a stale entry fails; so does a synced hook that runs a file no repo gets', () => {
+  const stale = fixture({ 'kit-manifest.json': JSON.stringify({ files: ['a.md'], held: ['h/*', '../x'], seeds: [] }), 'a.md': '' });
+  assert.match(errorsOf(stale), /held entry "h\/\*" matches no file/);
+  assert.match(errorsOf(stale), /held entry "\.\.\/x" holds \.\./);
+  const hook = fixture({ 'kit-manifest.json': manifest(['.claude/settings.json']), '.claude/settings.json': HOOKED });
+  assert.match(errorsOf(hook), /a Stop hook runs h\/a\.js, which is neither synced nor held/);
+});
+
+test('held: agent-kit holds the command log, and gives repos no hook', () => {
+  const { held, files, settings } = m.check();
+  assert.deepEqual(held, ['.claude/hooks/command-log.js', '.claude/hooks/command-log.test.js']);
+  assert.ok(!files.some((f) => f.startsWith('.claude/hooks/')));
+  assert.equal(settings.hooks, undefined);
+  assert.ok(settings.permissions.deny.length > 10);
+});
+
+test('the seed CLAUDE.md must keep its Project rules section', () => {
+  const dir = repoWith('kit-seeds/CLAUDE.md', (t) => t.replace('## Project rules', '## Rules of the project'));
+  assert.match(checkCopy(dir), /no "## Project rules" section/);
+});
+
 // R3
 test('R3: each name is refused in a synced file and in a seed; ferrarolabs passes; a file outside the kit is not read', () => {
   for (const word of ['jamly', 'EliaFerraro', 'Elia']) {
@@ -141,6 +176,12 @@ test('a synced script that requires a file the manifest doesn\'t sync fails', ()
 });
 
 // The red list seed
+test('agent-kit\'s red list holds the kit\'s globs and its own (ADR 0033, ADR 0038)', () => {
+  const red = parseGlobs(read('.github/review-level-red.txt'));
+  assert.deepEqual(red, ['.claude/**', 'account/**', '.github/**', 'scripts/**', 'kit-manifest.json', 'kit-seeds/**', '**/CLAUDE.md']);
+  for (const f of ['kit-manifest.json', 'kit-seeds/CLAUDE.md', 'account/settings.json', 'scripts/kit-sync/sync.js']) assert.equal(redFiles([{ filename: f }], red).length, 1, f);
+});
+
 test('the red list seed is the live list less agent-kit\'s own lines, and drift fails', () => {
   const live = read('.github/review-level-red.txt');
   const seed = read('kit-seeds/.github/review-level-red.txt');

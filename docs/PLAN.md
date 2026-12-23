@@ -48,7 +48,7 @@ The technical constraint that shapes everything: **a cloud session sees only wha
 | **Kit** | This repo's live files, synced into opted-in repos by PR | Roles (subagents), hooks, permissions, the shared rules (`.claude/kit-rules.md`), the review-level check, the skills everyone on a repo must use, such as writing issues (ADR 0030), and seeds written once: a `CLAUDE.md` skeleton, the ADR and learn-note READMEs ([ADR 0038](decisions/0038-the-kit-manifest-and-what-template-became.md)). Issue forms live in the org's `.github`; each repo keeps its own CI | Every project that adopts it |
 | **Project** | The project's repo | Project-specific `CLAUDE.md`, architectural decisions, `progress.md`, `docs/learn/` | That project only |
 
-The kit is distributed like a library: **this repo's live files are the original**, each opted-in repo holds a **copy** (ADR 0036). A repo opts in through the org custom property `harness` = `agentic`, which only the org can set. The sync acts as the App `ferrarolabs-agent`, whose key stays in agent-kit; only the Review-level App's key is copied into repos ([ADR 0037](decisions/0037-two-apps-split-by-where-the-key-lives.md)). A sync in this repo opens one PR in each opted-in repo with the files listed in `kit-manifest.json` and the seeds a repo lacks, and creates its environments; the first PR is the repo's bootstrap. Each repo needs its own copy because a cloud session clones only the repo it works on. The sync updates the kit's files without touching the project's own. [inventory.md](inventory.md) tracks every piece. No git submodules.
+The kit is distributed like a library: **this repo's live files are the original**, each opted-in repo holds a **copy** (ADR 0036). A repo opts in through the org custom property `harness` = `agentic`, which only the org can set. The sync acts as the App `ferrarolabs-agent`, whose key stays in agent-kit; only the Review-level App's key is copied into repos ([ADR 0037](decisions/0037-two-apps-split-by-where-the-key-lives.md)). A sync in this repo opens one PR in each opted-in repo with the files listed in `kit-manifest.json` and the seeds a repo lacks, and creates its environments; the first PR is the repo's bootstrap. A file in the manifest's `held` list reaches no repo yet ([ADR 0039](decisions/0039-how-the-kit-sync-works.md)). Each repo needs its own copy because a cloud session clones only the repo it works on. The sync updates the kit's files without touching the project's own. [inventory.md](inventory.md) tracks every piece. No git submodules.
 
 ### Final layout of this repo
 
@@ -64,7 +64,7 @@ agent-kit/
 ├── kit-manifest.json         # the live files the sync copies, and the seeds it writes once (ADR 0038)
 ├── kit-seeds/                # each seed's content, at its target path: CLAUDE.md, docs/decisions/README.md…
 ├── .claude/kit-rules.md      # the rules every repo shares, imported by each CLAUDE.md (ADR 0038)
-├── .github/workflows/        # CI; kit-*.yml are synced, and the sync joins them (planned, ADR 0036)
+├── .github/workflows/        # CI; kit-*.yml are synced, except kit-sync.yml, which runs the sync (ADR 0039)
 ├── account/
 │   ├── CLAUDE.md             # always-on rules, installed as ~/.claude/CLAUDE.md
 │   ├── settings.json         # deny floor + SessionStart hook, as ~/.claude/settings.json

@@ -9,6 +9,9 @@
 //
 // Checks:
 // - every `files` entry matches a git-tracked file; every seed has its content in kit-seeds/;
+// - every `held` entry matches a synced file; a held file and the hooks that run it are not synced yet;
+// - every hook in the synced settings runs a file that is synced or held;
+// - the CLAUDE.md seed has the Project rules section the sync adds to a repo's own CLAUDE.md;
 // - no path in both lists, no absolute path, no `..`, no symlink;
 // - no project's name in a synced file or a seed (the kit's files are generic);
 // - every relative require in a synced script reaches a synced file;
@@ -25,6 +28,7 @@ const { declaredErrors, SHAPE_RULES, RULES } = require('../../.claude/skills/use
 const ROOT = path.join(__dirname, '..', '..');
 const MANIFEST = 'kit-manifest.json';
 const SEEDS_DIR = 'kit-seeds';
+const SETTINGS = '.claude/settings.json';
 
 // Names of the projects the kit serves, and of its owner. A kit file that names one is no longer generic.
 const PROJECT_NAMES = /jamly|EliaFerraro|\bElia\b/i;
@@ -65,12 +69,14 @@ const INVENTORY_ROWS = ['use-as-user/SKILL.md', 'use-as-user/pass-agent.md', 'ag
 
 const isGlob = (entry) => /[*?]/.test(entry);
 
-// Git-tracked files, with their mode: [{ file, symlink }].
-function trackedFiles(root) {
-  const out = execFileSync('git', ['ls-files', '-s', '-z'], { cwd: root, encoding: 'utf8' });
+// Git-tracked files, with their mode: [{ file, mode, symlink }]. With a commit, the files it holds.
+function trackedFiles(root, commit = null) {
+  const args = commit ? ['ls-tree', '-r', '-z', commit] : ['ls-files', '-s', '-z'];
+  const out = execFileSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 1 << 26 });
   return out.split('\0').filter(Boolean).map((line) => {
     const [meta, file] = line.split('\t');
-    return { file, symlink: meta.startsWith('120000') };
+    const mode = meta.slice(0, 6);
+    return { file, mode, symlink: mode === '120000' };
   });
 }
 
@@ -100,6 +106,53 @@ function expand(entries, tracked) {
     }
   }
   return { files: [...files].sort(), errors };
+}
+
+// The files of `held` (globs), which must all be among `files`. Returns { held, errors }.
+function heldFiles(entries, files) {
+  const held = new Set();
+  const errors = [];
+  for (const entry of entries) {
+    const bad = pathError(entry);
+    const hits = bad ? [] : files.filter((f) => (isGlob(entry) ? globToRegex(entry).test(f) : f === entry));
+    if (bad) errors.push(`${MANIFEST}: held entry "${entry}" ${bad}`);
+    else if (!hits.length) errors.push(`${MANIFEST}: held entry "${entry}" matches no file in \`files\``);
+    hits.forEach((f) => held.add(f));
+  }
+  return { held: [...held].sort(), errors };
+}
+
+// The settings the sync gives a repo: agent-kit's, less every hook that runs a held file.
+function syncedSettings(settings, held) {
+  const runsHeld = (h) => held.some((f) => String(h.command || '').includes(f));
+  const out = { ...settings };
+  if (!settings.hooks) return out;
+  out.hooks = {};
+  for (const [event, groups] of Object.entries(settings.hooks)) {
+    const kept = groups.map((g) => ({ ...g, hooks: (g.hooks || []).filter((h) => !runsHeld(h)) })).filter((g) => g.hooks.length);
+    if (kept.length) out.hooks[event] = kept;
+  }
+  if (!Object.keys(out.hooks).length) delete out.hooks;
+  return out;
+}
+
+// A hook in the synced settings that runs a file no repo gets would fail there on every call.
+function hookErrors(settings, files) {
+  const errors = [];
+  for (const [event, groups] of Object.entries(settings.hooks || {})) {
+    for (const h of groups.flatMap((g) => g.hooks || [])) {
+      for (const m of String(h.command || '').matchAll(/\$\{?CLAUDE_PROJECT_DIR\}?\/([^"'\s]+)/g)) {
+        if (!files.includes(m[1])) errors.push(`${SETTINGS}: a ${event} hook runs ${m[1]}, which is neither synced nor held`);
+      }
+    }
+  }
+  return errors;
+}
+
+// The seed's Project rules section, heading included, or null.
+function projectRules(seed) {
+  const m = String(seed).match(/^## Project rules\n[\s\S]*?(?=^## |(?![\s\S]))/m);
+  return m ? m[0].trimEnd() : null;
 }
 
 function seedErrors(seeds, files, tracked) {
@@ -246,27 +299,43 @@ function userPassErrors(read, root) {
   return errors;
 }
 
-// Everything: { files, seeds, errors }. `tracked` defaults to git's list in root.
+// Everything: { files, held, seeds, settings, errors }. `files` leaves the held ones out; `settings` is
+// what a repo gets, or null when the manifest doesn't sync it. `tracked` defaults to git's list in root.
 function check(root = ROOT, tracked = trackedFiles(root)) {
   const read = (rel) => (fs.existsSync(path.join(root, rel)) ? fs.readFileSync(path.join(root, rel), 'utf8') : null);
   const raw = read(MANIFEST);
-  if (raw === null) return { files: [], seeds: [], errors: [`${MANIFEST}: missing`] };
+  if (raw === null) return { files: [], held: [], seeds: [], settings: null, errors: [`${MANIFEST}: missing`] };
   let manifest;
   try {
     manifest = JSON.parse(raw);
   } catch (e) {
-    return { files: [], seeds: [], errors: [`${MANIFEST}: ${e.message}`] };
+    return { files: [], held: [], seeds: [], settings: null, errors: [`${MANIFEST}: ${e.message}`] };
   }
   const entries = Array.isArray(manifest.files) ? manifest.files : [];
   const seeds = Array.isArray(manifest.seeds) ? [...manifest.seeds].sort() : [];
-  const { files, errors } = expand(entries, tracked);
-  errors.push(...seedErrors(seeds, files, tracked));
+  const { files: all, errors } = expand(entries, tracked);
+  const { held, errors: heldErrors } = heldFiles(Array.isArray(manifest.held) ? manifest.held : [], all);
+  errors.push(...heldErrors);
+  const files = all.filter((f) => !held.includes(f));
+  let settings = null;
+  if (files.includes(SETTINGS)) {
+    try {
+      settings = syncedSettings(JSON.parse(read(SETTINGS)), held);
+      errors.push(...hookErrors(settings, all));
+    } catch (e) {
+      errors.push(`${SETTINGS}: ${e.message}`);
+    }
+  }
+  if (seeds.includes('CLAUDE.md') && files.includes('.claude/kit-rules.md') && !projectRules(read(`${SEEDS_DIR}/CLAUDE.md`) ?? '')) {
+    errors.push(`${SEEDS_DIR}/CLAUDE.md: no "## Project rules" section; the sync adds it to a repo's CLAUDE.md`);
+  }
+  errors.push(...seedErrors(seeds, all, tracked));
   const seedFiles = tracked.filter((t) => t.file.startsWith(`${SEEDS_DIR}/`)).map((t) => t.file);
-  errors.push(...nameErrors([...files, ...seedFiles].map((file) => ({ file, text: read(file) ?? '' }))));
+  errors.push(...nameErrors([...all, ...seedFiles].map((file) => ({ file, text: read(file) ?? '' }))));
   errors.push(...requireErrors(files, read));
   errors.push(...redSeedErrors(read(RED_LIST), read(`${SEEDS_DIR}/${RED_LIST}`)));
   if (files.includes(SKILL)) errors.push(...userPassErrors(read, root));
-  return { files, seeds, errors };
+  return { files, held, seeds, settings, errors };
 }
 
 if (require.main === module) {
@@ -278,7 +347,7 @@ if (require.main === module) {
 }
 
 module.exports = {
-  MANIFEST, SEEDS_DIR, PROJECT_NAMES, ADR_0001_URL, RED_AGENT_KIT_ONLY, STACK_WORDS, PASS_TOOLS, PASS_MODEL, CONTRACT,
-  trackedFiles, expand, seedErrors, nameErrors, requireErrors, redSeedErrors, stackErrors, agentErrors,
+  MANIFEST, SEEDS_DIR, SETTINGS, PROJECT_NAMES, ADR_0001_URL, RED_AGENT_KIT_ONLY, STACK_WORDS, PASS_TOOLS, PASS_MODEL, CONTRACT,
+  trackedFiles, expand, heldFiles, syncedSettings, hookErrors, projectRules, seedErrors, nameErrors, requireErrors, redSeedErrors, stackErrors, agentErrors,
   contractLines, skillRuleIds, skillErrors, wiringErrors, check,
 };

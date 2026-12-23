@@ -1,5 +1,5 @@
 {
-  "$comment": "The kit manifest (ADR 0038). files: agent-kit's live files the sync copies into every opted-in repo and puts back to agent-kit's version. seeds: files the sync writes only where a repo has none; each seed's content is at kit-seeds/<path>. Globs expand over git-tracked files: ** is any depth, * stays inside one name. Run node scripts/check/manifest.js to list them.",
+  "$comment": "The kit manifest (ADR 0038). files: agent-kit's live files the sync copies into every opted-in repo and puts back to agent-kit's version. held: files in the list above that no repo gets yet, nor the hooks that run them (ADR 0039). seeds: files the sync writes only where a repo has none; each seed's content is at kit-seeds/<path>. Globs expand over git-tracked files: ** is any depth, * stays inside one name. Run node scripts/check/manifest.js to list them.",
   "files": [
     ".claude/kit-rules.md",
     ".claude/settings.json",
@@ -12,6 +12,9 @@
     "scripts/probe/probe-deny-rules.test.js",
     "scripts/probe/push-to-protected-branches.json",
     ".github/workflows/kit-review-level.yml"
+  ],
+  "held": [
+    ".claude/hooks/**"
   ],
   "seeds": [
     "CLAUDE.md",

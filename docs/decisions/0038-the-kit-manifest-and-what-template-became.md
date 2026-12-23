@@ -1,6 +1,6 @@
 # 0038 · The kit manifest, and what `template/` became
 
-**Status:** accepted · 2026-12-22 · from [The kit manifest and kit-rules.md; template/ removed](https://github.com/ferrarolabs/agent-kit/issues/231), part of [Every org repo follows agent-kit](https://github.com/ferrarolabs/agent-kit/issues/85) · amends [ADR 0036](0036-the-kits-live-files-are-the-original-synced-by-pr.md)
+**Status:** accepted · 2026-12-22 · from [The kit manifest and kit-rules.md; template/ removed](https://github.com/ferrarolabs/agent-kit/issues/231), part of [Every org repo follows agent-kit](https://github.com/ferrarolabs/agent-kit/issues/85) · amends [ADR 0036](0036-the-kits-live-files-are-the-original-synced-by-pr.md) · amended by [ADR 0039](0039-how-the-kit-sync-works.md): the `held` list
 
 ## Context
 [ADR 0036](0036-the-kits-live-files-are-the-original-synced-by-pr.md) made agent-kit's live files the original and froze `template/`, the old copy meant for projects. It left three things open. Nothing said which live files are the kit's. agent-kit's `CLAUDE.md` mixed rules every repo needs with rules only agent-kit has. And `template/` still held pieces that existed nowhere else, so it was a second source of truth.
