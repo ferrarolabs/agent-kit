@@ -57,7 +57,7 @@ Checked against jamly `dev` at `6ed9528` (2026-12-04). Every harness PR merged s
 
 | Piece on jamly | Scope | Proven | Kit | Notes |
 |---|---|---|---|---|
-| `.claude/hooks/command-log.js` + its test, the `hooks` block in `.claude/settings.json`, `.claude/logs/` gitignored | generic | [jamly#31](https://github.com/ferrarolabs/jamly/pull/31): a real session logged ok, failed, denied and redacted commands, and upserted the comment; each of the 11 redaction patterns seen failing (D58) | `.claude/hooks/command-log.js` · in the manifest | The kit's test uses `node:test`, jamly's uses Jest ([ADR 0020](decisions/0020-template-hooks-tested-with-node-test.md)). Same cases. Comment examples made generic. In the kit since ADR 0038: the log folder ignores itself, the comment id is stored with its issue (no list call per Stop), `cwd` is relative, logs are pruned after 14 days, the trim is one pass. Runs in agent-kit; not synced before a per-repo switch exists |
+| `.claude/hooks/command-log.js` + its test, the `hooks` block in `.claude/settings.json`, `.claude/logs/` gitignored | generic | [jamly#31](https://github.com/ferrarolabs/jamly/pull/31): a real session logged ok, failed, denied and redacted commands, and upserted the comment; each of the 11 redaction patterns seen failing (D58) | `.claude/hooks/command-log.js` · in the manifest | The kit's test uses `node:test`, jamly's uses Jest ([ADR 0020](decisions/0020-template-hooks-tested-with-node-test.md)). Same cases. Comment examples made generic. In the kit since ADR 0038: the log folder ignores itself, the comment id is stored with its issue (no list call per Stop), `cwd` is relative, logs are pruned after 14 days, the trim is one pass. Runs in agent-kit; in the manifest's `held` list, so not synced before a per-repo switch exists |
 
 ## User pass
 
@@ -79,6 +79,7 @@ A piece built in agent-kit, because agent-kit is the real project that proves it
 | Piece in agent-kit | Scope | Proven | On jamly | Kit | Notes |
 |---|---|---|---|---|---|
 | `.claude/agents/refuter-*.md` (six) and `scripts/check/agents.js` | generic | [Plan refuters](https://github.com/ferrarolabs/agent-kit/issues/152) | to copy, with the check | `.claude/agents/` · in the manifest | Every plan goes through them ([ADR 0031](decisions/0031-plan-refuters-are-kit-agents-one-per-area.md)). The check keeps the shared block identical and the tools read-only |
+| `scripts/kit-sync/` and `.github/workflows/kit-sync.yml` | agent-kit only | Tests on a fake GitHub; live proofs in [The kit sync proven live, on a sandbox repo](https://github.com/ferrarolabs/agent-kit/issues/239) | never | not in the manifest | Carries the manifest to every opted-in repo ([ADR 0039](decisions/0039-how-the-kit-sync-works.md)). Its key is agent-kit's |
 | `.claude/skills/writing-issues/` and `.claude/agents/cold-reader.md` | generic | [Spec skill: turn an idea into a complete issue](https://github.com/ferrarolabs/agent-kit/issues/151) | to copy | `.claude/skills/`, `.claude/agents/` · in the manifest | Every issue is written with it. Its templates are tested against [the body of each type](issue-structure.md#the-body-of-each-type) |
 
 ## Not on jamly yet

@@ -5,21 +5,19 @@ const fs = require('node:fs');
 const path = require('node:path');
 const lib = require('./lib');
 
-const RED = lib.parseGlobs(fs.readFileSync(path.join(__dirname, '..', '..', '.github', 'review-level-red.txt'), 'utf8'));
+// A fixed list: the live one is each repo's own data, and these tests run in every synced repo.
+const RED = ['.claude/**', '.github/**', 'scripts/**', 'one-file.json', 'kit/**', '**/CLAUDE.md'];
+const LIVE = lib.parseGlobs(fs.readFileSync(path.join(__dirname, '..', '..', '.github', 'review-level-red.txt'), 'utf8'));
 const f = (filename, previous_filename) => ({ filename, previous_filename });
-
-test('the red list holds the kit\'s globs (ADR 0033, ADR 0038)', () => {
-  assert.deepEqual(RED, ['.claude/**', 'account/**', '.github/**', 'scripts/**', 'kit-manifest.json', 'kit-seeds/**', '**/CLAUDE.md']);
-});
 
 test('red and not red, edges included', () => {
   const red = [
-    'CLAUDE.md', 'kit-seeds/CLAUDE.md', 'a/b/CLAUDE.md', 'kit-manifest.json', 'kit-seeds/docs/learn/README.md', '.claude/settings.json', '.claude/a/b.md',
-    'account/settings.json', '.github/workflows/ci.yml', '.github/review-level-red.txt',
+    'CLAUDE.md', 'a/b/CLAUDE.md', 'one-file.json', 'kit/docs/learn/README.md', '.claude/settings.json', '.claude/a/b.md',
+    '.github/workflows/ci.yml', '.github/review-level-red.txt',
     'scripts/review-level/set.js', '.claude/hooks/x.js',
   ];
   const notRed = [
-    'docs/PLAN.md', 'README.md', '.claudex/a', 'docs/scripts/a.md', 'kit-seedsx/a', 'kit-manifest.json.bak', 'docs/kit-seeds/a',
+    'docs/PLAN.md', 'README.md', '.claudex/a', 'docs/scripts/a.md', 'kitx/a', 'one-file.json.bak', 'docs/kit/a',
     'CLAUDE.md.bak', 'docs/CLAUDE.mdx', 'my.claude/x', 'xscripts/a.js', '.githubx/a',
   ];
   for (const p of red) assert.deepEqual(lib.redFiles([f(p)], RED), [p], `${p} is red`);
@@ -33,7 +31,7 @@ test('a renamed file counts by its old path and by its new one', () => {
 });
 
 test('the red list protects itself: editing it is red', () => {
-  assert.deepEqual(lib.redFiles([f('.github/review-level-red.txt')], RED), ['.github/review-level-red.txt']);
+  assert.deepEqual(lib.redFiles([f('.github/review-level-red.txt')], LIVE), ['.github/review-level-red.txt']);
 });
 
 test('the title table of the issue, row by row', () => {

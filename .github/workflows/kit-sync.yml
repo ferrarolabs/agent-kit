@@ -1,0 +1,80 @@
+name: Kit sync
+
+# Keeps one PR open in every repo whose `harness` property is `agentic` and whose kit files differ from
+# agent-kit's (ADR 0036, ADR 0039). agent-kit only: it is not in the manifest.
+# Guide: docs/guides/kit-sync.md
+#
+# It acts as the App `ferrarolabs-agent`. The key lives in the `kit-sync` environment, which only `main`
+# can use (ADR 0037): a run from any other branch is refused by GitHub before its first step.
+# This log is public. The scripts print no private repo's name, and no error GitHub returns.
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+    inputs:
+      dry-run:
+        description: "Only show what would change, in the run's summary. Untick for a real run"
+        type: boolean
+        default: true
+
+permissions: {}
+
+# Two runs would race on the same branches. A newer pending run replaces an older one: the check step
+# compares with what the last finished run carried, so nothing is lost.
+concurrency:
+  group: kit-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    name: sync the kit
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: kit-sync
+    permissions:
+      contents: read
+      issues: write
+    env:
+      DRY_RUN: ${{ inputs['dry-run'] }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+          # Each repo's lock is checked against the kit at the commit it names.
+          fetch-depth: 0
+
+      # No setup-node: the runner's own Node is enough, and this job holds the org's widest key.
+      - name: did anything the repos get change?
+        id: check
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/kit-sync/report.js --check
+
+      - name: mint the App token
+        id: app
+        if: steps.check.outputs.skip != 'true'
+        uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v2.2.2
+        with:
+          app-id: ${{ vars.AGENT_APP_ID }}
+          private-key: ${{ secrets.AGENT_APP_KEY }}
+          owner: ferrarolabs
+          permission-contents: write
+          permission-pull-requests: write
+          permission-workflows: write
+          permission-repository-custom-properties: read
+
+      - name: sync every agentic repo
+        if: steps.check.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+        run: node scripts/kit-sync/sync.js --out "$RUNNER_TEMP/kit-sync.json"
+
+      # Also after a failure, so the issue never shows an old result as the latest.
+      - name: report
+        if: always() && steps.check.outputs.skip != 'true'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/kit-sync/report.js "$RUNNER_TEMP/kit-sync.json"

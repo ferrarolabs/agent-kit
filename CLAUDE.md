@@ -9,8 +9,8 @@ This repo is the **kit**, not an application. It holds the plan and the live fil
 - `docs/ROADMAP.md` says what to do now. Work only on the current phase; don't get ahead of it.
 - `docs/inventory.md` lists every harness piece and where it stands.
 - `docs/tools.md` lists every MCP server, plugin and skill that loads here, and which were cut.
-- `docs/guides/` holds how-tos for working with the kit, such as [opening sessions from the repo root](docs/guides/open-sessions-from-the-repo-root.md), the [model policy](docs/guides/model-policy.md) (which model for which work, always by full id) and [adding a tool](docs/guides/adding-a-tool.md).
-- [kit-manifest.json](kit-manifest.json) lists the live files the sync copies (`files`) and the files it writes once (`seeds`, content in `kit-seeds/`) ([ADR 0038](docs/decisions/0038-the-kit-manifest-and-what-template-became.md)). `node scripts/check/manifest.js` prints them. Only generic files go in: no reference to jamly, any other project or the owner by name, and no agent-kit issues, ADRs, `docs/tools.md` or board registry.
+- `docs/guides/` holds how-tos for working with the kit, such as [opening sessions from the repo root](docs/guides/open-sessions-from-the-repo-root.md), the [model policy](docs/guides/model-policy.md) (which model for which work, always by full id), [adding a tool](docs/guides/adding-a-tool.md) and [the kit sync](docs/guides/kit-sync.md).
+- [kit-manifest.json](kit-manifest.json) lists the live files the sync copies (`files`), those it holds back (`held`) and the files it writes once (`seeds`, content in `kit-seeds/`) ([ADR 0038](docs/decisions/0038-the-kit-manifest-and-what-template-became.md)). `node scripts/check/manifest.js` prints them. Only generic files go in: no reference to jamly, any other project or the owner by name, and no agent-kit issues, ADRs, `docs/tools.md` or board registry.
 
 ## Rules
 - **Everything in this repo is in English**: files, decisions, issues, PRs, commit messages.
