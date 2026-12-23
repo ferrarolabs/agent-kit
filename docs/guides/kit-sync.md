@@ -22,7 +22,9 @@ Only `main` works. From any other branch GitHub refuses the job, because of the 
 An org owner sets the repo's `harness` property: `agentic` is in, anything else is out. The next run does the rest. The repo needs a default branch, so create it with a README. On the way out, the open sync PR is closed and the files stay.
 
 ## Read the report
-The issue **Kit sync report** in agent-kit is rewritten by every real run. The same text is in each run's summary.
+Each run's summary says what it did: [the runs](https://github.com/ferrarolabs/agent-kit/actions/workflows/kit-sync.yml).
+
+The issue **Kit sync report** in agent-kit holds the last real run. It is **open only when something needs a look**: a run failed, or a repo was skipped for a red reason. The next clean run closes it. A sync PR to merge doesn't open it, because the PR shows in its own repo.
 
 | Status | Means | You do |
 |---|---|---|

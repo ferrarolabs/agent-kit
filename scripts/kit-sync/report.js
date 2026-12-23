@@ -87,7 +87,7 @@ function issueBody(result, ctx) {
   const hash = processed(result);
   return [
     MARKER, ...(hash ? [`<!-- kit-sync-processed: ${hash} -->`] : []),
-    `Rewritten by every run of the [kit sync](${GUIDE}). Don't edit it.`, '', render(result, ctx),
+    `The last run of the [kit sync](${GUIDE}). Every run rewrites this, opens the issue when something needs a look, and closes it when nothing does. Don't edit it.`, '', render(result, ctx),
   ].join('\n');
 }
 
@@ -97,14 +97,13 @@ async function findReport(api) {
   return list.find((i) => !i.pull_request && i.user.login === AUTHOR && String(i.body || '').startsWith(MARKER)) || null;
 }
 
+// Open means someone has something to do. Closed, the issue stays as the place that holds the hash.
 async function writeReport(api, result, ctx) {
-  const issue = await findReport(api);
   const body = issueBody(result, ctx);
-  if (issue) {
-    await api('PATCH', `repos/${REPO}/issues/${issue.number}`, { body });
-    return issue.number;
-  }
-  return (await api('POST', `repos/${REPO}/issues`, { title: TITLE, body })).number;
+  const state = !result || result.outcomes.some(isRed) ? 'open' : 'closed';
+  const issue = await findReport(api) ?? await api('POST', `repos/${REPO}/issues`, { title: TITLE, body });
+  await api('PATCH', `repos/${REPO}/issues/${issue.number}`, { body, state });
+  return issue.number;
 }
 
 // Compared with what the last finished run carried, not with the previous commit: a newer push cancels
