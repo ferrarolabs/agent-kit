@@ -14,6 +14,7 @@ const { createApi } = require('./api');
 const { loadKit, gitHistory, decode } = require('./kit');
 const { planRepo, LOCK, SETTINGS, CLAUDE } = require('./plan');
 const { REPO: SOURCE, isRed, lines } = require('./report');
+const { isDryRun } = require('./mode');
 
 const ORG = 'ferrarolabs';
 const BRANCH = 'kit-sync';
@@ -261,13 +262,6 @@ async function probe(api) {
   return `Access check on \`${repo.name}\`: \`harness\` ${await status('properties/values')}, environments ${await status('environments')}.`;
 }
 
-// Only a manual run can be dry in Actions: `inputs` is empty on a push and at night.
-function isDryRun(argv, env) {
-  if (argv.includes('--dry-run')) return true;
-  if (!env.GITHUB_ACTIONS) return true;
-  return env.GITHUB_EVENT_NAME === 'workflow_dispatch' && env.DRY_RUN !== 'false';
-}
-
 async function main(argv, env, deps = {}) {
   const log = deps.log || console.log;
   const showPrivate = argv.includes('--show-private');
@@ -307,4 +301,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { main, run, isDryRun, prBody, hashIn, ORG, BRANCH, BOT, DEADLINE_MS };
+module.exports = { main, run, prBody, hashIn, ORG, BRANCH, BOT, DEADLINE_MS };

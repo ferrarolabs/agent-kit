@@ -9,6 +9,7 @@
 'use strict';
 const fs = require('node:fs');
 const { createApi } = require('./api');
+const { isDryRun } = require('./mode');
 
 const REPO = 'ferrarolabs/agent-kit';
 const TITLE = 'Kit sync report';
@@ -125,7 +126,6 @@ async function main(argv, env) {
   const result = fs.existsSync(argv[0]) ? JSON.parse(fs.readFileSync(argv[0], 'utf8')) : null;
   const ctx = { runUrl: `https://github.com/${REPO}/actions/runs/${env.GITHUB_RUN_ID}`, now: new Date().toISOString().replace(/\.\d+Z$/, 'Z') };
   if (env.GITHUB_STEP_SUMMARY) fs.appendFileSync(env.GITHUB_STEP_SUMMARY, `### ${TITLE}\n\n${render(result, ctx)}\n`);
-  const { isDryRun } = require('./sync');
   if (isDryRun([], env)) console.log('dry run: the report issue is left alone');
   else console.log(`report: issue ${await writeReport(api, result, ctx)}`);
 }

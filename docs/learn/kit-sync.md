@@ -68,7 +68,7 @@ A commit made by an App through the API is signed by GitHub. So the hash goes in
 - Putting the real kit in an empty repo and running its tests there failed two of them: they expected agent-kit's own red list. Every synced repo would have started with a red CI. The tests now use a fixed list, and [in-a-repo.test.js](../../scripts/kit-sync/in-a-repo.test.js) repeats that run on every PR.
 - An independent review of the finished code found four more bugs. The best one: a run that pushed and then failed to update the PR left new files under an old description, and the next run saw the right hash on the branch and called it `up to date`. Idempotent code has to compare **everything** it writes, not only the first thing.
 - The privacy test has a control: the same run with a public repo must print its name. Without it, a test that captured nothing would pass.
-- **Not tested yet:** GitHub itself. The key works only from `main`, so the live proofs come right after the merge, in [The kit sync proven live, on a sandbox repo](https://github.com/ferrarolabs/agent-kit/issues/239).
+- **The fake GitHub was right where it mattered.** The key works only from `main`, so the sync ran for real only after its merge, in [The kit sync proven live, on a sandbox repo](https://github.com/ferrarolabs/agent-kit/issues/239): eight proofs, no bug in the logic. The first run did show one thing no test looked at: a warning, because `sync.js` and `report.js` required each other. What both need is now in [mode.js](../../scripts/kit-sync/mode.js).
 
 ## Where to look
 - [plan.js](../../scripts/kit-sync/plan.js), `planRepo` and `readLock`: start here.

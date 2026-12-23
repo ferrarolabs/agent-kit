@@ -82,3 +82,12 @@ test('the real kit loads, and its history agrees with it', () => {
   assert.ok(then.files.has('.claude/kit-rules.md') && then.settings['permissions.deny'].length > 10);
   assert.equal(gitHistory()('0'.repeat(40)), null);
 });
+
+test('neither script starts with a warning, such as a circular require', () => {
+  const { spawnSync } = require('node:child_process');
+  for (const file of ['report.js', 'sync.js']) {
+    const env = { PATH: process.env.PATH, GITHUB_ACTIONS: 'true', GITHUB_EVENT_NAME: 'workflow_dispatch', DRY_RUN: 'true' };
+    const r = spawnSync('node', [`${__dirname}/${file}`, 'no-such-results.json'], { env, encoding: 'utf8' });
+    assert.doesNotMatch(r.stderr, /Warning/, file);
+  }
+});
