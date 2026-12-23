@@ -28,7 +28,7 @@ function fakeGitHub() {
       return r;
     },
     // A commit by a person: `files` over the branch's current ones; null deletes.
-    commit(name, branch, files, { fresh = false, login = 'someone', verified = false, message = 'x' } = {}) {
+    commit(name, branch, files, { fresh = false, login = 'someone', committer = login, verified = false, message = 'x' } = {}) {
       const r = gh.repos.get(name);
       const tree = new Map(fresh ? [] : r.trees.get(r.commits.get(r.refs.get(branch) ?? r.refs.get(r.branch)).tree));
       for (const [p, f] of Object.entries(files)) {
@@ -37,7 +37,7 @@ function fakeGitHub() {
       }
       const [t, c] = [id(), id()];
       r.trees.set(t, tree);
-      r.commits.set(c, { sha: c, tree: t, parents: r.refs.has(branch) ? [r.refs.get(branch)] : [], login, verified, message });
+      r.commits.set(c, { sha: c, tree: t, parents: r.refs.has(branch) ? [r.refs.get(branch)] : [], login, committer, verified, message });
       r.refs.set(branch, c);
       return c;
     },
@@ -90,7 +90,7 @@ const prView = (r, p) => ({
   head: { ref: 'kit-sync', sha: p.state === 'open' ? r.refs.get('kit-sync') : p.headSha },
 });
 const commitView = (c) => ({
-  sha: c.sha, author: { login: c.login }, parents: c.parents.map((sha) => ({ sha })),
+  sha: c.sha, author: { login: c.login }, committer: { login: c.committer }, parents: c.parents.map((sha) => ({ sha })),
   commit: { message: c.message, tree: { sha: c.tree }, verification: { verified: c.verified } },
 });
 
@@ -150,7 +150,7 @@ function handle(gh, id, method, path, body) {
   }
   if (at === 'POST git/commits') {
     const sha = id();
-    r.commits.set(sha, { sha, tree: body.tree, parents: body.parents, message: body.message, login: BOT, verified: true });
+    r.commits.set(sha, { sha, tree: body.tree, parents: body.parents, message: body.message, login: BOT, committer: 'web-flow', verified: true });
     return { sha };
   }
   if (at === 'POST git/refs') {

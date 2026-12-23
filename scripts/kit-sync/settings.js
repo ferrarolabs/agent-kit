@@ -39,7 +39,7 @@ function parse(text) {
 }
 
 // text: the repo's file, or null. kit: the settings the kit gives, or null when it no longer syncs them.
-// locked: the entries the last sync wrote. Returns { text, removed } or { invalid: true }.
+// locked: the entries earlier syncs brought. Returns { text, removed } or { invalid: true }.
 function mergeSettings(text, kit, locked = {}) {
   if (text === null) return { text: kit ? `${JSON.stringify(kit, null, 2)}\n` : null, removed: [] };
   const before = parse(text);
@@ -67,4 +67,13 @@ function mergeSettings(text, kit, locked = {}) {
   return { text: `${JSON.stringify(after, null, indent)}\n`, removed };
 }
 
-module.exports = { mergeSettings, entriesOf };
+// The kit's entries the sync brought, for the lock: those an earlier sync recorded, and those the repo
+// doesn't have yet. One the repo already had is its own, so it stays when the kit drops it.
+function entriesBrought(text, kit, locked) {
+  const now = text === null ? {} : entriesOf(parse(text));
+  return Object.fromEntries(Object.entries(entriesOf(kit))
+    .map(([id, list]) => [id, list.filter((x) => has(locked[id] || [], x) || !has(now[id] || [], x))])
+    .filter(([, list]) => list.length));
+}
+
+module.exports = { mergeSettings, entriesOf, entriesBrought };

@@ -31,7 +31,7 @@ So an aligned repo costs 5 calls, whatever the number of kit files. Only three f
 
 **A commit with no clone.** The Git Data API builds a commit from its parts: a tree (`base_tree` plus the changes), a commit pointing at it, a branch pointing at the commit. All files go up in one call, and the PR has one commit.
 
-**Idempotency.** Running twice must do the same as running once. The sync gets there by never remembering what it did: it looks at the repo, computes what it wants, and compares. A run that dies between the push and the PR needs no repair code. The next one finds its own branch and goes on.
+**Idempotency.** Running twice must do the same as running once. The sync gets there by never remembering what it did: it looks at the repo, computes what it wants, and compares. A run can die between the push and the PR. The next one finds its own branch, sees what is missing, and finishes: it opens the PR, or rewrites its text.
 
 **A hash that answers "is this new?".** `kit-sync-content` is a sha256 of what the PR proposes. Same hash as the open PR: leave it. Same as the PR you closed: you already said no. The first idea was a hash of the whole kit. It fails quietly: you refuse one change, then another file drifts, the kit's hash is still the same, and the second problem never shows.
 
@@ -41,10 +41,10 @@ So an aligned repo costs 5 calls, whatever the number of kit files. Only three f
 |---|---|---|
 | The lock, which lists what to delete | Anyone with write access to the repo | Checked against agent-kit's git history |
 | The PR's body | The same people | Never used to recognize the sync's own work |
-| A commit's author | Anyone: it is a free text field | Counts only when GitHub signed the commit |
+| A commit's author | Anyone: it is a free text field | Counts only when the committer is GitHub and the signature is verified |
 | GitHub's error messages | GitHub, but they hold the repo's name | Never printed |
 
-A commit made by an App through the API is signed by GitHub. So the hash goes in the commit's *message*: nobody can write a signed message but the App.
+A commit made by an App through the API is signed by GitHub. So the hash goes in the commit's *message*. "Verified" alone isn't enough: it speaks for the **committer**, not the author. Anyone can sign, with their own key, a commit that names the App as its author. So the sync checks the committer too.
 
 **Private by default.** The report names a repo only when `visibility === 'public'`. Compare with `visibility !== 'private'`, which looks the same: it leaks `internal` repos, and any repo whose answer is missing. When a mistake is expensive, test for the safe case, not for the dangerous one.
 
@@ -66,6 +66,7 @@ A commit made by an App through the API is signed by GitHub. So the hash goes in
 - The refuters broke the plan twice before any code. A commit pushed onto an open sync PR went unnoticed, and the first fix could be forged by the same person.
 - The code was broken on purpose in 33 places. One break passed every test: a merged PR was read as a refusal, so the same hand edit made twice would never have been put back. It has a test now.
 - Putting the real kit in an empty repo and running its tests there failed two of them: they expected agent-kit's own red list. Every synced repo would have started with a red CI. The tests now use a fixed list, and [in-a-repo.test.js](../../scripts/kit-sync/in-a-repo.test.js) repeats that run on every PR.
+- An independent review of the finished code found four more bugs. The best one: a run that pushed and then failed to update the PR left new files under an old description, and the next run saw the right hash on the branch and called it `up to date`. Idempotent code has to compare **everything** it writes, not only the first thing.
 - The privacy test has a control: the same run with a public repo must print its name. Without it, a test that captured nothing would pass.
 - **Not tested yet:** GitHub itself. The key works only from `main`, so the live proofs come right after the merge, in [The kit sync proven live, on a sandbox repo](https://github.com/ferrarolabs/agent-kit/issues/239).
 

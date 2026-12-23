@@ -18,6 +18,7 @@ const { REPO: SOURCE, isRed, lines } = require('./report');
 const ORG = 'ferrarolabs';
 const BRANCH = 'kit-sync';
 const BOT = 'ferrarolabs-agent[bot]';
+const COMMITTERS = ['web-flow', BOT];
 const DEADLINE_MS = 20 * 60 * 1000;
 const HASH_LINE = /^kit-sync-content: ([0-9a-f]{64})\r?$/m;
 const hashIn = (text) => String(text || '').match(HASH_LINE)?.[1] ?? null;
@@ -74,11 +75,11 @@ async function snapshot(api, name, ref) {
   return { sha: res.sha, tree, texts: { lock: await text(LOCK), settings: await text(SETTINGS), claude: await text(CLAUDE) } };
 }
 
-// GitHub signs a commit an App makes through the API, so `verified` can't be faked by a repo's writers,
-// as the PR's body and a commit's author can.
+// GitHub signs a commit an App makes through the API, as its own committer, `web-flow`. The author alone
+// is free text: a person can sign, with their own key, a commit that names the App as its author.
 async function appCommit(api, name, sha) {
   const c = await api('GET', `repos/${ORG}/${name}/commits/${sha}`);
-  return c.commit.verification?.verified === true && c.author?.login === BOT ? c.commit.message : null;
+  return c.commit.verification?.verified === true && c.author?.login === BOT && COMMITTERS.includes(c.committer?.login) ? c.commit.message : null;
 }
 
 const byApp = (pr) => pr.user?.login === BOT;
@@ -119,13 +120,16 @@ async function decide(api, name, branch, plan, prs) {
   if (open) {
     const message = await appCommit(api, name, open.head.sha);
     const same = hashIn(message) === plan.hash && open.base.ref === branch;
+    // The branch moved and the PR's text didn't: a run died between the two.
+    if (same && hashIn(open.body) !== plan.hash) return { act: 'describe', status: 'updated', open };
     return same ? { act: 'none', status: 'up to date', open, waiting: true } : { act: 'update', status: 'updated', open, foreign: message === null ? open.head.sha : null };
   }
   const last = prs.find(byApp);
   if (last && !last.merged_at && hashIn(last.body) === plan.hash) return { act: 'none', status: 'declined', open: last };
   const head = await branchHead(api, name);
-  if (head && !prs.some((p) => byApp(p) && p.head.sha === head) && (await appCommit(api, name, head)) === null) throw new Skip('foreignBranch');
-  return { act: 'open', status: 'opened', exists: head !== null };
+  const foreign = head && (await appCommit(api, name, head)) === null ? head : null;
+  if (foreign && !prs.some((p) => byApp(p) && p.head.sha === head)) throw new Skip('foreignBranch');
+  return { act: 'open', status: 'opened', exists: head !== null, foreign };
 }
 
 async function syncRepo(ctx, repo) {
@@ -158,14 +162,18 @@ async function syncRepo(ctx, repo) {
   }
   // The branch first, then the PR: a run that dies in between is repaired by the next one.
   const body = prBody(plan, kit);
+  const nameReplaced = async (number) => {
+    if (todo.foreign) await say(api, name, number, `The branch held a commit the sync didn't make, ${todo.foreign}. It was replaced: this branch is rewritten by the sync. Make the change in agent-kit, or in a branch of your own.`);
+  };
   if (todo.act === 'open') {
     await push(api, name, { base, plan, kit, exists: todo.exists });
     const pr = await api('POST', `repos/${ORG}/${name}/pulls`, { title: title(kit), head: BRANCH, base: branch, body });
+    await nameReplaced(pr.number);
     return { ...done, url: pr.html_url };
   }
-  await push(api, name, { base, plan, kit, exists: true });
+  if (todo.act === 'update') await push(api, name, { base, plan, kit, exists: true });
   await api('PATCH', `repos/${ORG}/${name}/pulls/${todo.open.number}`, { title: title(kit), body, base: branch });
-  if (todo.foreign) await say(api, name, todo.open.number, `The branch held a commit the sync didn't make, ${todo.foreign}. It was replaced: this branch is rewritten by the sync. Make the change in agent-kit, or in a branch of your own.`);
+  await nameReplaced(todo.open.number);
   return done;
 }
 

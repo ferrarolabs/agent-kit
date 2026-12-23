@@ -4,7 +4,7 @@
 const crypto = require('node:crypto');
 const { isDeepStrictEqual } = require('node:util');
 const { blobSha } = require('./kit');
-const { mergeSettings, entriesOf } = require('./settings');
+const { mergeSettings, entriesBrought } = require('./settings');
 const { mergeClaudeMd, openSlots } = require('./claude-md');
 
 const LOCK = '.claude/kit-sync.lock';
@@ -40,7 +40,8 @@ function planRepo({ kit, tree, texts, history }) {
   if ([texts.claude, texts.settings, texts.lock].includes(undefined)) return { skip: 'notText' };
   const lock = readLock(texts.lock, history);
   if (lock.skip) return { skip: lock.skip };
-  const settings = mergeSettings(texts.settings, kit.files.has(SETTINGS) ? kit.settings : null, lock.settings);
+  const kitSettings = kit.files.has(SETTINGS) ? kit.settings : null;
+  const settings = mergeSettings(texts.settings, kitSettings, lock.settings);
   if (settings.invalid) return { skip: 'settings' };
 
   const want = new Map([...kit.files].filter(([p]) => p !== SETTINGS));
@@ -67,7 +68,7 @@ function planRepo({ kit, tree, texts, history }) {
     if (!kit.files.has(p) && !never(p) && tree.get(p)?.type === 'blob') changes.push({ path: p, action: 'delete', mode: tree.get(p).mode });
   }
 
-  const next = { files: [...kit.files.keys()].sort(), settings: entriesOf(kit.files.has(SETTINGS) ? kit.settings : null) };
+  const next = { files: [...kit.files.keys()].sort(), settings: entriesBrought(texts.settings, kitSettings, lock.settings) };
   const lockSame = !lock.none && isDeepStrictEqual({ files: lock.files, settings: lock.settings }, next);
   if (!changes.length && lockSame) return { changes, hash: null, removed: [], slots: openSlots(kit.claudeSeed, claude) };
 

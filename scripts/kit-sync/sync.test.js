@@ -138,6 +138,44 @@ test('R2: a commit someone else pushed on the PR is replaced, and named, even if
   assert.equal(await w.status(), 'up to date', 'and the next run is quiet');
 });
 
+test('R2: a run that pushed and then failed to update the PR is finished by the next one, without a push', async () => {
+  const w = world();
+  const r = w.gh.addRepo('box');
+  await w.sync();
+  w.kit = w.kitOf(2, { 'scripts/new.js': 'n\n' });
+  w.gh.hook = ({ method, path: p }) => (method === 'PATCH' && p.includes('/pulls/') ? { status: 502 } : null);
+  assert.equal(await w.status(), 'skipped: api');
+  w.gh.hook = null;
+  const head = r.refs.get('kit-sync');
+  assert.ok(w.gh.files('box', 'kit-sync')['scripts/new.js'], 'control: the branch moved');
+  assert.doesNotMatch(r.prs[0].body, /new\.js/, 'control: the PR still tells the old story');
+  assert.equal(await w.status(), 'updated');
+  assert.match(r.prs[0].body, /`scripts\/new\.js`: added/);
+  assert.equal(r.refs.get('kit-sync'), head);
+  assert.equal(w.gh.writes().length, 1);
+  assert.equal(await w.status(), 'up to date');
+});
+
+test('R2: a commit signed by a person, with the App as its author, is not the sync\'s', async () => {
+  const w = world();
+  const r = w.gh.addRepo('box');
+  await w.sync();
+  w.gh.commit('box', 'kit-sync', { 'evil.js': 'x' }, { login: BOT, committer: 'someone', verified: true, message: `x\n\nkit-sync-content: ${hashIn(r.prs[0].body)}` });
+  assert.equal(await w.status(), 'updated');
+  assert.equal(w.gh.files('box', 'kit-sync')['evil.js'], undefined);
+});
+
+test('R2: a commit pushed on a PR that was then closed is named on the new PR that replaces it', async () => {
+  const w = world();
+  const r = w.gh.addRepo('box');
+  await w.sync();
+  const foreign = w.gh.commit('box', 'kit-sync', { 'mine.js': 'x' });
+  Object.assign(r.prs[0], { state: 'closed', headSha: foreign });
+  w.kit = w.kitOf(2, { 'scripts/a.js': 'a2\n' });
+  assert.equal(await w.status(), 'opened');
+  assert.deepEqual([r.comments.at(-1)?.number, r.comments.at(-1)?.body.includes(foreign)], [2, true]);
+});
+
 test('R2: the default branch moves between the read and the write: the PR is built on the new commit', async () => {
   const w = world();
   const r = w.gh.addRepo('box');
@@ -233,6 +271,17 @@ test('R5: the issue\'s example: the kit\'s entry first, then the repo\'s; once d
   assert.equal(await w.status(), 'opened');
   assert.deepEqual(JSON.parse(w.gh.files('box', 'kit-sync')[SETTINGS]).permissions.deny, ['Bash(rm -rf /data*)']);
   assert.match(r.prs[1].body, /Settings entries removed[\s\S]*`permissions\.deny`: `"Bash\(git push --force\*\)"`/);
+});
+
+test('R5: an entry the repo had before the kit gave it stays when the kit drops it', async () => {
+  const w = world();
+  w.kit = w.kitOf(1, {}, ['Bash(a)', 'Bash(b)']);
+  await w.aligned('box', { files: { [SETTINGS]: '{"permissions": {"deny": ["Bash(a)"]}}' } });
+  assert.deepEqual(lockOf(w.gh.files('box')).settings, { 'permissions.deny': ['Bash(b)'] }, 'the lock holds only what the sync added');
+  assert.equal(await w.status(), 'up to date');
+  w.kit = w.kitOf(2, {}, []);
+  assert.equal(await w.status(), 'opened');
+  assert.deepEqual(JSON.parse(w.gh.files('box', 'kit-sync')[SETTINGS]).permissions.deny, ['Bash(a)']);
 });
 
 test('R5: invalid settings skip the repo, and the run goes on', async () => {
