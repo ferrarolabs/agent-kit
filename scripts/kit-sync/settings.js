@@ -68,11 +68,12 @@ function mergeSettings(text, kit, locked = {}) {
 }
 
 // The kit's entries the sync brought, for the lock: those an earlier sync recorded, and those the repo
-// doesn't have yet. One the repo already had is its own, so it stays when the kit drops it.
+// doesn't have yet. A permission the repo already had is its own, so it stays when the kit drops it. A hook
+// is always the kit's: its file is, and an entry left behind would run a file that is gone.
 function entriesBrought(text, kit, locked) {
   const now = text === null ? {} : entriesOf(parse(text));
   return Object.fromEntries(Object.entries(entriesOf(kit))
-    .map(([id, list]) => [id, list.filter((x) => has(locked[id] || [], x) || !has(now[id] || [], x))])
+    .map(([id, list]) => [id, list.filter((x) => id.startsWith('hooks.') || has(locked[id] || [], x) || !has(now[id] || [], x))])
     .filter(([, list]) => list.length));
 }
 

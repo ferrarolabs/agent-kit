@@ -77,6 +77,7 @@ async function snapshot(api, name, ref) {
 
 // GitHub signs a commit an App makes through the API, as its own committer, `web-flow`. The author alone
 // is free text: a person can sign, with their own key, a commit that names the App as its author.
+// Not a wall: see ADR 0039 for what a determined writer can still do, and why the review is the backstop.
 async function appCommit(api, name, sha) {
   const c = await api('GET', `repos/${ORG}/${name}/commits/${sha}`);
   return c.commit.verification?.verified === true && c.author?.login === BOT && COMMITTERS.includes(c.committer?.login) ? c.commit.message : null;
@@ -122,14 +123,15 @@ async function decide(api, name, branch, plan, prs) {
     const same = hashIn(message) === plan.hash && open.base.ref === branch;
     // The branch moved and the PR's text didn't: a run died between the two.
     if (same && hashIn(open.body) !== plan.hash) return { act: 'describe', status: 'updated', open };
-    return same ? { act: 'none', status: 'up to date', open, waiting: true } : { act: 'update', status: 'updated', open, foreign: message === null ? open.head.sha : null };
+    return same ? { act: 'none', status: 'up to date', open, waiting: true } : { act: 'update', status: 'updated', open, foreign: message === null ? open.head.sha : null, told: open.number };
   }
   const last = prs.find(byApp);
   if (last && !last.merged_at && hashIn(last.body) === plan.hash) return { act: 'none', status: 'declined', open: last };
   const head = await branchHead(api, name);
   const foreign = head && (await appCommit(api, name, head)) === null ? head : null;
-  if (foreign && !prs.some((p) => byApp(p) && p.head.sha === head)) throw new Skip('foreignBranch');
-  return { act: 'open', status: 'opened', exists: head !== null, foreign };
+  const from = prs.find((p) => byApp(p) && p.head.sha === head);
+  if (foreign && !from) throw new Skip('foreignBranch');
+  return { act: 'open', status: 'opened', exists: head !== null, foreign, told: from?.number };
 }
 
 async function syncRepo(ctx, repo) {
@@ -162,18 +164,17 @@ async function syncRepo(ctx, repo) {
   }
   // The branch first, then the PR: a run that dies in between is repaired by the next one.
   const body = prBody(plan, kit);
-  const nameReplaced = async (number) => {
-    if (todo.foreign) await say(api, name, number, `The branch held a commit the sync didn't make, ${todo.foreign}. It was replaced: this branch is rewritten by the sync. Make the change in agent-kit, or in a branch of your own.`);
-  };
+  // Named before it is replaced: after, a run that dies would leave nobody told.
+  if (todo.foreign) {
+    await say(api, name, todo.told, `The branch holds a commit the sync didn't make, ${todo.foreign}. It is being replaced: this branch is rewritten by the sync. Make the change in agent-kit, or in a branch of your own.`);
+  }
   if (todo.act === 'open') {
     await push(api, name, { base, plan, kit, exists: todo.exists });
     const pr = await api('POST', `repos/${ORG}/${name}/pulls`, { title: title(kit), head: BRANCH, base: branch, body });
-    await nameReplaced(pr.number);
     return { ...done, url: pr.html_url };
   }
   if (todo.act === 'update') await push(api, name, { base, plan, kit, exists: true });
   await api('PATCH', `repos/${ORG}/${name}/pulls/${todo.open.number}`, { title: title(kit), body, base: branch });
-  await nameReplaced(todo.open.number);
   return done;
 }
 

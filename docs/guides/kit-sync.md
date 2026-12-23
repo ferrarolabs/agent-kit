@@ -47,7 +47,7 @@ Every reason but the first two turns the run red.
 | `the App can't read it` | Check that `ferrarolabs-agent` is installed on all repositories |
 | `kit-sync branch not made by the App` | Rename or delete that branch. The name is the sync's |
 | `invalid .claude/settings.json` | Fix the JSON. Comments aren't allowed, and permissions and hooks must be lists |
-| `invalid .claude/kit-sync.lock`, or it names an unknown commit | Someone edited it. Put it back from the repo's history, or delete it: the next PR writes a new one, and files the kit dropped in between stay |
+| `invalid .claude/kit-sync.lock`, or it names an unknown commit | Someone edited it. Put it back from the repo's history, or delete it: the next PR writes a new one, and what the kit dropped in between stays, files and permissions |
 | `… is a symlink`, `… is not UTF-8`, `a file stands where the kit needs a folder` | Change that file in the repo |
 | `rate limited`, `not reached`, `GitHub refused a call` | Wait for the next run. If it comes back, read the log |
 

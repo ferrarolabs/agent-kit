@@ -13,12 +13,12 @@ Two facts weigh on all of them. The App's token can write to every repo of the o
 - **The hash is of the proposal, not of the kit.** `kit-sync-content` covers each path the PR changes and what it becomes. With a hash of the whole kit, one refused PR would hide every later drift.
 - **A PR the sync closes loses its hash.** Only a PR a person closed can read as `declined`. Otherwise a repo that leaves and comes back would never get a PR again.
 - **`CLAUDE.md` gets two things**: the import line, and the Project rules section where no heading has that name. This amends the issue's R4; Elia chose it on [The kit manifest and kit-rules.md; template/ removed](https://github.com/ferrarolabs/agent-kit/issues/231).
-- **A repo's own settings entry stays its own**, even when the kit has the same one. The lock lists only the entries the sync brought, so when the kit drops one, only those go.
+- **A repo's own permission stays its own**, even when the kit has the same one. The lock lists only the permissions the sync brought, so when the kit drops one, only those go. Hooks are different: an entry equal to the kit's runs the kit's file, so it goes with it.
 - **A new manifest list, `held`**: files that are in the kit but reach no repo yet. The command log is held until [its comment is small](https://github.com/ferrarolabs/agent-kit/issues/237) and a repo can switch it off. A hook in the settings that runs a held file is held too.
 
 ### What it doesn't believe
 - **The lock.** It is the repo's own file, and it decides what is deleted. So it counts only when everything it lists is what the kit gave at the commit it names, read from agent-kit's history. An edited lock skips the repo.
-- **The PR's body, and a commit's author.** Anyone who can write to the repo can change both. The sync recognizes its own commit by three fields together: the author is the App, the committer is GitHub (`web-flow`), and the signature is `verified`. Without the committer, a person could sign with their own key a commit that names the App as its author. The hash is in that commit's message. Any other commit on the branch is replaced, and a comment names it.
+- **The PR's body, and a commit's author.** Anyone who can write to the repo can change both. The sync recognizes its own commit by three fields together: the author is the App, the committer is GitHub (`web-flow`), and the signature is `verified`. Without the committer, a person could sign with their own key a commit that names the App as its author. This stops accidents and simple forgeries, not a determined writer: a squash merge made on GitHub is also signed by `web-flow`, and could probably be shaped to pass. Such a commit still shows in the PR's diff, and a person reviews that before merging. The hash is in that commit's message. Any other commit on the branch is replaced, and a comment on its PR names it first.
 - **A missing answer.** A repo list without properties never reads as "not agentic". A repo whose visibility isn't known counts as private.
 
 ### What it says in public
@@ -35,7 +35,7 @@ The job holds the org's widest key. Its two actions are pinned by commit, it use
 
 ## Consequences
 - **Nothing here has run against GitHub yet.** The `kit-sync` environment takes only `main`, so the live proofs come after the merge, in [The kit sync proven live, on a sandbox repo](https://github.com/ferrarolabs/agent-kit/issues/239), before [the protection step](https://github.com/ferrarolabs/agent-kit/issues/233).
-- If GitHub doesn't sign the App's commits, or records another committer, every run would replace its own commit. The live proofs check it first.
+- If GitHub doesn't sign the App's commits, or records another committer, every run would replace its own commit and comment on the PR. The live proofs check it first.
 - A repo whose lock names a commit that is no longer in `main` is skipped, red, until the lock is removed by a PR. `main` is never rewritten, so it takes a hand edit.
 - An aligned repo costs 5 API calls, 6 with an open PR. One more if GitHub's list ever comes without properties.
 - A repo with over 100,000 files is skipped: GitHub cuts its tree.

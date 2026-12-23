@@ -8,6 +8,7 @@ const path = require('node:path');
 const { fakeGitHub, BOT } = require('./fake-github');
 const { createApi } = require('./api');
 const { run, main, isDryRun, hashIn, DEADLINE_MS } = require('./sync');
+const { mergeSettings, entriesBrought } = require('./settings');
 const report = require('./report');
 
 const LOCK = '.claude/kit-sync.lock';
@@ -143,6 +144,7 @@ test('R2: a run that pushed and then failed to update the PR is finished by the 
   const r = w.gh.addRepo('box');
   await w.sync();
   w.kit = w.kitOf(2, { 'scripts/new.js': 'n\n' });
+  const foreign = w.gh.commit('box', 'kit-sync', { 'mine.js': 'x' });
   w.gh.hook = ({ method, path: p }) => (method === 'PATCH' && p.includes('/pulls/') ? { status: 502 } : null);
   assert.equal(await w.status(), 'skipped: api');
   w.gh.hook = null;
@@ -153,6 +155,7 @@ test('R2: a run that pushed and then failed to update the PR is finished by the 
   assert.match(r.prs[0].body, /`scripts\/new\.js`: added/);
   assert.equal(r.refs.get('kit-sync'), head);
   assert.equal(w.gh.writes().length, 1);
+  assert.equal(r.comments.filter((c) => c.body.includes(foreign)).length, 1, 'the replaced commit was named before the push');
   assert.equal(await w.status(), 'up to date');
 });
 
@@ -165,7 +168,7 @@ test('R2: a commit signed by a person, with the App as its author, is not the sy
   assert.equal(w.gh.files('box', 'kit-sync')['evil.js'], undefined);
 });
 
-test('R2: a commit pushed on a PR that was then closed is named on the new PR that replaces it', async () => {
+test('R2: a commit pushed on a PR that was then closed is named there, before a new PR replaces it', async () => {
   const w = world();
   const r = w.gh.addRepo('box');
   await w.sync();
@@ -173,7 +176,7 @@ test('R2: a commit pushed on a PR that was then closed is named on the new PR th
   Object.assign(r.prs[0], { state: 'closed', headSha: foreign });
   w.kit = w.kitOf(2, { 'scripts/a.js': 'a2\n' });
   assert.equal(await w.status(), 'opened');
-  assert.deepEqual([r.comments.at(-1)?.number, r.comments.at(-1)?.body.includes(foreign)], [2, true]);
+  assert.deepEqual([r.comments.at(-1)?.number, r.comments.at(-1)?.body.includes(foreign)], [1, true]);
 });
 
 test('R2: the default branch moves between the read and the write: the PR is built on the new commit', async () => {
@@ -282,6 +285,14 @@ test('R5: an entry the repo had before the kit gave it stays when the kit drops 
   w.kit = w.kitOf(2, {}, []);
   assert.equal(await w.status(), 'opened');
   assert.deepEqual(JSON.parse(w.gh.files('box', 'kit-sync')[SETTINGS]).permissions.deny, ['Bash(a)']);
+});
+
+test('R5: a hook entry the repo already had goes with the kit\'s hook file, so none runs a missing file', () => {
+  const hook = (f) => ({ hooks: { Stop: [{ hooks: [{ type: 'command', command: `node .claude/hooks/${f}` }] }] } });
+  const brought = entriesBrought(JSON.stringify(hook('log.js')), hook('log.js'), {});
+  assert.deepEqual(brought, { 'hooks.Stop': hook('log.js').hooks.Stop }, 'the lock lists it');
+  const next = mergeSettings(JSON.stringify(hook('log.js')), hook('log2.js'), brought);
+  assert.deepEqual(JSON.parse(next.text), hook('log2.js'));
 });
 
 test('R5: invalid settings skip the repo, and the run goes on', async () => {
