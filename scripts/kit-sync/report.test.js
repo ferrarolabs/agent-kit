@@ -34,6 +34,23 @@ test('R10: the report is one issue, made once and then rewritten; an outsider\'s
   assert.match(gh.issues[1].body, /\*\*All good\*\* · 2026-12-23T03:17:00Z · \[run\]\(https:\/\/run\)[\s\S]*99 API calls/);
 });
 
+test('R10: the report is open only while something needs a look, and closed again by the next clean run', async () => {
+  const gh = fakeGitHub();
+  const skipped = (reason) => result({ outcomes: [{ repo: 'r', visibility: 'private', status: 'skipped', reason }] });
+  const after = async (r) => {
+    const n = await report.writeReport(api(gh), r, CTX);
+    return gh.issues[n - 1].state;
+  };
+  assert.equal(await after(result()), 'closed', 'a first report with nothing to do');
+  assert.equal(await after(skipped('settings')), 'open');
+  assert.equal(await after(skipped('archived')), 'closed', 'a reason that needs nobody');
+  assert.equal(await after(null), 'open', 'a run that died');
+  const waiting = { repo: 'r', visibility: 'public', status: 'up to date', waiting: true, url: 'u' };
+  assert.equal(await after(result({ outcomes: [waiting] })), 'closed', 'a PR to merge shows in its own repo');
+  assert.equal(gh.issues.length, 1);
+  assert.equal(await report.canSkip(api(gh), 'push', HASH), true, 'a closed report still holds the hash');
+});
+
 test('a run that died says so, and saves no hash', () => {
   const body = report.issueBody(null, CTX);
   assert.match(body, /Failed before it finished/);

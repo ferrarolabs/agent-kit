@@ -25,6 +25,7 @@ Two facts weigh on all of them. The App's token can write to every repo of the o
 - Only a repo GitHub says is `public` is named. The rest are counts, with reasons from a fixed list.
 - No error text from GitHub is printed: it can hold a repo's name. Only a status, or a file and line of the sync's own code.
 - `--show-private` names them, on a person's computer only. It is refused in Actions.
+- **The report issue is open only while someone has something to do**, as the board sync's is. Each run rewrites it, so it never grows; the history is in the runs. Elia chose this after seeing it live: an issue that is always open and says "all good" is noise. Closed, it still holds the hash below.
 
 ### When it stops
 - One rate limit that outlasts three retries stops the run: the repos left are `skipped`. So does the 20-minute mark, ten before the job's timeout, so the report is always written.

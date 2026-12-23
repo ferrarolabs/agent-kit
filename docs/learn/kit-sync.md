@@ -52,6 +52,8 @@ A commit made by an App through the API is signed by GitHub. So the hash goes in
 
 **Concurrency groups.** Only one run at a time, and only one waits. A third cancels the second. So "did this push change the kit?" is the wrong question: the push that did may be the cancelled one. The report issue stores the hash of the kit the last *finished* run carried, and a push compares with that.
 
+**An open issue is a request.** The report issue opens only when a run failed or a repo needs a look, and the next clean run closes it. The first version was always open and mostly said "all good". People stop reading a signal that is always on.
+
 ## Decisions
 [ADR 0039](../decisions/0039-how-the-kit-sync-works.md), on top of [ADR 0036](../decisions/0036-the-kits-live-files-are-the-original-synced-by-pr.md) (live files, by PR), [ADR 0037](../decisions/0037-two-apps-split-by-where-the-key-lives.md) (the App and its key) and [ADR 0038](../decisions/0038-the-kit-manifest-and-what-template-became.md) (the manifest). The nine choices of the plan are on [the issue](https://github.com/ferrarolabs/agent-kit/issues/232).
 

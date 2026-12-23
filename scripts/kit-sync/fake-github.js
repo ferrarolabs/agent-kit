@@ -187,7 +187,7 @@ function reportIssues(gh, method, rest, body) {
   let m;
   if (method === 'GET' && rest === 'issues') return gh.issues;
   if (method === 'POST' && rest === 'issues') {
-    const issue = { number: gh.issues.length + 1, user: { login: 'github-actions[bot]' }, ...body };
+    const issue = { number: gh.issues.length + 1, state: 'open', user: { login: 'github-actions[bot]' }, ...body };
     gh.issues.push(issue);
     return issue;
   }
