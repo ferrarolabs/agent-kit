@@ -13,6 +13,7 @@ kit-sync.yml        when, with which key
     plan.js             kit + repo → changes          (pure)
       settings.js         merge .claude/settings.json (pure)
       claude-md.js        two additions to CLAUDE.md  (pure)
+    protect.js          the ruleset, the environment and its key (public repos)
     api.js              the only file that touches the network
   report.js           results → issue and summary
 ```
@@ -54,8 +55,16 @@ A commit made by an App through the API is signed by GitHub. So the hash goes in
 
 **An open issue is a request.** The report issue opens only when a run failed or a repo needs a look, and the next clean run closes it. The first version was always open and mostly said "all good". People stop reading a signal that is always on.
 
+**Wanted state, compared with the real one.** `protect.js` doesn't say "add a rule". It builds the whole ruleset it wants and asks whether the real one matches. GitHub adds fields of its own to what you send, so `matches` asks only about the fields we set. Lists are the exception: one entry more is a difference, because one more bypass actor is exactly the edit that matters. It is `expect.objectContaining`, strict on arrays.
+
+**The order is the safety.** The key goes in last. Every step before it throws when it fails, so the key can't reach a repo that isn't protected. No `if (protected)` to forget.
+
+**Sorting by a date you can't sort by.** GitHub lists PRs by last update, not by merge. But a PR is never updated before it is merged. So once a page ends with an update older than the tenth merge found, no later page can hold a newer merge, and the search stops.
+
+**Encrypting for someone else.** A GitHub secret is sent as a *sealed box*: encrypted with the environment's public key, readable only by GitHub. Not even the sender can open it again, which is why the sync can't compare and rewrites it every time.
+
 ## Decisions
-[ADR 0039](../decisions/0039-how-the-kit-sync-works.md), on top of [ADR 0036](../decisions/0036-the-kits-live-files-are-the-original-synced-by-pr.md) (live files, by PR), [ADR 0037](../decisions/0037-two-apps-split-by-where-the-key-lives.md) (the App and its key) and [ADR 0038](../decisions/0038-the-kit-manifest-and-what-template-became.md) (the manifest). The nine choices of the plan are on [the issue](https://github.com/ferrarolabs/agent-kit/issues/232).
+[ADR 0039](../decisions/0039-how-the-kit-sync-works.md), on top of [ADR 0036](../decisions/0036-the-kits-live-files-are-the-original-synced-by-pr.md) (live files, by PR), [ADR 0037](../decisions/0037-two-apps-split-by-where-the-key-lives.md) (the App and its key) and [ADR 0038](../decisions/0038-the-kit-manifest-and-what-template-became.md) (the manifest). [ADR 0040](../decisions/0040-the-kit-sync-protects-public-agentic-repos.md) is about protection. The nine choices of the plan are on [the issue](https://github.com/ferrarolabs/agent-kit/issues/232).
 
 ## Alternatives rejected
 - **`gh api`, as the other scripts do.** It hides response headers, and `Retry-After` is one.
@@ -72,7 +81,10 @@ A commit made by an App through the API is signed by GitHub. So the hash goes in
 - The privacy test has a control: the same run with a public repo must print its name. Without it, a test that captured nothing would pass.
 - **The fake GitHub was right where it mattered.** The key works only from `main`, so the sync ran for real only after its merge, in [The kit sync proven live, on a sandbox repo](https://github.com/ferrarolabs/agent-kit/issues/239): eight proofs, no bug in the logic. The first run did show one thing no test looked at: a warning, because `sync.js` and `report.js` required each other. What both need is now in [mode.js](../../scripts/kit-sync/mode.js).
 
+- **The proof that tests can fail needs a proof too.** For `protect.js` the code was broken in 43 places, each on a copy of the repo, and every one was caught. Too good: the copies were incomplete and failed on their own. With a copy left unbroken as a control, seven breaks got through, and the tests got stricter.
+
 ## Where to look
+- [protect.js](../../scripts/kit-sync/protect.js), `protect`: top to bottom, in the order things must happen.
 - [plan.js](../../scripts/kit-sync/plan.js), `planRepo` and `readLock`: start here.
 - [sync.js](../../scripts/kit-sync/sync.js), `decide`: open, update, close or leave alone.
 - [report.js](../../scripts/kit-sync/report.js), `REASONS` and `lines`.

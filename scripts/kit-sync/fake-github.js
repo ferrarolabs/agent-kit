@@ -22,7 +22,7 @@ function fakeGitHub() {
     repos: new Map(), issues: [], requests: [], hook: null,
     // files: { path: text | { mode, text } }
     addRepo(name, { files = { 'README.md': '# x\n' }, branch = 'main', harness = 'agentic', visibility = 'public', archived = false, empty = false, listed = true } = {}) {
-      const r = { name, branch, harness, visibility, archived, empty, listed, commits: new Map(), trees: new Map(), blobs: new Map(), refs: new Map(), prs: [], comments: [] };
+      const r = { name, branch, harness, visibility, archived, empty, listed, commits: new Map(), trees: new Map(), blobs: new Map(), refs: new Map(), prs: [], comments: [], mergeCommits: true, rulesets: [], environments: new Map(), closed: [], checks: new Map() };
       gh.repos.set(name, r);
       if (!empty) gh.commit(name, branch, files, { fresh: true });
       return r;
@@ -55,7 +55,7 @@ function fakeGitHub() {
       r.refs.delete('kit-sync');
     },
     writes: () => gh.requests.filter((q) => q.method !== 'GET'),
-    callsTo: (name) => gh.requests.filter((q) => q.path.startsWith(`repos/ferrarolabs/${name}/`)),
+    callsTo: (name) => gh.requests.filter((q) => new RegExp(`^repos/ferrarolabs/${name}(/|$)`).test(q.path)),
     fetch: async (url, { method = 'GET', body } = {}) => {
       const path = url.slice(OPEN_BASE.length);
       const data = body ? JSON.parse(body) : undefined;
@@ -108,14 +108,20 @@ function handle(gh, id, method, path, body) {
       .map((p) => ({ number: p.number, body: p.body, user: { login: p.login }, html_url: prView(r, p).html_url, repository_url: `${OPEN_BASE}repos/ferrarolabs/${r.name}` })));
     return { items };
   }
-  const [, name, rest] = url.pathname.match(/^\/repos\/ferrarolabs\/([^/]+)\/(.+)$/) || [];
+  const [, name, rest] = url.pathname.match(/^\/repos\/ferrarolabs\/([^/]+)(?:\/(.+))?$/) || [];
   if (name === 'agent-kit') return reportIssues(gh, method, rest, body);
   const r = gh.repos.get(name);
   if (!r) throw new Refused(404);
   const at = `${method} ${rest}`;
   let m;
   if (at === 'GET properties/values') return r.harness ? [{ property_name: 'harness', value: r.harness }] : [];
-  if (at === 'GET environments') return { environments: [] };
+  if (rest === undefined && method === 'GET') return { name: r.name, visibility: r.nowVisibility ?? r.visibility, allow_merge_commit: r.mergeCommits };
+  if (/^(rulesets|environments)/.test(rest)) return protection(r, method, url, rest, body);
+  if (at === 'GET pulls' && url.searchParams.get('state') === 'closed') {
+    const list = r.closed.filter((p) => p.base.ref === url.searchParams.get('base')).sort((a, b) => b.updated_at.localeCompare(a.updated_at));
+    return list.slice((page - 1) * 100, page * 100);
+  }
+  if ((m = at.match(/^GET commits\/(\w+)\/check-runs$/))) return { check_runs: r.checks.get(m[1]) || [] };
   if ((m = at.match(/^GET git\/trees\/(.+)$/))) {
     if (r.empty) throw new Refused(409);
     const ref = decodeURIComponent(m[1]);
@@ -177,6 +183,80 @@ function handle(gh, id, method, path, body) {
   }
   if ((m = at.match(/^POST issues\/(\d+)\/comments$/))) {
     r.comments.push({ number: Number(m[1]), body: body.body });
+    return {};
+  }
+  throw new Refused(404);
+}
+
+// Rulesets and environments. A ruleset comes back with what GitHub adds, copied from agent-kit's own
+// `Protect main` as read on 2026-12-23. Without write access GitHub hides bypass_actors.
+const ADDED = {
+  pull_request: { required_reviewers: [], dismissal_restriction: { enabled: false, allowed_actors: [] }, require_extra_approval_for_unattributed_changes: true },
+  required_status_checks: { do_not_enforce_on_create: false },
+};
+function rulesetView(r, s) {
+  return {
+    ...s, source_type: 'Repository', source: `ferrarolabs/${r.name}`, node_id: 'RRS_x', current_user_can_bypass: 'never',
+    bypass_actors: s.bypass_actors.map((a) => ({ actor_id: null, ...a })),
+    rules: s.rules.map((x) => ({ ...x, parameters: { ...ADDED[x.type], ...x.parameters } })),
+  };
+}
+
+function protection(r, method, url, rest, body) {
+  const at = `${method} ${rest}`;
+  let m;
+  if (at === 'GET rulesets') return r.rulesets.map(({ id, name, enforcement }) => ({ id, name, enforcement }));
+  if (at === 'POST rulesets') {
+    if (r.rulesets.some((s) => s.name === body.name)) throw new Refused(422);
+    r.rulesets.push({ id: r.rulesets.length + 1, ...structuredClone(body) });
+    return rulesetView(r, r.rulesets.at(-1));
+  }
+  if ((m = rest.match(/^rulesets\/(\d+)$/))) {
+    const s = r.rulesets.find((x) => x.id === Number(m[1]));
+    if (method === 'PUT') Object.assign(s, structuredClone(body));
+    return rulesetView(r, s);
+  }
+  if (at === 'GET environments') return { environments: [...r.environments.keys()].map((name) => ({ name })) };
+  const [, name, sub] = rest.match(/^environments\/([^/]+)(?:\/(.+))?$/);
+  if (at === `PUT environments/${name}`) {
+    const e = r.environments.get(name) ?? { policies: [], variables: new Map(), secrets: new Map(), seq: 0 };
+    r.environments.set(name, Object.assign(e, { reviewers: body.reviewers || [], wait: body.wait_timer, policy: body.deployment_branch_policy }));
+    return {};
+  }
+  const e = r.environments.get(name);
+  if (!e) throw new Refused(404);
+  if (!sub && method === 'DELETE') {
+    r.environments.delete(name);
+    return undefined;
+  }
+  if (!sub) {
+    return {
+      name, deployment_branch_policy: e.policy,
+      protection_rules: [...(e.reviewers.length ? [{ type: 'required_reviewers' }] : []), ...(e.wait ? [{ type: 'wait_timer' }] : []), ...(e.policy ? [{ type: 'branch_policy' }] : [])],
+    };
+  }
+  const on = `${method} ${sub}`;
+  if (on === 'GET deployment-branch-policies') return { total_count: e.policies.length, branch_policies: e.policies.slice(0, 100) };
+  if (on === 'POST deployment-branch-policies') {
+    e.policies.push({ id: ++e.seq, ...body });
+    return {};
+  }
+  if ((m = on.match(/^DELETE deployment-branch-policies\/(\d+)$/))) {
+    e.policies = e.policies.filter((p) => p.id !== Number(m[1]));
+    return undefined;
+  }
+  if (on === 'POST variables') {
+    e.variables.set(body.name, body.value);
+    return {};
+  }
+  if ((m = sub.match(/^variables\/(\w+)$/))) {
+    if (!e.variables.has(m[1])) throw new Refused(404);
+    if (method === 'PATCH') e.variables.set(m[1], body.value);
+    return { name: m[1], value: e.variables.get(m[1]) };
+  }
+  if (on === 'GET secrets/public-key') return { key_id: 'k1', key: 'x' };
+  if ((m = on.match(/^PUT secrets\/(\w+)$/)) && body.key_id === 'k1') {
+    e.secrets.set(m[1], body.encrypted_value);
     return {};
   }
   throw new Refused(404);

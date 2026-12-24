@@ -1,6 +1,6 @@
 # The kit sync
 
-Keeps one PR open in every repo whose `harness` property is `agentic` and whose kit files differ from agent-kit's. The why is in [ADR 0039](../decisions/0039-how-the-kit-sync-works.md); how the code works is in [the learn note](../learn/kit-sync.md).
+Keeps one PR open in every repo whose `harness` property is `agentic` and whose kit files differ from agent-kit's. In the public ones it also protects the default branch and sets up the `Review level` check. The why is in [ADR 0039](../decisions/0039-how-the-kit-sync-works.md) and [ADR 0040](../decisions/0040-the-kit-sync-protects-public-agentic-repos.md); how the code works is in [the learn note](../learn/kit-sync.md).
 
 ## When it runs
 - On every push to `main`. It ends at once when nothing the repos get has changed.
@@ -19,7 +19,24 @@ gh api "repos/ferrarolabs/agent-kit/actions/workflows/kit-sync.yml/runs?per_page
 Only `main` works. From any other branch GitHub refuses the job, because of the `kit-sync` environment.
 
 ## Opt a repo in or out
-An org owner sets the repo's `harness` property: `agentic` is in, anything else is out. The next run does the rest. The repo needs a default branch, so create it with a README. On the way out, the open sync PR is closed and the files stay.
+An org owner sets the repo's `harness` property: `agentic` is in, anything else is out. The next run does the rest. The repo needs a default branch, so create it with a README. On the way out, the open sync PR is closed and the `review-level` environment is deleted, with its key. The files and the ruleset stay. If the ruleset requires `Review level`, delete `kit: default branch` by hand in the repo's settings: the check can't be posted without the key, so only an org admin could merge.
+
+## What a public repo gets besides files
+1. **The ruleset `kit: default branch`**: a PR and the merge queue for everyone but org admins. The repo's own rulesets stay as they are. Don't edit this one: the next run puts it back.
+2. **The environment `review-level`**, with the key of the App that posts the check.
+3. **`Review level` as a required check**, after it has passed on a merged PR. From then on every PR there needs a level, the kit's sync PRs included. An agent sets it with `scripts/review-level/set.js`.
+
+A private repo gets the files only: GitHub Free can't protect it.
+
+### What a repo's CI needs
+Its workflow must be `.github/workflows/ci.yml`, be named `CI`, and run on `merge_group` as well as `pull_request`. Without `merge_group`, once `Review level` is required the queue waits for a check that never comes, and only an org admin can merge. The sync doesn't check this.
+
+```yaml
+name: CI
+on:
+  pull_request:
+  merge_group:
+```
 
 ## Read the report
 Each run's summary says what it did: [the runs](https://github.com/ferrarolabs/agent-kit/actions/workflows/kit-sync.yml).
@@ -34,7 +51,9 @@ The issue **Kit sync report** in agent-kit holds the last real run. It is **open
 | `declined` | You closed the PR without merging | Nothing. Reopen it to accept. A new one opens when what it proposes changes |
 | `skipped: …` | The sync couldn't handle the repo | Below |
 
-Private repos appear only as counts: agent-kit is public. To see their names, run this in a full clone of agent-kit, on your own computer, with your own `gh` login. It writes nothing:
+After the status, the line says what changed in the repo's protection: `ruleset created`, `ruleset put back`, `review-level environment set up` or `removed`, `Review level now required`. `Review level not required yet` needs nothing from you.
+
+Private repos appear only as counts, under `private, no check` when they are agentic: agent-kit is public. To see their names, run this in a full clone of agent-kit, on your own computer, with your own `gh` login. It writes nothing:
 
 ```bash
 node scripts/kit-sync/sync.js --dry-run --show-private
@@ -52,6 +71,20 @@ Every reason but the first two turns the run red.
 | `invalid .claude/kit-sync.lock`, or it names an unknown commit | Someone edited it. Put it back from the repo's history, or delete it: the next PR writes a new one, and what the kit dropped in between stays, files and permissions |
 | `… is a symlink`, `… is not UTF-8`, `a file stands where the kit needs a folder` | Change that file in the repo |
 | `rate limited`, `not reached`, `GitHub refused a call` | Wait for the next run. If it comes back, read the log |
+
+## When protection fails
+The files' result still shows, and the run is red.
+
+| Reason | Fix |
+|---|---|
+| `merge commits off` | In the repo's settings, under Pull Requests, allow merge commits. Until then the sync does nothing there |
+| `protection failed: <step> (403)` | The App lacks a permission, or the org hasn't accepted it: see below |
+| `protection failed: <step>`, any other number | Wait for the next run. If it comes back, open the repo's settings at that step |
+| `no key: the default branch's name holds a glob character` | Rename the branch |
+| `not protected: GitHub didn't say if the repo is public, or it changed during the run` | Wait for the next run |
+
+## When the run fails before it finishes
+Open its log. If *mint the App token* is red, `ferrarolabs-agent` lacks a permission that `kit-sync.yml` asks for. An org owner adds it in the App's settings, then accepts it in the org's installed Apps.
 
 ## In a sync PR
 - **Don't push to it.** The branch is rewritten by the sync. Change a kit file in agent-kit.
