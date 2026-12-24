@@ -218,12 +218,13 @@ test('R5: a branch renamed to a pattern loses the environment, which still let i
   assert.equal(r.environments.size, 0);
 });
 
-test('a repo made private since the list was read gets no key', async () => {
+test('a repo made private since the list was read gets no key, and is not named', async () => {
   const w = world();
   const r = w.gh.addRepo('box');
   r.nowVisibility = 'private';
   const res = await w.sync();
   assert.deepEqual([r.rulesets.length, r.environments.size, w.sealed], [0, 0, 0]);
+  assert.ok(!res.lines.join().includes('box'));
   assert.ok(report.isRed(res.outcomes[0]));
 });
 

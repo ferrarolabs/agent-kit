@@ -81,7 +81,7 @@ The files' result still shows, and the run is red.
 | `protection failed: <step> (403)` | The App lacks a permission, or the org hasn't accepted it: see below |
 | `protection failed: <step>`, any other number | Wait for the next run. If it comes back, open the repo's settings at that step |
 | `no key: the default branch's name holds a glob character` | Rename the branch |
-| `not protected: GitHub didn't say if the repo is public` | Wait for the next run |
+| `not protected: GitHub didn't say if the repo is public, or it changed during the run` | Wait for the next run |
 
 ## When the run fails before it finishes
 Open its log. If *mint the App token* is red, `ferrarolabs-agent` lacks a permission that `kit-sync.yml` asks for. An org owner adds it in the App's settings, then accepts it in the org's installed Apps.

@@ -41,7 +41,7 @@ const REASONS = {
 const UNPROTECTED = {
   protection: (p) => `protection failed: ${p.step} (${p.http || 'no answer'})`,
   globBranch: () => 'no key: the default branch\'s name holds a glob character',
-  visibility: () => 'not protected: GitHub didn\'t say if the repo is public',
+  visibility: () => 'not protected: GitHub didn\'t say if the repo is public, or it changed during the run',
 };
 // key: [done, in a dry run]
 const DONE = {

@@ -256,7 +256,7 @@ async function run({ api, kit, history, app = null, dry = false, now = Date.now,
         if (fresh.allow_merge_commit === false) throw new Skip('mergeCommits');
         // Made private since the list was read: the next run removes the key, this one doesn't bring it.
         guard = fresh.visibility === 'public';
-        if (!guard) seen.protection = { done: [], reason: 'visibility' };
+        if (!guard) Object.assign(seen, { visibility: fresh.visibility ?? 'unknown', protection: { done: [], reason: 'visibility' } });
       }
       let files, failed;
       try {

@@ -10,7 +10,7 @@ The kit's files tell agents to go through a PR and to set its review level. Noth
 ### The ruleset
 - **Every public agentic repo gets `kit: default branch`**: a PR required, the merge queue with merge commits, at most 5 at a time. Only org admins bypass it.
 - **Also where the repo has protection of its own.** Elia, 2026-12-24: an agentic repo doesn't get to replace the kit's rules. Rulesets add up, so a bypass in the repo's own doesn't open the kit's. The repo's own is left alone: it holds checks the kit's doesn't, such as the repo's CI.
-- **Rulesets named `kit: …` are the kit's.** A hand edit is put back by the next run, and the report says so. What the sync doesn't set is not compared: GitHub adds fields of its own. So a required reviewer added by hand stays, unreported. Such a field can only make the rule stricter.
+- **Rulesets named `kit: …` are the kit's.** A hand edit is put back by the next run, and the report says so. What the sync doesn't set is not compared: GitHub adds fields of its own. So a required reviewer added by hand stays, unreported. None of those fields opens the branch to a direct push.
 - **A repo with merge commits off is skipped whole**: with the queue, nothing would merge there any more. Nothing is taken away either, so a key already there stays until they are back on. The run is red meanwhile.
 - **Files that can't be synced don't stop protection.** Only an empty repo is left alone: with the ruleset nobody could push its first commit.
 
