@@ -35,11 +35,28 @@ const REASONS = {
   notReached: { text: 'not reached, the run was out of time', red: true },
   api: { text: 'GitHub refused a call', red: true },
   internal: { text: 'the sync itself failed', red: true },
+  mergeCommits: { text: 'merge commits off', red: true },
+};
+// The same for protection (protect.js), which has a result of its own next to the files'.
+const UNPROTECTED = {
+  protection: (p) => `protection failed: ${p.step} (${p.http || 'no answer'})`,
+  globBranch: () => 'no key: the default branch\'s name holds a glob character',
+  visibility: () => 'not protected: GitHub didn\'t say if the repo is public',
+};
+// key: [done, in a dry run]
+const DONE = {
+  rulesetCreated: ['ruleset created', 'would create the ruleset'],
+  rulesetPutBack: ['ruleset put back', 'would put the ruleset back'],
+  levelRequired: ['Review level now required', 'would require Review level'],
+  levelNotYet: ['Review level not required yet: no PR has passed it', 'Review level not required yet: no PR has passed it'],
+  environmentSet: ['review-level environment set up', 'would set up the review-level environment'],
+  environmentRemoved: ['review-level environment removed', 'would remove the review-level environment'],
 };
 const UNREACHED = ['rateLimited', 'notReached'];
 const DRY = { opened: 'would open', updated: 'would update', closed: 'would close' };
 
-const isRed = (o) => o.status === 'skipped' && REASONS[o.reason].red;
+const isRed = (o) => Boolean((o.status === 'skipped' && REASONS[o.reason].red) || o.protection?.reason);
+const protectionText = (p, dry) => (p ? [...p.done.map((k) => DONE[k][dry ? 1 : 0]), ...(p.reason ? [UNPROTECTED[p.reason](p)] : [])] : []);
 const statusText = (o, dry) => {
   if (o.status === 'skipped') return `skipped: ${REASONS[o.reason].text}`;
   return (dry && DRY[o.status]) || o.status;
@@ -50,29 +67,32 @@ function lines(outcomes, { dry = false, showPrivate = false } = {}) {
   const named = (o) => showPrivate || o.visibility === 'public';
   const out = outcomes.filter(named).map((o) => {
     const slots = o.slots ? ` · CLAUDE.md has ${o.slots} value(s) to fill in` : '';
-    return `- \`${o.repo}\`: ${statusText(o, dry)}${o.url ? ` ([PR](${o.url})${o.waiting ? ' waiting for a merge' : ''})` : ''}${slots}`;
+    return `- \`${o.repo}\`: ${statusText(o, dry)}${o.url ? ` ([PR](${o.url})${o.waiting ? ' waiting for a merge' : ''})` : ''}${slots}${protectionText(o.protection, dry).map((t) => ` · ${t}`).join('')}`;
   }).sort();
-  const counts = new Map();
-  for (const o of outcomes.filter((x) => !named(x))) {
-    const s = o.status === 'skipped' ? `skipped (${REASONS[o.reason].text})` : statusText(o, dry);
-    counts.set(s, (counts.get(s) || 0) + 1);
+  // Agentic private repos are apart: GitHub Free can't protect them, so nothing checks their Review level.
+  for (const [label, group] of [['private', (o) => !o.noCheck], ['private, no check', (o) => o.noCheck]]) {
+    const counts = new Map();
+    for (const o of outcomes.filter((x) => !named(x) && group(x))) {
+      const s = o.status === 'skipped' ? `skipped (${REASONS[o.reason].text})` : statusText(o, dry);
+      for (const t of [s, ...protectionText(o.protection, dry)]) counts.set(t, (counts.get(t) || 0) + 1);
+    }
+    if (counts.size) out.push(`- ${label}: ${[...counts].sort().map(([s, n]) => `${n} ${s}`).join(', ')}`);
   }
-  if (counts.size) out.push(`- private: ${[...counts].sort().map(([s, n]) => `${n} ${s}`).join(', ')}`);
   return out;
 }
 
 // result: { dry, outcomes, calls, kit, probe? }, or null when the sync died before writing it.
 function render(result, { runUrl, now }) {
   const head = (text) => `**${text}** · ${now} · [run](${runUrl})`;
-  if (!result) return `${head('Failed before it finished')}\n\nNothing below this line is known. Open the run's log.`;
+  if (!result) return `${head('Failed before it finished')}\n\nNothing below this line is known. Open the run's log. If *mint the App token* failed, the App lacks a permission: [what to check](${GUIDE}#when-the-run-fails-before-it-finishes).`;
   const { outcomes, dry, calls, kit } = result;
   const red = outcomes.filter(isRed).length;
   const parts = [head(red ? `${red} repo(s) need a look` : 'All good') + ` · agent-kit \`${kit.slice(0, 7)}\` · ${calls} API calls`];
   if (dry) parts.unshift('**Dry run: nothing was written.**');
   parts.push(lines(outcomes, { dry }).join('\n') || 'No repo has `harness` set to `agentic`.');
   if (outcomes.some((o) => o.status === 'declined')) parts.push('`declined`: the PR was closed without merging. Reopen it to accept it; a new one opens when what it proposes changes.');
-  if (outcomes.some((o) => o.status === 'skipped' && o.visibility !== 'public')) {
-    parts.push(`To see which private repo was skipped, run \`${SHOW_PRIVATE}\` in agent-kit on your computer, with your own \`gh\` login ([guide](${GUIDE})).`);
+  if (outcomes.some((o) => (o.status === 'skipped' || o.protection?.reason) && o.visibility !== 'public')) {
+    parts.push(`To see which private repo needs it, run \`${SHOW_PRIVATE}\` in agent-kit on your computer, with your own \`gh\` login ([guide](${GUIDE})).`);
   }
   if (result.probe) parts.push(result.probe);
   return parts.join('\n\n');
@@ -137,5 +157,5 @@ if (require.main === module) {
 }
 
 module.exports = {
-  REPO, TITLE, MARKER, AUTHOR, REASONS, isRed, lines, render, readHash, processed, issueBody, findReport, writeReport, canSkip,
+  REPO, TITLE, MARKER, AUTHOR, REASONS, UNPROTECTED, DONE, isRed, lines, render, readHash, processed, issueBody, findReport, writeReport, canSkip,
 };

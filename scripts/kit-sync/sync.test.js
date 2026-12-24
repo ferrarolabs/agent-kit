@@ -39,7 +39,7 @@ function world(over = {}) {
   w.sync = async (opts = {}) => {
     gh.requests.length = 0;
     const api = createApi({ token: 't', fetch: gh.fetch, sleep: async (ms) => { w.slept.push(ms); }, now: () => w.clock, readOnly: opts.dry });
-    const r = await run({ api, kit: w.kit, history: (sha) => commits.get(sha) ?? null, now: () => w.clock, log: (l) => w.logs.push(l), ...opts });
+    const r = await run({ api, kit: w.kit, app: w.app, history: (sha) => commits.get(sha) ?? null, now: () => w.clock, log: (l) => w.logs.push(l), ...opts });
     r.calls = api.calls;
     return r;
   };
@@ -410,6 +410,7 @@ const SKIPS = {
   notReached: (w) => { w.gh.addRepo('box'); w.gh.hook = ({ path: p }) => { if (p.startsWith('search')) w.clock = DEADLINE_MS; }; },
   api: (w) => { w.gh.addRepo('box'); w.gh.hook = ({ method }) => (method === 'POST' ? { status: 500 } : null); },
   internal: (w) => { w.gh.addRepo('box'); w.kit.seeds = null; },
+  mergeCommits: (w) => { w.app = { id: 1, seal: () => 'x' }; w.gh.addRepo('box').mergeCommits = false; },
 };
 
 test('R9: every reason skips the repo and the run goes on; only archived and empty leave it green', async () => {
@@ -523,9 +524,9 @@ async function cli(w, { argv = [], env = {} } = {}) {
   process.stderr.write = grab;
   let status;
   try {
-    status = await main([...argv, '--out', file], { GITHUB_ACTIONS: 'true', GITHUB_EVENT_NAME: 'push', GH_TOKEN: 't', ...env }, {
+    status = await main([...argv, '--out', file], { GITHUB_ACTIONS: 'true', GITHUB_EVENT_NAME: 'push', GH_TOKEN: 't', REVIEW_LEVEL_APP_KEY: 'the-key', REVIEW_LEVEL_APP_ID: '5894017', ...env }, {
       fetch: w.gh.fetch, sleep: async () => {}, now: () => w.clock, loadKit: () => w.kit, gitHistory: () => () => null,
-      log: (l) => process.stdout.write(`${l}\n`),
+      log: (l) => process.stdout.write(`${l}\n`), seal: () => 'sealed',
     });
   } finally {
     process.stdout.write = real.out;
@@ -553,8 +554,8 @@ test('R10: a private repo\'s name is in no output, whatever goes wrong; a public
       const r = await cli(w);
       const all = [r.log, r.result, r.summary].join('\n');
       assert.equal(all.includes('secret-app'), visibility === 'public', `${what}, ${visibility}`);
-      if (visibility !== 'public') assert.match(r.summary, /- private: 1 (opened|skipped \()/, what);
-      assert.equal(r.status, what === 'works' ? 0 : 1, what);
+      if (visibility !== 'public') assert.match(r.summary, /- private(, no check)?: .*1 (opened|skipped \()/, what);
+      assert.equal(r.status, what === 'works' && visibility ? 0 : 1, `${what}, ${visibility}: unknown needs a look`);
     }
   }
 });

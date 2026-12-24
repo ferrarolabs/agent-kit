@@ -84,7 +84,10 @@ test('R11: the workflow\'s triggers, group, environment and guard rails', () => 
   assert.match(code, /fetch-depth: 0/);
   assert.match(code, /if: always\(\) && steps\.check\.outputs\.skip != 'true'/);
   assert.ok(!code.includes('show-private'));
-  assert.equal(code.match(/secrets\./g).length, 1, 'one step reads the key');
+  assert.deepEqual(code.match(/secrets\.\w+/g), ['secrets.AGENT_APP_KEY', 'secrets.REVIEW_LEVEL_APP_KEY'], 'one step reads each key');
+  assert.deepEqual([...code.matchAll(/permission-([\w-]+): (\w+)/g)].map((m) => `${m[1]}:${m[2]}`), [
+    'contents:write', 'pull-requests:write', 'workflows:write', 'administration:write', 'environments:write', 'actions:read', 'repository-custom-properties:read',
+  ]);
   for (const m of code.matchAll(/uses: (\S+)/g)) assert.match(m[1], /@[0-9a-f]{40}$/, 'pinned by sha: this job holds the App key');
 });
 

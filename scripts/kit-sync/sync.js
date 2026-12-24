@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // The kit sync (ADR 0036, ADR 0039): one PR in every repo whose `harness` property is `agentic` and whose
-// kit files differ from agent-kit's, into that repo's default branch. Run by kit-sync.yml, as the App
-// `ferrarolabs-agent`.
+// kit files differ from agent-kit's, into that repo's default branch. It also protects that branch and
+// sets up the Review level check (protect.js, ADR 0040). Run by kit-sync.yml, as the App `ferrarolabs-agent`.
 //
 //   node sync.js [--dry-run] [--out results.json] [--show-private]
 //
@@ -15,6 +15,7 @@ const { loadKit, gitHistory, decode } = require('./kit');
 const { planRepo, LOCK, SETTINGS, CLAUDE } = require('./plan');
 const { REPO: SOURCE, isRed, lines } = require('./report');
 const { isDryRun } = require('./mode');
+const { protect, removeEnvironment, sealWithGh, SECRET, VARIABLE } = require('./protect');
 
 const ORG = 'ferrarolabs';
 const BRANCH = 'kit-sync';
@@ -201,7 +202,7 @@ async function harnessOf(api, repo) {
 // Only file names and lines of this folder: a message could hold a private repo's name.
 const frames = (e) => (String(e.stack).match(/kit-sync\/[\w-]+\.js:\d+/g) || []).slice(0, 4).join(' < ');
 
-async function run({ api, kit, history, dry = false, now = Date.now, log = console.log }) {
+async function run({ api, kit, history, app = null, dry = false, now = Date.now, log = console.log }) {
   const start = now();
   const repos = (await listRepos(api)).filter((r) => r.name !== SOURCE.split('/')[1]);
   const q = `org:${ORG} is:pr is:open head:${BRANCH} author:app/${BOT.replace('[bot]', '')}`;
@@ -211,20 +212,21 @@ async function run({ api, kit, history, dry = false, now = Date.now, log = conso
   let stop = null;
   const visit = async (name, visibility, work) => {
     let o;
+    const seen = {}; // what is known even if the files' half fails
     if (!stop && now() - start >= DEADLINE_MS) stop = 'notReached';
     try {
       if (stop) throw new Skip(stop);
-      o = await work();
+      o = await work(seen);
     } catch (e) {
       let reason = e instanceof Skip ? e.reason : e.name === 'ApiError' ? 'api' : 'internal';
       if (e.limited) reason = stop = 'rateLimited';
       if (reason === 'internal') log(`internal error at ${frames(e)}`);
       o = { status: 'skipped', reason };
     }
-    if (o) outcomes.push({ repo: name, visibility: visibility ?? 'unknown', ...o });
+    if (o) outcomes.push({ repo: name, visibility: visibility ?? 'unknown', ...seen, ...o });
   };
   for (const repo of repos) {
-    await visit(repo.name, repo.visibility, async () => {
+    await visit(repo.name, repo.visibility, async (seen) => {
       let harness;
       try {
         harness = await harnessOf(api, repo);
@@ -233,11 +235,26 @@ async function run({ api, kit, history, dry = false, now = Date.now, log = conso
         throw e;
       }
       const pr = openIn.get(repo.name);
-      if (harness !== 'agentic' && !pr) return null;
+      const path = `repos/${ORG}/${repo.name}`;
+      const agentic = harness === 'agentic';
+      if (!agentic && !pr && repo.archived) return null;
       if (repo.archived) throw new Skip('archived');
-      if (harness === 'agentic') return syncRepo({ api, kit, history, dry }, repo);
-      if (!dry) await closePr(api, repo.name, pr, 'This repo\'s `harness` property is no longer `agentic`, so the kit sync closed its PR. The kit\'s files stay as they are.');
-      return { status: 'closed', url: pr.html_url };
+      // The key leaves first, whatever happens to the files. An unknown visibility deletes nothing.
+      const isPrivate = ['private', 'internal'].includes(repo.visibility);
+      if (app && (isPrivate || !agentic)) seen.protection = await removeEnvironment({ api, dry }, path);
+      if (!agentic && !pr) return seen.protection?.done.length || seen.protection?.reason ? { status: 'not agentic' } : null;
+      if (!agentic) {
+        if (!dry) await closePr(api, repo.name, pr, 'This repo\'s `harness` property is no longer `agentic`, so the kit sync closed its PR. The kit\'s files stay as they are.');
+        return { status: 'closed', url: pr.html_url };
+      }
+      if (app && isPrivate) seen.noCheck = true;
+      if (app && !isPrivate && repo.visibility !== 'public') seen.protection = { done: [], reason: 'visibility' };
+      const guard = app?.id && repo.visibility === 'public' && repo.default_branch;
+      // The queue makes merge commits: where they are off, nothing would merge any more.
+      if (guard && (await api('GET', path)).allow_merge_commit === false) throw new Skip('mergeCommits');
+      const files = await syncRepo({ api, kit, history, dry }, repo);
+      if (guard) seen.protection = await protect({ api, dry, app }, path, repo.default_branch);
+      return files;
     });
   }
   // A PR in a repo the list doesn't show: the App can't read it any more.
@@ -276,9 +293,19 @@ async function main(argv, env, deps = {}) {
     log('::error::no App token: is the job in the kit-sync environment?');
     return 1;
   }
+  // Out of the environment at once: from here on the key is in one closure, and reaches `gh` on stdin only.
+  const { [SECRET]: key, [VARIABLE]: id } = env;
+  delete env[SECRET];
+  if (env.GITHUB_ACTIONS && !(key && /^[1-9]\d*$/.test(id || ''))) {
+    log(`::error::no ${SECRET}, or ${VARIABLE} is not a number: check the kit-sync environment`);
+    return 1;
+  }
+  if (!id) log(`no ${VARIABLE}: how public repos are protected is not checked`);
+  const seal = deps.seal || sealWithGh;
+  const app = { id: Number(id) || null, seal: (repo) => seal({ repo, key, token }) };
   const api = createApi({ token, readOnly: dry, ...deps });
   const kit = (deps.loadKit || loadKit)();
-  const result = await run({ api, kit, history: (deps.gitHistory || gitHistory)(), dry, now: deps.now, log });
+  const result = await run({ api, kit, history: (deps.gitHistory || gitHistory)(), app, dry, now: deps.now, log });
   if (dry) result.probe = await probe(api);
   result.calls = api.calls;
   log(`agent-kit ${kit.sha.slice(0, 7)}, ${api.calls} API calls${dry ? ', dry run: nothing was written' : ''}`);
@@ -286,7 +313,7 @@ async function main(argv, env, deps = {}) {
   if (result.probe) log(result.probe);
   const out = argv.includes('--out') ? argv[argv.indexOf('--out') + 1] : null;
   if (out) {
-    const outcomes = result.outcomes.map((o) => (o.visibility === 'public' ? o : { visibility: 'private', status: o.status, reason: o.reason }));
+    const outcomes = result.outcomes.map((o) => (o.visibility === 'public' ? o : { visibility: 'private', status: o.status, reason: o.reason, noCheck: o.noCheck, protection: o.protection }));
     fs.writeFileSync(out, JSON.stringify({ ...result, outcomes }));
   }
   return result.outcomes.some(isRed) ? 1 : 0;

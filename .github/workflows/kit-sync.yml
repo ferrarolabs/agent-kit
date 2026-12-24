@@ -1,7 +1,7 @@
 name: Kit sync
 
 # Keeps one PR open in every repo whose `harness` property is `agentic` and whose kit files differ from
-# agent-kit's (ADR 0036, ADR 0039). agent-kit only: it is not in the manifest.
+# agent-kit's (ADR 0036, ADR 0039), and protects the public ones (ADR 0040). agent-kit only: it is not in the manifest.
 # Guide: docs/guides/kit-sync.md
 #
 # It acts as the App `ferrarolabs-agent`. The key lives in the `kit-sync` environment, which only `main`
@@ -64,12 +64,20 @@ jobs:
           permission-contents: write
           permission-pull-requests: write
           permission-workflows: write
+          # Rulesets and environments, then what is in an environment, then reading a private repo's
+          # environments (ADR 0040). Asking for one the App lacks fails this step.
+          permission-administration: write
+          permission-environments: write
+          permission-actions: read
           permission-repository-custom-properties: read
 
       - name: sync every agentic repo
         if: steps.check.outputs.skip != 'true'
         env:
           GH_TOKEN: ${{ steps.app.outputs.token }}
+          # Copied into each public agentic repo's review-level environment.
+          REVIEW_LEVEL_APP_KEY: ${{ secrets.REVIEW_LEVEL_APP_KEY }}
+          REVIEW_LEVEL_APP_ID: ${{ vars.REVIEW_LEVEL_APP_ID }}
         run: node scripts/kit-sync/sync.js --out "$RUNNER_TEMP/kit-sync.json"
 
       # Also after a failure, so the issue never shows an old result as the latest.

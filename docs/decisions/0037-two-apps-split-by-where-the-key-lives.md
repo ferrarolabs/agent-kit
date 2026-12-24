@@ -1,6 +1,6 @@
 # 0037 · Two Apps, split by where the key lives; opt-in only by the org
 
-**Status:** accepted · 2026-12-07 · from [The org's Apps, the harness property and the kit-sync environment](https://github.com/ferrarolabs/agent-kit/issues/230), part of [Every org repo follows agent-kit](https://github.com/ferrarolabs/agent-kit/issues/85) · amends [ADR 0036](0036-the-kits-live-files-are-the-original-synced-by-pr.md)
+**Status:** accepted · 2026-12-07 · from [The org's Apps, the harness property and the kit-sync environment](https://github.com/ferrarolabs/agent-kit/issues/230), part of [Every org repo follows agent-kit](https://github.com/ferrarolabs/agent-kit/issues/85) · amends [ADR 0036](0036-the-kits-live-files-are-the-original-synced-by-pr.md) · amended by [ADR 0040](0040-the-kit-sync-protects-public-agentic-repos.md): `ferrarolabs-agent` also has `Actions: read`
 
 ## Context
 The sync of [ADR 0036](0036-the-kits-live-files-are-the-original-synced-by-pr.md) writes files, environments and secrets into other repos. It needs a credential that can do that, a way to tell which repos opted in, and a place for the credential that branch code can't reach. ADR 0036 left the credential open.

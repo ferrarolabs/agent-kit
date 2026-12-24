@@ -1,6 +1,6 @@
 # 0039 · How the kit sync works, and what it refuses to do
 
-**Status:** accepted · 2026-12-23 · from [The kit sync opens a PR in every agentic repo, into its default branch](https://github.com/ferrarolabs/agent-kit/issues/232), part of [Every org repo follows agent-kit](https://github.com/ferrarolabs/agent-kit/issues/85) · amends [ADR 0036](0036-the-kits-live-files-are-the-original-synced-by-pr.md) and [ADR 0038](0038-the-kit-manifest-and-what-template-became.md)
+**Status:** accepted · 2026-12-23 · from [The kit sync opens a PR in every agentic repo, into its default branch](https://github.com/ferrarolabs/agent-kit/issues/232), part of [Every org repo follows agent-kit](https://github.com/ferrarolabs/agent-kit/issues/85) · amends [ADR 0036](0036-the-kits-live-files-are-the-original-synced-by-pr.md) and [ADR 0038](0038-the-kit-manifest-and-what-template-became.md) · amended by [ADR 0040](0040-the-kit-sync-protects-public-agentic-repos.md): what the token may do, and the calls per repo
 
 ## Context
 [ADR 0036](0036-the-kits-live-files-are-the-original-synced-by-pr.md) decided that agent-kit's live files reach every opted-in repo by PR. [ADR 0037](0037-two-apps-split-by-where-the-key-lives.md) gave the sync its App, and [ADR 0038](0038-the-kit-manifest-and-what-template-became.md) its list of files. The issue says what a run must do. This ADR records the choices it left open.
