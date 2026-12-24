@@ -115,7 +115,7 @@ function handle(gh, id, method, path, body) {
   const at = `${method} ${rest}`;
   let m;
   if (at === 'GET properties/values') return r.harness ? [{ property_name: 'harness', value: r.harness }] : [];
-  if (rest === undefined && method === 'GET') return { name: r.name, allow_merge_commit: r.mergeCommits };
+  if (rest === undefined && method === 'GET') return { name: r.name, visibility: r.nowVisibility ?? r.visibility, allow_merge_commit: r.mergeCommits };
   if (/^(rulesets|environments)/.test(rest)) return protection(r, method, url, rest, body);
   if (at === 'GET pulls' && url.searchParams.get('state') === 'closed') {
     const list = r.closed.filter((p) => p.base.ref === url.searchParams.get('base')).sort((a, b) => b.updated_at.localeCompare(a.updated_at));

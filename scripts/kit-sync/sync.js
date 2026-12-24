@@ -249,11 +249,26 @@ async function run({ api, kit, history, app = null, dry = false, now = Date.now,
       }
       if (app && isPrivate) seen.noCheck = true;
       if (app && !isPrivate && repo.visibility !== 'public') seen.protection = { done: [], reason: 'visibility' };
-      const guard = app?.id && repo.visibility === 'public' && repo.default_branch;
-      // The queue makes merge commits: where they are off, nothing would merge any more.
-      if (guard && (await api('GET', path)).allow_merge_commit === false) throw new Skip('mergeCommits');
-      const files = await syncRepo({ api, kit, history, dry }, repo);
+      let guard = app?.id && repo.visibility === 'public' && repo.default_branch;
+      if (guard) {
+        const fresh = await api('GET', path);
+        // The queue makes merge commits: where they are off, nothing would merge any more.
+        if (fresh.allow_merge_commit === false) throw new Skip('mergeCommits');
+        // Made private since the list was read: the next run removes the key, this one doesn't bring it.
+        guard = fresh.visibility === 'public';
+        if (!guard) seen.protection = { done: [], reason: 'visibility' };
+      }
+      let files, failed;
+      try {
+        files = await syncRepo({ api, kit, history, dry }, repo);
+      } catch (e) {
+        // Files that can't be synced don't leave the branch open. An empty repo is left alone: with the
+        // ruleset nobody could push its first commit.
+        if (!guard || e.limited || e.reason === 'empty') throw e;
+        failed = e;
+      }
       if (guard) seen.protection = await protect({ api, dry, app }, path, repo.default_branch);
+      if (failed) throw failed;
       return files;
     });
   }

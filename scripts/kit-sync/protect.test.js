@@ -190,6 +190,43 @@ test('R5: over a page of extra policies takes two runs, red until the last is go
   assert.deepEqual(env.policies.map((p) => p.name), ['main']);
 });
 
+test('files that can\'t be synced don\'t leave the branch open; an empty repo is left alone', async () => {
+  const w = world();
+  const r = await w.ready();
+  r.rulesets[0].enforcement = 'disabled';
+  w.gh.hook = ({ path }) => (path.includes('/git/trees') ? { status: 500 } : null);
+  let res = await w.sync();
+  assert.equal(r.rulesets[0].enforcement, 'active');
+  assert.match(res.lines[0], /skipped: GitHub refused a call · ruleset put back/);
+  w.gh.hook = null;
+  const bad = w.gh.addRepo('bad', { files: { '.claude/settings.json': '{' } });
+  res = await w.sync();
+  assert.deepEqual([bad.rulesets.length, bad.environments.get('review-level').secrets.size], [1, 1]);
+  const e = world();
+  const empty = e.gh.addRepo('box');
+  e.gh.hook = ({ path }) => (path.includes('/git/trees') ? { status: 409 } : null);
+  res = await e.sync();
+  assert.deepEqual([res.outcomes[0].reason, empty.rulesets.length], ['empty', 0]);
+});
+
+test('R5: a branch renamed to a pattern loses the environment, which still let in the old name', async () => {
+  const w = world();
+  const r = await w.ready();
+  r.branch = 'v{1}';
+  w.gh.hook = ({ path }) => (path.includes('/git/trees') ? { status: 500 } : null);
+  assert.match((await w.sync()).lines[0], /review-level environment removed · no key/);
+  assert.equal(r.environments.size, 0);
+});
+
+test('a repo made private since the list was read gets no key', async () => {
+  const w = world();
+  const r = w.gh.addRepo('box');
+  r.nowVisibility = 'private';
+  const res = await w.sync();
+  assert.deepEqual([r.rulesets.length, r.environments.size, w.sealed], [0, 0, 0]);
+  assert.ok(report.isRed(res.outcomes[0]));
+});
+
 test('R6: the check is required once it has passed on a merged PR, said once', async () => {
   const w = world();
   const r = await w.ready();

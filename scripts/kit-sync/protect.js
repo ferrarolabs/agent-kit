@@ -125,13 +125,17 @@ async function guarded(work) {
   return out;
 }
 
-function removeEnvironment({ api, dry }, repo) {
+async function dropEnvironment({ api, dry }, repo) {
+  // 404 is "none". 403 is not: it would hide a key.
+  if (!await orNull(api('GET', `${repo}/environments/${ENVIRONMENT}`))) return [];
+  if (!dry) await api('DELETE', `${repo}/environments/${ENVIRONMENT}`);
+  return ['environmentRemoved'];
+}
+
+function removeEnvironment(ctx, repo) {
   return guarded(async (out, at) => {
     at('environment');
-    // 404 is "none". 403 is not: it would hide a key.
-    if (!await orNull(api('GET', `${repo}/environments/${ENVIRONMENT}`))) return;
-    if (!dry) await api('DELETE', `${repo}/environments/${ENVIRONMENT}`);
-    out.done.push('environmentRemoved');
+    out.done.push(...await dropEnvironment(ctx, repo));
   });
 }
 
@@ -153,14 +157,15 @@ function protect({ api, dry, app }, repo, branch) {
     if (required !== already) out.done.push('levelRequired');
     if (!required) out.done.push('levelNotYet');
 
+    at('environment');
+    const path = `${repo}/environments/${ENVIRONMENT}`;
     // From here on the branch is protected: any failure above has already left.
     // A policy's name is a pattern: one that isn't literal could let another branch reach the key.
     if (/[*?[\]{}\\]/.test(branch)) {
+      out.done.push(...await dropEnvironment({ api, dry }, repo)); // it may still let in the branch's old name
       out.reason = 'globBranch';
       return;
     }
-    at('environment');
-    const path = `${repo}/environments/${ENVIRONMENT}`;
     const env = await orNull(api('GET', path));
     let changed = !hasOnlyPolicies(env);
     if (changed) {
