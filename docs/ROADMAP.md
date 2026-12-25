@@ -5,7 +5,7 @@ Each phase is useful on its own and has a verifiable **exit criterion**. We don'
 ## Areas and tiers
 Since 2026-12-06 every open issue sits under an area Epic, and its Priority says its tier. Product work comes first: the kit gets only what that work needs now.
 
-**Back to the apps first** (Elia, 2026-12-25). The milestone [Phase 1 · Foundations](https://github.com/ferrarolabs/agent-kit/milestone/1) holds only what comes before the apps: nine issues in three Epics, the kit sync, the issue standard and the work flow. The useful rest sits in [Improvements to pick one at a time while building the apps](https://github.com/ferrarolabs/agent-kit/issues/247), and is picked one at a time once a jamly feature is under way. A new idea goes there, unless one of the three Epics can't close without it.
+**Back to the apps first** (Elia, 2026-12-25). The milestone [Phase 1 · Foundations](https://github.com/ferrarolabs/agent-kit/milestone/1) holds only what comes before the apps: eight issues in three Epics, the kit sync, the issue standard and the work flow. The security work is postponed too, [the sync's protection proven live](https://github.com/ferrarolabs/agent-kit/issues/245) included. The useful rest sits in [Improvements to pick one at a time while building the apps](https://github.com/ferrarolabs/agent-kit/issues/247), and is picked one at a time once a jamly feature is under way. A new idea goes there, unless one of the three Epics can't close without it.
 
 - **Top tier, 70 to 100:** needed before going back to product work.
 - **Middle tier, 30 to 69:** a minimal version while developing, made robust later.
