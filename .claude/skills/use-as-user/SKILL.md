@@ -167,6 +167,7 @@ fail (offline or a server error), or is `null` when the project has none.
 
      ```bash
      claude -p --agent use-as-user-pass --permission-mode acceptEdits \
+       --allowedTools "Bash($(jq -r .command "$CFG") *)" \
        --output-format json < "$OUT" > <scratchpad>/pass-<n>.json
      ```
 

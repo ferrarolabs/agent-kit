@@ -18,6 +18,7 @@ const { isDryRun } = require('./mode');
 const { protect, removeEnvironment, sealWithGh, SECRET, VARIABLE } = require('./protect');
 
 const ORG = 'ferrarolabs';
+// Repos match these two to know the sync's PR (jamly's Requirements check does): a rename breaks them.
 const BRANCH = 'kit-sync';
 const BOT = 'ferrarolabs-agent[bot]';
 const COMMITTERS = ['web-flow', BOT];

@@ -7,6 +7,8 @@ const { blobSha } = require('./kit');
 const { mergeSettings, entriesBrought } = require('./settings');
 const { mergeClaudeMd, openSlots } = require('./claude-md');
 
+// Repos read its `files` list to keep their formatter and test runner off the kit's files (jamly does).
+// Renaming the file or the key turns their CI red.
 const LOCK = '.claude/kit-sync.lock';
 const SETTINGS = '.claude/settings.json';
 const CLAUDE = 'CLAUDE.md';
