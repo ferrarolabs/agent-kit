@@ -83,6 +83,11 @@ A commit made by an App through the API is signed by GitHub. So the hash goes in
 
 - **The proof that tests can fail needs a proof too.** For `protect.js` the code was broken in 43 places, each on a copy of the repo, and every one was caught. Too good: the copies were incomplete and failed on their own. With a copy left unbroken as a control, seven breaks got through, and the tests got stricter.
 
+- **What a fake can't show is the setup around the code.** The protection ran live in [its proof on the sandbox repo](https://github.com/ferrarolabs/agent-kit/issues/245), and its code held. What broke was a setting: the App that posts `Review level` wasn't installed on the repo. The sync had copied a valid key, and the App still got a `404` when it asked for a token. A key says who you are, an installation says where you may act.
+- **A check's name proves nothing.** A workflow on a branch posted a green `Review level` of its own. The PR stayed blocked, because the ruleset asks for the check *from that App* (`integration_id`). When the App posted the real one, the PR opened up.
+- **An empty queue proves nothing either.** The first merges through the queue took 20 seconds and started no CI: nothing was required, so there was nothing to wait for. Only a merge made after the check became required showed the whole chain: the queue starts CI, CI's end starts the check, the check lets the merge through.
+- **Order of two guards.** A repo can turn private between the list and its turn. The sync checked "merge commits off" first and stopped there, still believing the repo was public: the repo got no files, and its name went into a public report. Now it asks first whether the repo is still public. When a guard decides what may be *shown*, it goes before the guards that can fail.
+
 ## Where to look
 - [protect.js](../../scripts/kit-sync/protect.js), `protect`: top to bottom, in the order things must happen.
 - [plan.js](../../scripts/kit-sync/plan.js), `planRepo` and `readLock`: start here.

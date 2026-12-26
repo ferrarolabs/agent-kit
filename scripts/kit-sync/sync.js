@@ -252,10 +252,11 @@ async function run({ api, kit, history, app = null, dry = false, now = Date.now,
       let guard = app?.id && repo.visibility === 'public' && repo.default_branch;
       if (guard) {
         const fresh = await api('GET', path);
-        // The queue makes merge commits: where they are off, nothing would merge any more.
-        if (fresh.allow_merge_commit === false) throw new Skip('mergeCommits');
         // Made private since the list was read: the next run removes the key, this one doesn't bring it.
         guard = fresh.visibility === 'public';
+        // The queue makes merge commits: where they are off, nothing would merge any more. Only a repo that
+        // is still public gets the queue, and only its name may be printed.
+        if (guard && fresh.allow_merge_commit === false) throw new Skip('mergeCommits');
         if (!guard) Object.assign(seen, { visibility: fresh.visibility ?? 'unknown', protection: { done: [], reason: 'visibility' } });
       }
       let files, failed;
