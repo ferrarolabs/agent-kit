@@ -18,6 +18,8 @@ gh api "repos/ferrarolabs/agent-kit/actions/workflows/kit-sync.yml/runs?per_page
 
 Only `main` works. From any other branch GitHub refuses the job, because of the `kit-sync` environment.
 
+A run's log and the report name the public repos it touched. Private ones are only a count.
+
 ## Opt a repo in or out
 An org owner sets the repo's `harness` property: `agentic` is in, anything else is out. The next run does the rest. The repo needs a default branch, so create it with a README. On the way out, the open sync PR is closed and the `review-level` environment is deleted, with its key. The files and the ruleset stay. If the ruleset requires `Review level`, delete `kit: default branch` by hand in the repo's settings: the check can't be posted without the key, so only an org admin could merge.
 
@@ -85,6 +87,13 @@ The files' result still shows, and the run is red.
 
 ## When the run fails before it finishes
 Open its log. If *mint the App token* is red, `ferrarolabs-agent` lacks a permission that `kit-sync.yml` asks for. An org owner adds it in the App's settings, then accepts it in the org's installed Apps.
+
+## When the Review level check never appears
+The level was set on a PR, but no `Review level` check follows. Open the repo's *Review level* run.
+
+| What the run says | Fix |
+|---|---|
+| *mint the App token* fails with `404`, "get a repository installation" | The App `ferrarolabs-review-level` isn't installed on that repo. An org owner sets it to **All repositories** in the org's installed Apps ([ADR 0037](../decisions/0037-two-apps-split-by-where-the-key-lives.md)), then re-runs the failed job |
 
 ## In a sync PR
 - **Don't push to it.** The branch is rewritten by the sync. Change a kit file in agent-kit.

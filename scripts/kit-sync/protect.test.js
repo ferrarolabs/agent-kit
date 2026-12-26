@@ -228,6 +228,15 @@ test('a repo made private since the list was read gets no key, and is not named'
   assert.ok(report.isRed(res.outcomes[0]));
 });
 
+test('a repo made private since the list was read, with merge commits off, still gets its files and is not named', async () => {
+  const w = world();
+  const r = w.gh.addRepo('box');
+  Object.assign(r, { nowVisibility: 'private', mergeCommits: false });
+  const res = await w.sync();
+  assert.deepEqual([r.prs.length, r.rulesets.length, r.environments.size, w.sealed], [1, 0, 0, 0]);
+  assert.deepEqual(res.lines, ['- private: 1 not protected: GitHub didn\'t say if the repo is public, or it changed during the run, 1 opened']);
+});
+
 test('R6: the check is required once it has passed on a merged PR, said once', async () => {
   const w = world();
   const r = await w.ready();
