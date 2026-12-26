@@ -21,7 +21,18 @@ Only `main` works. From any other branch GitHub refuses the job, because of the 
 A run's log and the report name the public repos it touched. Private ones are only a count.
 
 ## Opt a repo in or out
-An org owner sets the repo's `harness` property: `agentic` is in, anything else is out. The next run does the rest. The repo needs a default branch, so create it with a README. On the way out, the open sync PR is closed and the `review-level` environment is deleted, with its key. The files and the ruleset stay. If the ruleset requires `Review level`, delete `kit: default branch` by hand in the repo's settings: the check can't be posted without the key, so only an org admin could merge.
+An org owner sets the repo's `harness` property: `agentic` is in, anything else is out. The next run does the rest. The repo needs a default branch, so create it with a README.
+
+**A repo that already has code gets one PR of its own first**, or the sync's first PR is born red and nobody can fix it there:
+- Its CI skips the kit's files, as [What a repo's CI needs](#what-a-repos-ci-needs) says.
+- The files the sync writes only where they are missing, already with the repo's values: `.claude/use-as-user.json`, `.github/review-level-red.txt`, `docs/decisions/README.md`, `docs/learn/README.md`. In the first one go the values that its own user-pass files held: the sync replaces those files. Keep all of them: a deleted one comes back.
+- A `## Project rules` section in its `CLAUDE.md`. Where the repo differs from the kit's rules, for example where its ADRs live, it says so there.
+
+After the sync's PR, a second PR removes from its `CLAUDE.md` the rules that `.claude/kit-rules.md` now holds.
+
+**What it costs afterwards:** every change to a kit file on `main` opens or updates one PR in each repo. It is `red`, so the owner reads it. Group kit changes when they can wait.
+
+On the way out, the open sync PR is closed and the `review-level` environment is deleted, with its key. The files and the ruleset stay. If the ruleset requires `Review level`, delete `kit: default branch` by hand in the repo's settings: the check can't be posted without the key, so only an org admin could merge.
 
 ## What a public repo gets besides files
 1. **The ruleset `kit: default branch`**: a PR and the merge queue for everyone but org admins. The repo's own rulesets stay as they are. Don't edit this one: the next run puts it back.
@@ -39,6 +50,10 @@ on:
   pull_request:
   merge_group:
 ```
+
+**The repo's formatter and test runner must leave the kit's files alone.** They keep agent-kit's formatting, and their tests are written for `node --test`. Don't type the list: read `files` in `.claude/kit-sync.lock`, which the sync writes in the same PR as the files, so a new kit file needs no change in the repo. Run the listed `*.test.js` with `node --test`. No lock means no kit file yet. A lock that can't be read must be an error, or the kit's tests switch off in silence. The reference is jamly's [kit-files.js](https://github.com/ferrarolabs/jamly/blob/2e5fe507321b0bd3a6a7d7e0826cd964f57d6475/scripts/kit-files.js), with the three files that use it.
+
+**A check that wants an issue on every PR** has none on the sync's. Let that PR through only when four things hold: the login `ferrarolabs-agent[bot]`, the type `Bot`, the branch `kit-sync`, and a head in the same repo. A branch name alone is anyone's to pick.
 
 ## Read the report
 Each run's summary says what it did: [the runs](https://github.com/ferrarolabs/agent-kit/actions/workflows/kit-sync.yml).
