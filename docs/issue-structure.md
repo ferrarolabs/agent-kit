@@ -136,7 +136,7 @@ Its open or closed state and its Stage come from its children, and nothing else:
 |---|---|
 | Leaves `Inbox`, or you set it to `Working` | `Inbox`, or a `Ready` set by mistake, becomes `Working` |
 | Closes, by hand or by its merged PR | List the children. None open: close it with the reason of the table above, Stage `Done`. Some open: `Inbox` or `Ready` becomes `Working` |
-| Is reopened, added, moved to another parent, or put back to `Inbox` | List the children, and give the parent the state and Stage of the table above. After a move, do it for both parents |
+| Is reopened, added, removed, moved to another parent, or put back to `Inbox` | List the children, and give the parent the state and Stage of the table above. After a move, do it for both parents |
 
 Go up one more level only if the parent changed. A missing Stage counts as `Inbox`.
 
