@@ -151,9 +151,10 @@ test('owner/repo is read from https, ssh and proxy remotes', () => {
 });
 
 // ADR 0032: agents are told to use one writer. Under scripts/, only these touch issue-field-values.
-test('under scripts/, only report-sync.js and set.js write issue field values', () => {
+// The maintenance job (ADR 0042) writes Stage and the dates, never Review level.
+test('under scripts/, only report-sync.js, set.js and maintain.js write issue field values', () => {
   const root = path.join(__dirname, '..');
-  const writers = { 'projects/report-sync.js': true, 'review-level/set.js': true, 'projects/status-step.js': false, 'review-level/lib.js': false };
+  const writers = { 'projects/report-sync.js': true, 'review-level/set.js': true, 'maintain/maintain.js': true, 'projects/status-step.js': false, 'review-level/lib.js': false };
   for (const file of listJs(root)) {
     const rel = path.relative(root, file).split(path.sep).join('/');
     const lines = fs.readFileSync(file, 'utf8').split('\n').filter((l) => l.includes('issue-field-values'));
@@ -161,12 +162,13 @@ test('under scripts/, only report-sync.js and set.js write issue field values', 
     assert.ok(rel in writers, `${rel} touches issue-field-values`);
     if (!writers[rel]) for (const l of lines) assert.doesNotMatch(l, /POST|method/, `${rel} only reads`);
   }
+  assert.deepEqual(Object.values(require('../maintain/snapshot').FIELDS), ['Stage', 'Priority', 'Start date', 'Target date']);
 });
 
 function listJs(dir) {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
     const p = path.join(dir, e.name);
     if (e.isDirectory()) return listJs(p);
-    return e.name.endsWith('.js') && !e.name.endsWith('.test.js') ? [p] : [];
+    return e.name.endsWith('.js') && !e.name.endsWith('.test.js') && !e.name.startsWith('fake-') ? [p] : [];
   });
 }

@@ -1,0 +1,37 @@
+# The maintenance job
+
+It keeps the issues of every repo of the org tidy, so nobody touches a field ([ADR 0042](../decisions/0042-the-maintenance-job.md)).
+
+## What it does
+
+| When | It |
+|---|---|
+| An issue is closed | sets Stage `Done`; on a Task or a Bug, sets Target date to that day |
+| A Task or a Bug is `Working`, `Asking` or `In validation` | sets Start date, once |
+| A Task or a Bug is reopened | empties Target date |
+| An Epic or a story has a sub-issue past `Inbox`, or closed | sets it `Working`, with a Start date |
+| All its sub-issues are closed | closes it, with a comment |
+| One is reopened, added or created after that | reopens it, with a comment |
+| Sub-issues are out of order | sorts them: open by Priority, then completed, then not planned |
+
+It never sets `Ready`, and never changes the Stage of an open Task, Bug or Decision.
+
+## When it runs
+- About every 10 minutes. GitHub often starts it later.
+- About a minute after an issue **of agent-kit** closes or reopens.
+- By hand, from [its page](https://github.com/ferrarolabs/agent-kit/actions/workflows/maintain.yml): *Run workflow*. It only shows what it would change, unless you tick *write*.
+
+A run's summary lists every change. Private repos are only counted.
+
+## When something is wrong
+The job opens **"Maintenance job: action needed"** in the repo it is about, with Stage `Asking`. It closes it when nothing is left.
+
+| It says | Do |
+|---|---|
+| `… failed (403)` or `can't be read (403)` or `(404)` | The token `projects-actions` doesn't reach that repo. Add the repo to it, with Issues: read and write. Only the owner can |
+| `a sub-issue is where the job can't read it` | The same, for the repo that sub-issue is in. Until then the parent is yours to close |
+| `(500)`, `(502)`, `no answer` | GitHub's. It goes away by itself |
+
+- **"Stopped: the board sync is running"** is normal. The next run goes on.
+- **No runs at all:** GitHub turns schedules off in a public repo after 60 days with no activity. Turn it on again on its page.
+- **To stop it moving Epics and stories,** set `containers` to `false` in `scripts/maintain/config.json`, by PR. To stop it all, disable the workflow on its page.
