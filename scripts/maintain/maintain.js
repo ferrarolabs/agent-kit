@@ -108,7 +108,8 @@ async function run({ api, ownApi, config, now = Date.now, write = false, runUrl 
       for (const p of snapshot.problems) if (p.key) block(p.key);
       for (const c of planned) {
         const { repo } = snapshot.issues.get(c.key);
-        if (blocked.has(c.key) || denied.has(repo)) continue;
+        if (denied.has(repo)) block(c.key); // so nothing above it is written as if this had been
+        if (blocked.has(c.key)) continue;
         if (tried >= MAX_WRITES) throw new Stop(`${MAX_WRITES} changes tried, the most for one run. The next run goes on.`);
         tried += 1;
         try {

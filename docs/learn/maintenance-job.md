@@ -46,7 +46,7 @@ const visit = (i) => {
 
 **Time of check, time of use.** Between reading and writing, someone may reopen an issue. So the job reads again just before it closes, reopens or sets `Done`. If something moved, it skips that issue and everything above it. The gap shrinks to one call; it is never zero.
 
-**Mutation testing.** Tests that pass prove little if they would pass anyway. 74 rules were broken one at a time, and each time a test had to fail. Five survived at first: the broken code crashed before writing, and "wrote nothing" looked like a pass.
+**Mutation testing.** Tests that pass prove little if they would pass anyway. 76 rules were broken one at a time, and each time a test had to fail. Five survived at first: the broken code crashed before writing, and "wrote nothing" looked like a pass.
 
 ## Decisions
 - [ADR 0042](../decisions/0042-the-maintenance-job.md): the whole org, no state, one error issue per repo, never `Ready`.

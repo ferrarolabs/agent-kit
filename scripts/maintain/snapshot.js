@@ -99,7 +99,9 @@ async function readSnapshot(api, owner, isReport) {
     if (!open.length) continue;
     try {
       for (const e of await eventsOf(api, owner, c, 'sub_issue_added')) {
-        const [org, name] = e.sub_issue.repository.full_name.split('/');
+        const full = e.sub_issue?.repository?.full_name;
+        if (!full) continue; // a sub-issue GitHub no longer shows
+        const [org, name] = full.split('/');
         c.addedAt[`${org === owner ? name : `${org}/${name}`}#${e.sub_issue.number}`] = e.created_at;
       }
       for (const k of open.filter((x) => !x.external && Date.parse(x.updatedAt) > closed)) {

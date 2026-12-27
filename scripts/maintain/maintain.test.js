@@ -293,6 +293,19 @@ test('R8: a repo that refuses writes is tried once a run, and told in agent-kit;
   }
 });
 
+test('R8: what a refusing repo keeps from changing isn\'t taken as changed by the Epic above', async () => {
+  const gh = world();
+  gh.addRepo('app');
+  gh.add('app', 1, done(BEFORE, { stage: 'Working' })); // refused first
+  gh.add('app', 2, { type: 'User story', priority: 9, stage: 'Working', kids: [3] });
+  gh.add('app', 3, done(BEFORE, { stage: 'Done' }));
+  gh.add('agent-kit', 5, { type: 'Epic', stage: 'Working', start: '2026-12-02', kids: ['app#2', 6] });
+  gh.add('agent-kit', 6, { priority: 1 });
+  gh.hook = (r) => (r.method !== 'GET' && r.path.includes('/app/') ? 403 : null);
+  await gh.go();
+  assert.deepEqual(gh.get('agent-kit#5').kids, ['app#2', 'agent-kit#6']);
+});
+
 test('R8: a repo with nothing to write but a refused report is told in agent-kit too', async () => {
   const gh = world();
   gh.addRepo('app');
@@ -517,6 +530,16 @@ test('R15: only the sub-issue that came back reopens it, and the comment names t
   const c = make([['app', 2]], {});
   await c.go();
   assert.match(c.get('agent-kit#1').comments[0], /\*\* a sub-issue in another repo was/);
+});
+
+test('R15: an added event with no sub-issue in it is skipped, and the others still count', async () => {
+  const later = '2026-12-27T10:00:00Z';
+  const gh = world();
+  const odd = [{ sub_issue: null }, { sub_issue: { number: 9, repository: null } }].map((e) => ({ event: 'sub_issue_added', created_at: later, ...e }));
+  gh.add('agent-kit', 1, { type: 'Epic', ...done(AFTER), kids: [2], events: [...odd, gh.added('agent-kit', 2, later)] });
+  gh.add('agent-kit', 2);
+  await gh.go();
+  assert.equal(gh.get('agent-kit#1').state, 'open');
 });
 
 test('R16: the last Task closes its story and the Epic above in one run, in any order and any depth', async () => {
