@@ -8,7 +8,7 @@
 // GITHUB_TOKEN, never the App's.
 'use strict';
 const fs = require('node:fs');
-const { createApi } = require('./api');
+const { createApi } = require('../lib/api');
 const { isDryRun } = require('./mode');
 
 const REPO = 'ferrarolabs/agent-kit';

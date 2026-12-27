@@ -6,7 +6,7 @@ const http = require('node:http');
 const crypto = require('node:crypto');
 const { spawn, spawnSync } = require('node:child_process');
 const { fakeGitHub } = require('./fake-github');
-const { createApi } = require('./api');
+const { createApi } = require('../lib/api');
 const { run, main } = require('./sync');
 const { RULESET, wantedRuleset, matches } = require('./protect');
 const { MAX_GROUP } = require('../review-level/lib');
@@ -360,7 +360,7 @@ test('a dry run says what it would do, writes nothing and never encrypts the key
 });
 
 test('a rate limit while protecting stops the run, from GitHub or from gh', async () => {
-  const { ApiError } = require('./api');
+  const { ApiError } = require('../lib/api');
   const stops = {
     github: (w) => { w.gh.hook = ({ path }) => (path.includes('/a/rulesets') ? { status: 429 } : null); },
     gh: (w) => { w.seal = () => { throw new ApiError('GET', 0, true); }; },

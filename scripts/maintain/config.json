@@ -1,0 +1,6 @@
+{
+  "$comment": "The maintenance job (ADR 0042). containers: closes, reopens and re-stages Epics and stories. since: issues closed before this time get no dates (UTC). guard: the workflow this job never writes alongside.",
+  "containers": true,
+  "since": "2026-12-27T17:53:00Z",
+  "guard": "projects.yml"
+}

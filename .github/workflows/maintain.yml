@@ -1,0 +1,57 @@
+name: Maintenance
+
+# Keeps every issue of the org tidy (ADR 0042): the order of sub-issues, Stage Done on close, the dates, and
+# Epics and stories that follow their sub-issues. Guide: docs/guides/maintenance-job.md
+#
+# GitHub starts schedules late, by hours at times. So it also starts when an issue of this repo closes or reopens.
+# This log is public: the script names no private repo and prints no error text from GitHub.
+
+on:
+  schedule:
+    - cron: "7-59/10 * * * *"
+  issues:
+    types: [closed, reopened]
+  workflow_dispatch:
+    inputs:
+      write:
+        description: "Make the changes. Unticked, the run only shows them. A branch never writes"
+        type: boolean
+        default: false
+
+permissions: {}
+
+jobs:
+  maintain:
+    name: maintain
+    # Anyone can close their own issue here, and this job holds the org's token: only the team's issues start it.
+    if: github.event_name != 'issues' || contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.issue.author_association)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # On the job, not the workflow: a skipped run must not push a waiting one out of the group.
+    # Its own group, never `projects`: GitHub keeps one waiting run per group, so sharing it would drop a board sync.
+    # The script stops by itself while a sync is running.
+    concurrency:
+      group: ${{ github.ref == 'refs/heads/main' && 'maintain' || 'maintain-branch' }}
+      cancel-in-progress: false
+    # `projects` allows only main. A branch run waits for the owner's approval (ADR 0026).
+    environment: ${{ github.ref == 'refs/heads/main' && 'projects' || 'projects-branch' }}
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      # Several issues closed together are one run, not one each.
+      - name: wait for the rest of a burst
+        if: github.event_name == 'issues'
+        run: sleep 30
+
+      # No setup-node: the runner's own Node is enough, and this job holds the org's token.
+      - name: tidy the org's issues
+        env:
+          GH_TOKEN: ${{ secrets.PROJECT_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
+          MAINTAIN_WRITE: ${{ github.event_name != 'workflow_dispatch' || inputs.write }}
+        run: node scripts/maintain/maintain.js
