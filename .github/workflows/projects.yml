@@ -57,7 +57,7 @@ jobs:
   run:
     name: build-project.js
     # One project, by hand. Push and schedule have no inputs: they always mean sync.
-    if: github.event_name == 'workflow_dispatch' && inputs.mode != 'sync'
+    if: github.event_name == 'workflow_dispatch' && inputs.mode != 'sync' && inputs.title != 'maintain-probe'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     # The org token lives only in environment secrets (issue 173, ADR 0026).
@@ -178,3 +178,20 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.PROJECT_TOKEN }}
         run: node scripts/projects/report-sync.js "$RUNNER_TEMP/results.json"
+
+  # TEMPORARY, removed before the PR: tries the maintenance job with its real token.
+  probe:
+    if: github.event_name == 'workflow_dispatch' && inputs.title == 'maintain-probe' && github.ref != 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: projects-branch
+    steps:
+      - uses: actions/checkout@v5
+      - env:
+          GH_TOKEN: ${{ secrets.PROJECT_TOKEN }}
+        run: node scripts/maintain/probe-tmp.js
+      - if: always()
+        env:
+          GH_TOKEN: ${{ secrets.PROJECT_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/maintain/maintain.js
