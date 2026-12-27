@@ -7,7 +7,7 @@ const { execFileSync } = require('node:child_process');
 const report = require('./report');
 const { loadKit, gitHistory, blobSha } = require('./kit');
 const { fakeGitHub } = require('./fake-github');
-const { createApi } = require('./api');
+const { createApi } = require('../lib/api');
 
 const ROOT = path.join(__dirname, '..', '..');
 const HASH = 'a'.repeat(64);

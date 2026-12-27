@@ -44,7 +44,7 @@ The user is whoever uses what the repo ships; in a harness or docs repo, no user
 
 Say the type and why, in one line. The owner can change it. The type can also change later: a "bug" that never worked is a Task, or a story if it has several pieces, and you say so when you switch.
 
-**Epic, User story and Technical story only group issues.** Their work, and their final checks, are their sub-issues, each written with this skill on its own. Which type sits under which is in [How issues nest](https://github.com/ferrarolabs/agent-kit/blob/main/docs/issue-structure.md#how-issues-nest): at most three levels, no Epic under an Epic, no story under a story, nothing under a Task, a Bug or a Decision. Any type can stand alone.
+**Epic, User story and Technical story only group issues.** Their work, and their final checks, are their sub-issues, each written with this skill on its own. The final checks are the **last** sub-issue, with the lowest Priority among its siblings: sub-issues are sorted by Priority, and the parent closes by itself when all are closed. Which type sits under which is in [How issues nest](https://github.com/ferrarolabs/agent-kit/blob/main/docs/issue-structure.md#how-issues-nest): at most three levels, no Epic under an Epic, no story under a story, nothing under a Task, a Bug or a Decision. Any type can stand alone.
 
 **When an issue turns out bigger than its type:**
 
@@ -115,7 +115,7 @@ It returns what it would build, every line it could read two ways, every require
 ## 7. File it
 Write the full body first, then summarize **that** body. Nothing is added after the owner's OK: a change after it is shown again. Every line you settled without the owner is marked `Assumption:`.
 
-Before writing to GitHub, show the owner **one summary** of every write: the type, the Goal, the requirement titles, the assumptions, the split into sub-issues, and the Priority with its reason. One OK covers it all. Alone, nobody approves, so write only issues and fields; never close, relabel or reopen anything else, except the containers above an issue, which follow it ([how](https://github.com/ferrarolabs/agent-kit/blob/main/docs/issue-structure.md#until-a-job-moves-containers)).
+Before writing to GitHub, show the owner **one summary** of every write: the type, the Goal, the requirement titles, the assumptions, the split into sub-issues, and the Priority with its reason. One OK covers it all. Alone, nobody approves, so write only issues and fields; never close, relabel or reopen anything else: a job moves the containers above an issue.
 
 - **Type**: the issue type from step 2.
 - **Stage**: always `Inbox`. Never `Ready`: that one is the owner's.

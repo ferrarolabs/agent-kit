@@ -129,31 +129,7 @@ Its open or closed state and its Stage come from its children, and nothing else:
 - A child that is reopened, or a new open one, reopens a closed container.
 - For an Epic, a story counts as a child like any other, with the Stage the story has from its own children.
 
-### Until a job moves containers
-[A job will do it](https://github.com/ferrarolabs/agent-kit/issues/249). Until then, the agent working on a child moves the containers above it, by hand, whoever made the change: the owner's `Ready` and a merge count too. A change made while no agent is at work is caught by the next agent that starts or closes a child there. Only these events can move a container; any other Stage change needs nothing:
-
-| Event on a child | On its parent |
-|---|---|
-| Leaves `Inbox`, or you set it to `Working` | `Inbox`, or a `Ready` set by mistake, becomes `Working` |
-| Closes, by hand or by its merged PR | List the children. None open: close it with the reason of the table above, Stage `Done`. Some open: `Inbox` or `Ready` becomes `Working` |
-| Is reopened, added, removed, moved to another parent, or put back to `Inbox` | List the children, and give the parent the state and Stage of the table above. After a move, do it for both parents |
-
-Go up one more level only if the parent changed. A missing Stage counts as `Inbox`.
-
-```sh
-# The parent: number, repo, type, state, Stage. A 404 "No parent issue found" means there is none.
-gh api repos/ferrarolabs/<repo>/issues/<n>/parent \
-  --jq '[.number, .repository_url, .type.name, .state, ([(.issue_field_values // [])[] | select(.issue_field_name == "Stage") | .single_select_option.name][0] // "Inbox")] | @tsv'
-# Its children: number, state, reason, Stage.
-gh api "repos/ferrarolabs/<repo>/issues/<parent>/sub_issues?per_page=100" \
-  --jq '.[] | [.number, .state, .state_reason, ([(.issue_field_values // [])[] | select(.issue_field_name == "Stage") | .single_select_option.name][0] // "Inbox")] | @tsv'
-# Close it (completed or not_planned), or reopen it with -f state=open.
-gh api -X PATCH repos/ferrarolabs/<repo>/issues/<parent> -f state=closed -f state_reason=completed --jq '.state, .state_reason'
-```
-
-Set and read back its Stage with the commands of the [kit rules](../.claude/kit-rules.md). A write that fails is handled like any failed Stage write: recover, don't go on.
-
-**Only in the same repo.** If the parent is in another repo, write nothing there: a comment could show a private repo's work on a public page. Say on the child that the parent needs updating.
+**A job does this**, not a person and not an agent: [the maintenance job](guides/maintenance-job.md) ([ADR 0042](decisions/0042-the-maintenance-job.md)). It runs about every 10 minutes on every repo of the org, and soon after an issue of agent-kit closes or reopens. It also sorts the sub-issues: open ones by Priority, then the completed, then the discarded. So the last sub-issue, the one with the final checks, has the lowest Priority among its siblings.
 
 ## 3. Issue fields
 
@@ -161,10 +137,10 @@ Org-level fields, the same in every repo. Six, against a limit of 25 ([S1](#6-so
 
 | Field | Data type | Values | Who writes it | Source |
 |---|---|---|---|---|
-| **Stage** | Single select | `Inbox`, `Ready`, `Working`, `Asking`, `In validation`, `Done` | Elia (`Inbox` → `Ready`); the agent (`Working`, `Asking`, `In validation`); the reconciler (`Done` on close) | Decision 2; ADR 0009; Rust's `S-waiting-on-*` ([S6](#6-sources)) |
+| **Stage** | Single select | `Inbox`, `Ready`, `Working`, `Asking`, `In validation`, `Done` | Elia (`Inbox` → `Ready`); the agent (`Working`, `Asking`, `In validation`); the maintenance job (`Done` on close, and every value of an Epic or a story) | Decision 2; ADR 0009; Rust's `S-waiting-on-*` ([S6](#6-sources)) |
 | **Priority** | Number | 1–100, 100 = do first | The agent that opens the issue; Elia adjusts | ADR 0008, ADR 0018 |
 | **Effort** | Single select | `S`, `M`, `L` | Whoever writes the spec | GitHub default, T-shirt sizes suggested ([S1](#6-sources)); [board design §3.4](https://github.com/ferrarolabs/agent-kit/blob/89f8515/docs/project-boards.md#34-size-s--m--l) |
-| **Start date** | Date | the day work started | [The job that moves containers](https://github.com/ferrarolabs/agent-kit/issues/249), never by hand | GitHub default ([S1](#6-sources)) |
+| **Start date** | Date | the day work started | [The maintenance job](guides/maintenance-job.md), never by hand | GitHub default ([S1](#6-sources)) |
 | **Target date** | Date | the day it closed | The same job, never by hand | GitHub default ([S1](#6-sources)) |
 | **Review level** | Single select | `green`, `yellow`, `red` | A separate agent on the plan. On the PR, an independent agent sets the PR's `Review level` field, the only field also set on PRs ([work flow §2.7](guides/work-flow.md#27-the-pr), [ADR 0032](decisions/0032-the-review-level-is-the-prs-own-field.md)) | [Work flow §2.3](guides/work-flow.md#23-the-review-level), ADR 0023 |
 
@@ -203,7 +179,7 @@ The dates are **what happened, not a plan**. Solo and part-time, a planned date 
 | **Epic, stories** | the day the first child was started | the day the last child closed |
 
 - **Target date is the real end**, not a goal. It keeps GitHub's name.
-- **Only [the job](https://github.com/ferrarolabs/agent-kit/issues/249) writes them.** Never type one by hand. Until the job exists they stay empty, and an empty date is never reported as missing.
+- **Only [the maintenance job](guides/maintenance-job.md) writes them**, in Rome's days. Never type one by hand. Issues closed before the job's first day, 2026-12-27, have none, and an empty date is never reported as missing.
 - A measured value in a field fits the rule proposed in [a field is a decision; a measurement stays in its record](https://github.com/ferrarolabs/agent-kit/issues/146): only a job writes it.
 
 ### Which type needs which field

@@ -10,7 +10,7 @@
 'use strict';
 const fs = require('node:fs');
 const { execFileSync } = require('node:child_process');
-const { createApi } = require('./api');
+const { createApi } = require('../lib/api');
 const { loadKit, gitHistory, decode } = require('./kit');
 const { planRepo, LOCK, SETTINGS, CLAUDE } = require('./plan');
 const { REPO: SOURCE, isRed, lines } = require('./report');

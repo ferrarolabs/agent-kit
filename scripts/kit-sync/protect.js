@@ -4,7 +4,7 @@
 // It writes no path or GitHub message into an error, like the rest of this folder.
 'use strict';
 const { spawnSync } = require('node:child_process');
-const { ApiError } = require('./api');
+const { ApiError } = require('../lib/api');
 const { CHECK_NAME, MAX_GROUP } = require('../review-level/lib');
 
 const RULESET = 'kit: default branch';

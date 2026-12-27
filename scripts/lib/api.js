@@ -1,4 +1,5 @@
-// The one network layer of scripts/kit-sync: GitHub's REST API over fetch, because `gh` hides Retry-After.
+// The network layer of scripts/kit-sync and scripts/maintain: GitHub's REST API over fetch, because `gh`
+// hides Retry-After.
 // api(method, path, body) → parsed JSON. It never puts a path or GitHub's own message in an error: both
 // can hold a private repo's name, and this repo's logs are public (issue 232, R10).
 'use strict';
@@ -16,7 +17,7 @@ class ApiError extends Error {
   }
 }
 
-function createApi({ token, fetch = globalThis.fetch, sleep = (ms) => new Promise((r) => { setTimeout(r, ms); }), now = Date.now, readOnly = false, base = 'https://api.github.com' }) {
+function createApi({ token, fetch = globalThis.fetch, sleep = (ms) => new Promise((r) => { setTimeout(r, ms); }), now = Date.now, readOnly = false, agent = 'kit-sync', base = 'https://api.github.com' }) {
   let lastWrite = -Infinity;
   const api = async (method, path, body) => {
     const write = method !== 'GET';
@@ -33,7 +34,7 @@ function createApi({ token, fetch = globalThis.fetch, sleep = (ms) => new Promis
           method,
           headers: {
             accept: 'application/vnd.github+json', authorization: `Bearer ${token}`,
-            'user-agent': 'kit-sync', 'x-github-api-version': '2022-11-28',
+            'user-agent': agent, 'x-github-api-version': '2022-11-28',
             ...(body ? { 'content-type': 'application/json' } : {}),
           },
           body: body ? JSON.stringify(body) : undefined,
@@ -41,10 +42,18 @@ function createApi({ token, fetch = globalThis.fetch, sleep = (ms) => new Promis
       } catch {
         throw new ApiError(method, 0);
       }
-      if (write) lastWrite = now();
+      if (write) {
+        lastWrite = now();
+        api.writes += 1;
+      }
       if (res.ok) {
-        const text = await res.text();
-        return text ? JSON.parse(text) : null;
+        // A cut-off or malformed answer: the parser's own message quotes it, so it goes no further.
+        try {
+          const text = await res.text();
+          return text ? JSON.parse(text) : null;
+        } catch {
+          throw new ApiError(method, 0);
+        }
       }
       const after = Number(res.headers.get('retry-after') ?? NaN);
       const throttled = (res.status === 403 || res.status === 429) && Number.isFinite(after);
@@ -56,6 +65,7 @@ function createApi({ token, fetch = globalThis.fetch, sleep = (ms) => new Promis
     }
   };
   api.calls = 0;
+  api.writes = 0;
   return api;
 }
 

@@ -10,7 +10,7 @@
 <!-- Optional. The files, ADRs and issues an agent must read, as named links. Decisions already taken. -->
 
 ## Sub-issues
-<!-- In order, each a named link and one line on what it delivers. Order between them is "blocked by". The last one holds the final checks of the whole, if there are any. -->
+<!-- In order, each a named link and one line on what it delivers. Order between them is "blocked by". The last one holds the final checks of the whole, if there are any: give it the lowest Priority among them. -->
 
 ## Out of scope
 <!-- What this will not do. Rejected reframes, with the owner's reason. -->
