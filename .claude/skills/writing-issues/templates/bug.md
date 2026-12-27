@@ -6,7 +6,7 @@
 <!-- Where (repo, branch, local or cloud, version), then numbered steps from a clean start. The smallest case that shows it. -->
 
 ## Expected
-<!-- What should happen, and where that is written (a requirement, a doc, an ADR). If it is written nowhere, this may be a Feature. -->
+<!-- What should happen, and where that is written (a requirement, a doc, an ADR). If it is written nowhere, this may be a Task or a story. -->
 
 ## Actual
 <!-- What happens, with the real output or error, verbatim. -->

@@ -1,6 +1,6 @@
 <!-- markdownlint-disable-file MD041 -- an issue body starts under the issue title. Drop every comment in this file when you fill it in. -->
 ## Question
-<!-- One question, answerable in under a minute. Bigger questions become an Epic. -->
+<!-- One question, answerable in under a minute. A bigger question becomes several Decisions, grouped under a story or an Epic. -->
 
 ## Why now
 <!-- What happens if it stays open, and why it is the owner's to answer. -->

@@ -1,6 +1,6 @@
 # Issue structure
 
-> Status: **accepted** in [ADR 0022](decisions/0022-issue-structure-types-and-fields.md), for [Define the issue structure](https://github.com/ferrarolabs/agent-kit/issues/139). The types and fields exist in the org ([Create the issue types and fields](https://github.com/ferrarolabs/agent-kit/issues/143)), and the open issues of agent-kit and jamly are migrated ([the migration](https://github.com/ferrarolabs/agent-kit/issues/144)).
+> Status: **accepted** in [ADR 0022](decisions/0022-issue-structure-types-and-fields.md), amended by [ADR 0041](decisions/0041-containers-and-work-how-issues-nest.md), for [Define the issue structure](https://github.com/ferrarolabs/agent-kit/issues/139). The types and fields exist in the org ([Create the issue types and fields](https://github.com/ferrarolabs/agent-kit/issues/143)), and the open issues of agent-kit and jamly are migrated ([the migration](https://github.com/ferrarolabs/agent-kit/issues/144)).
 
 What an issue is made of, in every `ferrarolabs` repo: its **type**, its **fields**, its **place in the hierarchy**, and the few **labels** left. Every choice cites a source. Nothing is invented where a source already does it.
 
@@ -15,33 +15,43 @@ Four decisions taken by Elia on 2026-11-02 frame everything below:
 
 From the sources, three more follow:
 
-- **Hierarchy is sub-issues, not types.** GitHub classifies with types "alongside sub-issues" ([S1](#6-sources)). So there is no *Sub-task* type: any issue can be a sub-issue, up to eight levels ([S3](#6-sources)).
+- **Hierarchy is sub-issues; the type says who may have them.** GitHub classifies with types "alongside sub-issues" ([S1](#6-sources)), so there is no *Sub-task* type. Which type sits under which is in [How issues nest](#how-issues-nest).
 - **Order is Priority plus "blocked by".** Dependencies are native ([S4](#6-sources)); they are not a field.
 - **A field nobody writes is not created.** An empty field fails the [completeness check](https://github.com/ferrarolabs/agent-kit/issues/75) on every issue.
 
 ## 2. Issue types
 
-Five types, org-wide. Three are GitHub's defaults, kept with their names. Two are added.
+Six types, org-wide, in two families. **Containers** only group other issues. **Work** is what gets done. The names, colors and descriptions are the ones set in the org.
 
-| Type | One line | Source | Was |
+| Type | Color | Description | Source |
 |---|---|---|---|
-| **Feature** | Something a user of the product can do or see that they couldn't before. A *user story*. | GitHub default ([S1](#6-sources)); Jira *Story* ([S7](#6-sources)) | `type:feature` |
-| **Task** | Work with no user-visible change: tooling, CI, refactor, docs, harness. A *technical story*. | GitHub default ([S1](#6-sources)); Jira *Task* ([S7](#6-sources)) | `type:chore`, `type:docs` |
-| **Bug** | Something that behaves wrongly against what it should do. | GitHub default ([S1](#6-sources)); Jira *Bug* ([S7](#6-sources)); `kind/bug` ([S5](#6-sources)); `C-bug` ([S6](#6-sources)) | `type:bug` |
-| **Epic** | A goal too big for one PR. Its work is its sub-issues; it is done when they are. | Jira's parent level ([S7](#6-sources)); Rust's `C-tracking-issue` ([S6](#6-sources)); GitHub's "large initiatives" issue ([S2](#6-sources)) | jamly's `epic:*` labels |
-| **Decision** | One question only Elia can answer. The answer becomes an ADR. | `kind/design`, `kind/proposal` ([S5](#6-sources)); this repo's *Decide:* template and ADR 0003 | `type:docs` + `needs:elia` |
+| **Epic** | purple | Container: a broad goal that groups stories and work. | Jira's parent level ([S7](#6-sources)); Rust's `C-tracking-issue` ([S6](#6-sources)); GitHub's "large initiatives" issue ([S2](#6-sources)) |
+| **User story** | blue | Container: one result a user notices, made of two or more issues. | Jira *Story* ([S7](#6-sources)) |
+| **Technical story** | gray | Container: one result no user notices, made of two or more issues. | Elia, 2026-12-27 |
+| **Task** | green | Work: one atomic piece, closed by one PR. | GitHub default ([S1](#6-sources)); Jira *Task* ([S7](#6-sources)) |
+| **Bug** | red | Work: something that behaves wrongly against what it should do. | GitHub default ([S1](#6-sources)); Jira *Bug* ([S7](#6-sources)); `kind/bug` ([S5](#6-sources)); `C-bug` ([S6](#6-sources)) |
+| **Decision** | yellow | Work: one question only the owner can answer. | `kind/design`, `kind/proposal` ([S5](#6-sources)); this repo's *Decide:* template and ADR 0003 |
 
-**How to pick.** Does a user notice? → Feature, or Bug if it's wrong today. Is it a question for Elia? → Decision. Does it need more than one PR? → Epic, with the work as sub-issues. Everything else → Task.
+**How to pick**, in this order:
+
+1. One question only the owner can answer? → **Decision**. The answer becomes an ADR.
+2. Several results? → **Epic**.
+3. One result, made of pieces that can be used or checked on their own, or that needs more than one PR? → **User story** if a user notices it, **Technical story** if not.
+4. One piece, one PR → **Bug** if it is wrong today, else **Task**. A small change is a Task even when a user notices it: "add a Share button" has no story.
+
+The usual story is an app feature: backend, frontend, end-to-end tests, documentation. The backend is its own Task because other frontends may use it later, so it is specified without assuming today's screen. A Task's PR still carries the tests and docs of what it changes. A separate testing or documentation Task is for what spans several pieces.
 
 **Issue forms set the type.** An issue form's `type:` key sets the type on create ([S9](#6-sources)). Next.js does it (`type: Bug`, `type: Documentation`, [S8](#6-sources)). So each template here sets its type, not a `type:*` label.
 
 ### Why these names
-- **Feature, not Story.** GitHub ships *Feature* and pins fields to it by default ([S1](#6-sources)). Renaming it to *Story* buys nothing and loses the defaults. "User story" is how a Feature is written, not a separate type.
-- **Task, not Chore or Technical story.** Same reason: it's the default. One word covers chore, docs and refactor; the title says which.
+- **Two stories, no Feature.** A Feature was both a goal and a piece of work with its own PR, so nothing said when to split it. The goal is now a story and the piece is a Task. User and technical stories are two types so that a list can show one or the other ([ADR 0041](decisions/0041-containers-and-work-how-issues-nest.md)).
+- **Task, not Chore.** It's GitHub's default. One word covers a small feature, chore, docs and refactor; the title says which.
 - **Decision, not Discussion.** The deliverable is an answer recorded as an ADR, not an open conversation. Open-ended talk belongs in GitHub Discussions ([S2](#6-sources)), if it's ever needed.
 
 ### The body of each type
 Every issue is written with the [writing-issues skill](../.claude/skills/writing-issues/SKILL.md) ([ADR 0030](decisions/0030-every-issue-is-written-with-one-procedure.md)). It finds the type first, then writes that type's body. The templates are in [its `templates/` folder](../.claude/skills/writing-issues/templates/). A test keeps them equal to this table (`scripts/check/issue-bodies.test.js`).
+
+**Until [the bodies issue](https://github.com/ferrarolabs/agent-kit/issues/147)**, a story uses the Epic's body, and the Feature row serves only issues opened before the stories existed. That issue aligns this table, the templates and `TYPES` in `scripts/check/issue-bodies.js` with the six types.
 
 | Type | Sections, in order |
 |---|---|
@@ -57,9 +67,9 @@ Each body ends with the Priority line ([ADR 0018](decisions/0018-agents-set-the-
 - **Open questions** appears only while an agent parks questions that only the owner can answer: when it opened the issue alone, or when the owner said "enough". It goes once it is empty.
 - **Problem comes before the solution in every type**, so the goal can be challenged. That is Kubernetes' "Why is this needed?" next to "What would you like to be added?" ([S11](#6-sources)).
 - **Functional requirements** are *Given / When / Then*, each with *Verified by* ([S16](#6-sources)). **Non-functional requirements** each have a number, such as a time, a size or a cost. Both are numbered, as [the IDs](#ids-of-checkable-lines) say.
-- **A Bug keeps expected, actual and steps apart** ([S11](#6-sources)). It asks where the expected behaviour is written: if it is written nowhere and never worked, it is a Feature. *Impact* asks for the last version that worked ([S12](#6-sources)). The first Done when line is the regression test.
-- **A Task's requirements are checkable lines**, not user scenarios, since no user sees the change.
-- **An Epic is a hub** ([S13](#6-sources)). Its sub-issues carry the work, one per PR, in "blocked by" order. It has no Effort.
+- **A Bug keeps expected, actual and steps apart** ([S11](#6-sources)). It asks where the expected behaviour is written: if it is written nowhere and never worked, it is a Task, or a story if it has several pieces. *Impact* asks for the last version that worked ([S12](#6-sources)). The first Done when line is the regression test.
+- **A Task's requirements are checkable lines**, and *Given / When / Then* when a user notices the change.
+- **An Epic is a hub** ([S13](#6-sources)). Its sub-issues carry the work, in "blocked by" order. Its final checks are its last sub-issue. It has no Effort.
 - **A Decision is a short MADR** ([S14](#6-sources)): question, options, recommendation. *Done when* is MADR's "confirmation": the ADR is written. It has no Effort.
 - **Out of scope** is the KEP's Non-goals ([S15](#6-sources)). A reframe the owner rejected goes there, with the reason.
 
@@ -80,6 +90,71 @@ Every line an agent must prove is a list item that starts with its ID in bold: `
 
 The templates and the kit's issue forms hold a skeleton line for each section with a prefix. A skeleton line left exactly as the template or form wrote it counts as empty. `scripts/check/issue-bodies.js` keeps this table equal to the one in its code, and checks every template and form for its skeleton.
 
+## How issues nest
+From [Define how issues nest](https://github.com/ferrarolabs/agent-kit/issues/207), decided by Elia on 2026-12-27 ([ADR 0041](decisions/0041-containers-and-work-how-issues-nest.md)).
+
+- **Containers** are Epic, User story and Technical story. They hold no work of their own: no PR, no plan, no Effort, no Review level. An agent never starts one.
+- **Work** is Task, Bug and Decision. A work issue has no children. What it waits for is another issue, linked as "blocked by", never a part of itself.
+- **At most three levels**, root included: Epic, story, work. GitHub allows eight ([S3](#6-sources)); that limit is not the kit's.
+- **Any type can stand alone**, without a parent.
+- **At most 100 children per parent**, GitHub's limit ([S3](#6-sources)). If a link is refused for it, group the loose work under a story.
+- **A container's final checks are its last sub-issue**, not lines that only the container holds. So it can close when its sub-issues are done.
+
+Rows are parents, columns are children:
+
+| Parent ↓ · Child → | Epic | User story | Technical story | Task | Bug | Decision |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|
+| **Epic** | no | yes | yes | yes | yes | yes |
+| **User story** | no | no | no | yes | yes | yes |
+| **Technical story** | no | no | no | yes | yes | yes |
+| **Task** | no | no | no | no | no | no |
+| **Bug** | no | no | no | no | no | no |
+| **Decision** | no | no | no | no | no | no |
+
+*Sub-issues progress*, GitHub's count on a parent, counts direct children only. On an Epic, a story counts as one, whatever its size.
+
+**Issues opened before this rule** are converted by [Convert the open Features and the nested Epics](https://github.com/ferrarolabs/agent-kit/issues/254). Closed ones stay as they are.
+
+### A container follows its children
+Its open or closed state and its Stage come from its children, and nothing else:
+
+| Its children | The container |
+|---|---|
+| none yet, or all open and in `Inbox` | open, `Inbox` |
+| at least one open, and at least one past `Inbox` or closed | open, `Working` |
+| all closed, at least one as completed | closed as completed, `Done` |
+| all closed, none as completed | closed as not planned, `Done` |
+
+- It is `Working`, never `Ready`: `Ready` is how an agent finds work, and only the owner sets it.
+- A child that is reopened, or a new open one, reopens a closed container.
+- For an Epic, a story counts as a child like any other, with the Stage the story has from its own children.
+
+### Until a job moves containers
+[A job will do it](https://github.com/ferrarolabs/agent-kit/issues/249). Until then, the agent working on a child moves the containers above it, by hand, whoever made the change: the owner's `Ready` and a merge count too. A change made while no agent is at work is caught by the next agent that starts or closes a child there. Only these events can move a container; any other Stage change needs nothing:
+
+| Event on a child | On its parent |
+|---|---|
+| Leaves `Inbox`, or you set it to `Working` | `Inbox`, or a `Ready` set by mistake, becomes `Working` |
+| Closes, by hand or by its merged PR | List the children. None open: close it with the reason of the table above, Stage `Done`. Some open: `Inbox` or `Ready` becomes `Working` |
+| Is reopened, or added open | If the parent is closed: list the children, reopen it, set the Stage of the table above |
+
+Go up one more level only if the parent changed. A missing Stage counts as `Inbox`.
+
+```sh
+# The parent: number, repo, type, state, Stage. A 404 "No parent issue found" means there is none.
+gh api repos/ferrarolabs/<repo>/issues/<n>/parent \
+  --jq '[.number, .repository_url, .type.name, .state, ([(.issue_field_values // [])[] | select(.issue_field_name == "Stage") | .single_select_option.name][0] // "Inbox")] | @tsv'
+# Its children: number, state, reason, Stage.
+gh api "repos/ferrarolabs/<repo>/issues/<parent>/sub_issues?per_page=100" \
+  --jq '.[] | [.number, .state, .state_reason, ([(.issue_field_values // [])[] | select(.issue_field_name == "Stage") | .single_select_option.name][0] // "Inbox")] | @tsv'
+# Close it (completed or not_planned), or reopen it with -f state=open.
+gh api -X PATCH repos/ferrarolabs/<repo>/issues/<parent> -f state=closed -f state_reason=completed --jq '.state, .state_reason'
+```
+
+Set and read back its Stage with the commands of the [kit rules](../.claude/kit-rules.md). A write that fails is handled like any failed Stage write: recover, don't go on.
+
+**Only in the same repo.** If the parent is in another repo, write nothing there: a comment could show a private repo's work on a public page. Say on the child that the parent needs updating.
+
 ## 3. Issue fields
 
 Org-level fields, the same in every repo. Six, against a limit of 25 ([S1](#6-sources)). Review level was added by [ADR 0023](decisions/0023-the-work-flow-from-an-idea-to-a-pr.md).
@@ -89,8 +164,8 @@ Org-level fields, the same in every repo. Six, against a limit of 25 ([S1](#6-so
 | **Stage** | Single select | `Inbox`, `Ready`, `Working`, `Asking`, `In validation`, `Done` | Elia (`Inbox` → `Ready`); the agent (`Working`, `Asking`, `In validation`); the reconciler (`Done` on close) | Decision 2; ADR 0009; Rust's `S-waiting-on-*` ([S6](#6-sources)) |
 | **Priority** | Number | 1–100, 100 = do first | The agent that opens the issue; Elia adjusts | ADR 0008, ADR 0018 |
 | **Effort** | Single select | `S`, `M`, `L` | Whoever writes the spec | GitHub default, T-shirt sizes suggested ([S1](#6-sources)); [board design §3.4](https://github.com/ferrarolabs/agent-kit/blob/89f8515/docs/project-boards.md#34-size-s--m--l) |
-| **Start date** | Date | any | Optional | GitHub default ([S1](#6-sources)) |
-| **Target date** | Date | any | Optional | GitHub default ([S1](#6-sources)) |
+| **Start date** | Date | the day work started | [The job that moves containers](https://github.com/ferrarolabs/agent-kit/issues/249), never by hand | GitHub default ([S1](#6-sources)) |
+| **Target date** | Date | the day it closed | The same job, never by hand | GitHub default ([S1](#6-sources)) |
 | **Review level** | Single select | `green`, `yellow`, `red` | A separate agent on the plan. On the PR, an independent agent sets the PR's `Review level` field, the only field also set on PRs ([work flow §2.7](guides/work-flow.md#27-the-pr), [ADR 0032](decisions/0032-the-review-level-is-the-prs-own-field.md)) | [Work flow §2.3](guides/work-flow.md#23-the-review-level), ADR 0023 |
 
 ### Stage, in detail
@@ -114,35 +189,46 @@ Stage answers one question: **whose turn is it?** That's what Rust's `S-waiting-
 
 ### Effort, in detail
 - `S`: one sitting. `M`: a few sittings, one PR.
-- `L` means **split it**: an `L` issue becomes an Epic, and its sub-issues get `S` or `M`. Same rule as the [board design](https://github.com/ferrarolabs/agent-kit/blob/89f8515/docs/project-boards.md#34-size-s--m--l).
+- `L` means **split it**: an `L` issue becomes a story, or an Epic if it holds several results, and the work under it gets `S` or `M`. Same rule as the [board design](https://github.com/ferrarolabs/agent-kit/blob/89f8515/docs/project-boards.md#34-size-s--m--l).
 - GitHub's default is `High`, `Medium`, `Low` and its own docs suggest T-shirt sizes ([S1](#6-sources)). Sizes read as size; High/Low reads as importance and gets confused with Priority.
 - Effort is a *prediction*. Once the [usage ledger](https://github.com/ferrarolabs/agent-kit/issues/33) measures cost, the two are compared. If `S` and `M` cost the same, the field goes ([board design §4](https://github.com/ferrarolabs/agent-kit/blob/89f8515/docs/project-boards.md#4-metrics), M6).
 - This answers [Decide: Effort values](https://github.com/ferrarolabs/agent-kit/issues/74).
 
 ### Dates
-GitHub pins both dates to Feature ([S1](#6-sources)). Solo and part-time, a planned date is a guess ([board design §3.9](https://github.com/ferrarolabs/agent-kit/blob/89f8515/docs/project-boards.md#39-roadmap-layout-iterations-dates)). So the two fields stay, but **optional**, and pinned only to **Epic**, where a range on a roadmap means something. When work really started and ended is read from the timeline, not typed.
+The dates are **what happened, not a plan**. Solo and part-time, a planned date is a guess ([board design §3.9](https://github.com/ferrarolabs/agent-kit/blob/89f8515/docs/project-boards.md#39-roadmap-layout-iterations-dates)). They are pinned to every type but Decision.
+
+| | Start date | Target date |
+|---|---|---|
+| **Task, Bug** | the day it was first `Working` | the day it closed |
+| **Epic, stories** | the day the first child was started | the day the last child closed |
+
+- **Target date is the real end**, not a goal. It keeps GitHub's name.
+- **Only [the job](https://github.com/ferrarolabs/agent-kit/issues/249) writes them.** Never type one by hand. Until the job exists they stay empty, and an empty date is never reported as missing.
+- A measured value in a field fits the rule proposed in [a field is a decision; a measurement stays in its record](https://github.com/ferrarolabs/agent-kit/issues/146): only a job writes it.
 
 ### Which type needs which field
 "Required" means an open issue of that type without it is flagged by the [completeness check](https://github.com/ferrarolabs/agent-kit/issues/75). Pinned fields are the ones the sidebar shows ([S1](#6-sources)).
 
-| Field | Feature | Task | Bug | Epic | Decision |
-|---|:-:|:-:|:-:|:-:|:-:|
-| Stage | required | required | required | required | required |
-| Priority | required | required | required | required | required |
-| Effort | required | required | required | — | — |
-| Start date | — | — | — | optional | — |
-| Target date | — | — | — | optional | — |
-| Review level | required | required | required | — | — |
+| Field | Epic | User story | Technical story | Task | Bug | Decision |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|
+| Stage | required | required | required | required | required | required |
+| Priority | required | required | required | required | required | required |
+| Start date | by the job | by the job | by the job | by the job | by the job | — |
+| Target date | by the job | by the job | by the job | by the job | by the job | — |
+| Effort | — | — | — | required | required | — |
+| Review level | — | — | — | required | required | — |
+
+Every field with a value in a column is pinned to that type.
 
 - Review level is set when the issue is planned ([work flow §2.3](guides/work-flow.md#23-the-review-level)). An issue not yet planned lacks it by design; the completeness check counts it only from `Working` on.
-- An Epic has no Effort: its size is its sub-issues.
+- A container has no Effort: its size is its sub-issues.
 - A Decision has no Effort: it should take a minute to answer (`CLAUDE.md`, "atomic" issues).
 
 ## 4. What GitHub already gives, used as is
 
 | Need | Built-in | Source |
 |---|---|---|
-| Hierarchy | Sub-issues: 100 per parent, eight levels | [S3](#6-sources) |
+| Hierarchy | Sub-issues: 100 per parent. GitHub allows eight levels, the kit uses [three](#how-issues-nest) | [S3](#6-sources) |
 | Order and blockers | "Blocked by" / "Blocking" | [S4](#6-sources) |
 | Phases | Milestones (`Phase 1 · Foundations`, …) | [S2](#6-sources) |
 | Who | Assignees | [S2](#6-sources) |
@@ -156,20 +242,20 @@ Labels stay only for what is **multi-valued and per repo**. An issue field can't
 
 | Label | Goes to |
 |---|---|
-| `type:feature`, `type:bug` | Type Feature, Bug |
+| `type:feature`, `type:bug` | Type Task or a story, Bug |
 | `type:chore`, `type:docs` | Type Task |
 | `type:audit` | The proposal's own type, with Stage `Inbox` (a proposal not yet accepted is exactly `Inbox`) |
 | `agent:ready`, `agent:working` | Stage `Ready`, `Working` |
 | `needs:elia` | Stage `Asking` (stuck) or `In validation` (a finished PR) |
 | `needs:device-check` | Stage `In validation` |
 | `priority:*` | Already gone (ADR 0008) |
-| `epic:*` (jamly) | An Epic issue, with the work as sub-issues |
+| `epic:*` (jamly) | An Epic issue, with stories and work as sub-issues |
 
 GitHub's default labels (`good first issue`, `duplicate`, …) are left alone: they cost nothing and outside contributors know them. What labels are for, beyond `area:*`, is [its own issue](https://github.com/ferrarolabs/agent-kit/issues/155).
 
 **Three rules the table leaves open, settled by the migration** ([plan](https://github.com/ferrarolabs/agent-kit/issues/144#issuecomment-6658223916), approved by Elia):
 - A title that starts with "Decide:" is a **Decision**, whatever its `type:*` label.
-- An issue with sub-issues is an **Epic**.
+- An issue with sub-issues is an **Epic**. Since [ADR 0041](decisions/0041-containers-and-work-how-issues-nest.md) it can also be a story.
 - `needs:elia` wins over `agent:working`: an issue with both is `Asking`, because nobody is working on it.
 - A type or field value already set is never overwritten by a mapping.
 
@@ -205,8 +291,8 @@ Read on 2026-11-02. GitHub's docs were read from their source, [github/docs](htt
 
 | Alternative | Why not |
 |---|---|
-| A *Sub-task* type (Jira) | Sub-issues already are the hierarchy, and any type can be one ([S3](#6-sources)) |
-| *Story* and *Technical story* as types | Same split as Feature / Task, minus GitHub's defaults |
+| A *Sub-task* type (Jira) | Sub-issues already are the hierarchy, and a Task under a story is one ([S3](#6-sources)) |
+| *Story* and *Technical story* as types | Rejected in ADR 0022 as the same split as Feature / Task. **Reversed** by [ADR 0041](decisions/0041-containers-and-work-how-issues-nest.md): they are containers, a Task is not |
 | *Documentation* as a type (Next.js) | For this kit, docs is a Task. Next.js gets outside docs reports; we don't |
 | A *Severity* field on Bug (GitHub's own example, [S1](#6-sources)) | One person, one queue: Priority already says how urgent it is |
 | A value that names the owner (`Needs Elia`) | The kit is generic. Rejected by Elia on the PR |
