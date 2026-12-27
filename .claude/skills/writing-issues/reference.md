@@ -5,7 +5,7 @@ The detail behind `SKILL.md`. Read it before the interview starts.
 ## 1. The real-need questions, by type
 Ask them in order, one per message, free text. Each is one sentence with one question mark; never join two. Stop a line of questions once it has its answer. Ask about what happened, not what might.
 
-### Feature
+### User story, or a Task a user notices
 1. "What are you trying to do when you need this?" Get the situation, not the feature.
 2. "When did that last happen?"
 3. "What did you do instead?"
@@ -18,13 +18,13 @@ Ask them in order, one per message, free text. Each is one sentence with one que
 Then write the job story, *When [situation], I want [motivation], so I can [outcome]*, and read it back. If the owner corrects it, the correction is the need.
 
 ### Bug
-1. "Where is the expected behaviour written?" If it is written nowhere and never worked, it is a Feature: say so and switch.
+1. "Where is the expected behaviour written?" If it is written nowhere and never worked, it is a Task, or a story if it has several pieces: say so and switch.
 2. "Since when? What is the last version or commit that worked?"
 3. "How often does it happen, and to whom?"
 4. "What does it cost when it does?"
 5. "Is there a workaround, and what does it cost?"
 
-### Task
+### Technical story, or any other Task
 1. "When did its absence last cost you something?"
 2. "Who paid for it: an agent, a developer, CI?"
 3. "Why now?"
@@ -37,7 +37,7 @@ Then write the job story, *When [situation], I want [motivation], so I can [outc
 4. "What matters most when you pick?" This gives the criteria.
 
 ### Epic
-The Feature questions, on the whole goal. Then: "What is the smallest first piece that is useful on its own?" That is the first sub-issue.
+The User story questions, on the whole goal. Then: "What is the smallest first piece that is useful on its own?" That is the first sub-issue.
 
 ## 2. The gap questions
 Every case below that applies to the work and isn't settled yet is one question. Ask the ones that change scope first, then security and privacy, then what the user sees, then technical detail.

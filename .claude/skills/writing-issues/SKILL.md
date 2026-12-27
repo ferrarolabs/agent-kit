@@ -1,6 +1,6 @@
 ---
 name: writing-issues
-description: How every issue is written, of any type (Feature, Bug, Task, Epic, Decision). Use it whenever an issue is created, drafted, rewritten or split, whether the owner asks for it or you open one on your own (a follow-up, deferred work, a bug found mid-task). It finds the real need behind the request, closes every gap an agent would otherwise guess, writes the type's body, and has a cold reader check it before it is saved.
+description: How every issue is written, of any type (Epic, User story, Technical story, Task, Bug, Decision). Use it whenever an issue is created, drafted, rewritten or split, whether the owner asks for it or you open one on your own (a follow-up, deferred work, a bug found mid-task). It finds the real need behind the request, closes every gap an agent would otherwise guess, writes the type's body, and has a cold reader check it before it is saved.
 ---
 
 # Writing issues
@@ -26,16 +26,44 @@ Before any question, find what the repo already knows. Never ask the owner what 
 Decide the type from the request and what step 1 found. Ask only when you can't tell.
 
 ```text
-Will a user notice?          (the user is whoever uses what this repo ships;
-  ├─ yes, it's wrong today ──▶ Bug           in a harness or docs repo, that work is a Task)
-  ├─ yes, it's new ──────────▶ Feature
-  └─ no
-      ├─ a question only the owner can answer? ─▶ Decision
-      └─ else ───────────────────────────────────▶ Task
-Needs more than one PR? ─▶ Epic: each sub-issue goes through this skill on its own
+One question only the owner can answer? ──▶ Decision
+  └─ no: several results? ────────────────▶ Epic
+      └─ no: one result, but it has pieces that can be used or checked
+         on their own, or it needs more than one PR?
+           ├─ yes, a user notices it ─────▶ User story
+           ├─ yes, no user notices it ────▶ Technical story
+           └─ no: one piece, one PR
+                ├─ it is wrong today ─────▶ Bug
+                └─ else ──────────────────▶ Task
 ```
 
-Say the type and why, in one line. The owner can change it. The type can also change later: a "bug" that never worked is a Feature, and you say so when you switch.
+The user is whoever uses what the repo ships; in a harness or docs repo, no user notices the work.
+
+- **"Add a Share button" is a Task**, even though a user notices it: one piece, one PR.
+- **Sharing with a backend, an app screen and end-to-end tests is a User story** with three Tasks. The backend is specified without assuming today's screen, since other frontends may use it. Each Task's PR carries its own tests and docs; a separate testing or docs Task is for what spans several pieces.
+
+Say the type and why, in one line. The owner can change it. The type can also change later: a "bug" that never worked is a Task, or a story if it has several pieces, and you say so when you switch.
+
+**Epic, User story and Technical story only group issues.** Their work, and their final checks, are their sub-issues, each written with this skill on its own. Which type sits under which is in [How issues nest](https://github.com/ferrarolabs/agent-kit/blob/main/docs/issue-structure.md#how-issues-nest): at most three levels, no Epic under an Epic, no story under a story, nothing under a Task, a Bug or a Decision. Any type can stand alone.
+
+**When an issue turns out bigger than its type:**
+
+| It is | It becomes |
+|---|---|
+| A Task or a Bug that needs more than one PR, alone or under an Epic | A story, with the pieces as its children |
+| A Task or a Bug that needs more than one PR, already under a story | It keeps one piece. The others go next to it, under the same story |
+| A story with several results, standing alone | An Epic |
+| A story with several results, already under an Epic | Two or more stories, side by side under that Epic |
+
+The issue keeps its number and changes type; each piece gets its own type from the tree. A story or an Epic loses its Effort and Review level, and its requirements move into the pieces. Existing sub-issues go under the result they belong to. After `Ready`, only propose the split, in a comment, and set Stage `Asking`: the body is the owner's by then.
+
+**Before you link a new issue under a parent**, read the parent's type, then its own parent's:
+
+```sh
+gh api repos/<owner>/<repo>/issues/<parent> --jq '[.number, .type.name, .parent_issue_url] | @tsv'
+```
+
+Trust only that `type`, never a title, a label or "it has sub-issues". If the link isn't allowed, or would make a fourth level, put the new issue under the nearest ancestor that may hold it. If there is none, it stands alone. Tell the owner when it isn't where they asked. What it waits for is linked as "blocked by".
 
 ## 3. Find the real need
 What the owner asks for is often a solution. Find the problem behind it before writing any requirement. The questions for each type are in `reference.md`; the rules are the same for all:
@@ -43,7 +71,7 @@ What the owner asks for is often a solution. Find the problem behind it before w
 - **Split the solution from the problem.** Restate the request, then ask what it is for.
 - **Ask about the past, never the hypothetical.** "When did this last happen? What did you do? What did it cost?" Never "would you use…?": everyone says yes.
 - **Ask why until the problem is one this project owns.** Then stop.
-- **Write the job story**, for a Feature or an Epic: *When [situation], I want [motivation], so I can [outcome]*. It names no solution.
+- **Write the job story**, for an Epic, a story or a Task a user notices: *When [situation], I want [motivation], so I can [outcome]*. It names no solution.
 - **Ask the kill question, as a fact.** "How have you managed without it so far?" If the answer is "fine", say so: it may not be worth building.
 - **Reframe when the evidence says so.** If the need is smaller or different, propose it. The owner chooses. A rejected reframe goes in Out of scope, with the owner's reason, so nobody proposes it again.
 
@@ -62,11 +90,11 @@ Keep a list of open points and show it as it shrinks. For each case an agent wou
 **Save early.** Once the problem is agreed (after step 3), ask once, as its own question: "Shall I save the draft now, in `Inbox`, so nothing is lost?" On a yes, create it and update its body after each round. A session that dies loses nothing: the next one resumes from the issue's link. **Say you saved, filed or wrote something only after the tool call returned.** Before that, it is "I will".
 
 ## 5. Write the body
-Copy `templates/<type>.md` and fill it in. Keep its sections, in its order, and replace every `<!-- … -->` comment and every skeleton line with content. Then:
+Copy `templates/<type>.md` and fill it in. Until the stories have a template of their own, both use `templates/epic.md`. `templates/feature.md` is not for new issues. Keep its sections, in its order, and replace every `<!-- … -->` comment and every skeleton line with content. Then:
 
 - **Self-contained.** No "as discussed", no reference to this conversation. Every project term is explained in the line where it first appears.
 - **Problem before solution.** The Problem names no solution, so the Goal can be challenged.
-- **One requirement, one test.** Each functional requirement is one *Given / When / Then*, followed by *Verified by:* and how.
+- **One requirement, one test.** Each requirement a user notices is one *Given / When / Then*, followed by *Verified by:* and how.
 - **Every checkable line has an ID**, `- **FR1** · …`, with the rules in [reference.md §3](reference.md#3-writing-rules-in-detail). A skeleton line left exactly as the template wrote it counts as empty: fill it, write `None: <reason>` when the section has nothing to prove, or put the point under Open questions.
 - **Numbers, not adjectives.** Every non-functional requirement has one: "under 2 s on a mid-range phone", not "fast".
 - **An example where behaviour isn't obvious**: a real input and its expected output.
@@ -87,13 +115,13 @@ It returns what it would build, every line it could read two ways, every require
 ## 7. File it
 Write the full body first, then summarize **that** body. Nothing is added after the owner's OK: a change after it is shown again. Every line you settled without the owner is marked `Assumption:`.
 
-Before writing to GitHub, show the owner **one summary** of every write: the type, the Goal, the requirement titles, the assumptions, the split into sub-issues, and the Priority with its reason. One OK covers it all. Alone, nobody approves, so write only issues and fields; never close, relabel or reopen anything else.
+Before writing to GitHub, show the owner **one summary** of every write: the type, the Goal, the requirement titles, the assumptions, the split into sub-issues, and the Priority with its reason. One OK covers it all. Alone, nobody approves, so write only issues and fields; never close, relabel or reopen anything else, except the containers above an issue, which follow it ([how](https://github.com/ferrarolabs/agent-kit/blob/main/docs/issue-structure.md#until-a-job-moves-containers)).
 
 - **Type**: the issue type from step 2.
 - **Stage**: always `Inbox`. Never `Ready`: that one is the owner's.
 - **Priority**: a number, with a one-line reason, as the project's rule says (in agent-kit, ADR 0018).
-- **Effort**: `S` or `M` for a Feature, Bug or Task. `L` means split it into an Epic. An Epic and a Decision have none.
-- **Epic**: create the parent, then each sub-issue, each written with this skill, and link them in order.
+- **Effort**: `S` or `M` for a Task or a Bug. `L` means split it, as step 2 says. An Epic, a User story, a Technical story and a Decision have none.
+- **Epic, User story, Technical story**: create the parent, then each sub-issue, each written with this skill, and link them in order.
 
 ## Resuming parked questions
 An issue with **Open questions** is not finished. When the owner works on it with you, start from that section. Ask each one (step 4), fold the answers into the body, run the cold read again, and remove the section once it is empty.

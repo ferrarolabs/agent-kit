@@ -1,4 +1,5 @@
 <!-- markdownlint-disable-file MD041 -- an issue body starts under the issue title. Drop every comment in this file when you fill it in. -->
+<!-- Not for new issues: use task.md, or epic.md for a story. -->
 ## Problem
 <!-- What hurts today, for whom, with a real case from the past. No solution here. -->
 

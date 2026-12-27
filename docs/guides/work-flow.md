@@ -1,6 +1,6 @@
 # The work flow, from an idea to a PR
 
-How an idea in the owner's head becomes an issue, a plan, code and a PR the owner can merge. It holds for every unit of work: Feature, Task, Bug, Epic, Decision. Elia defined it on [Define the work flow](https://github.com/ferrarolabs/agent-kit/issues/137); the decisions are in [ADR 0023](../decisions/0023-the-work-flow-from-an-idea-to-a-pr.md).
+How an idea in the owner's head becomes an issue, a plan, code and a PR the owner can merge. It holds for every issue: the work (Task, Bug, Decision) and what groups it (Epic, User story, Technical story). Elia defined it on [Define the work flow](https://github.com/ferrarolabs/agent-kit/issues/137); the decisions are in [ADR 0023](../decisions/0023-the-work-flow-from-an-idea-to-a-pr.md).
 
 ## 1. The flow at a glance
 
@@ -35,12 +35,12 @@ The idea will have gaps and cases not thought of. That is expected. The skill's 
 In seven steps:
 
 1. **Read first.** Never ask what the repo answers. Start from `CLAUDE.md` and read at most 10 files.
-2. **Pick the type**: Feature, Bug, Task, Decision or Epic ([issue structure §2](../issue-structure.md#2-issue-types)). The type decides the questions and the body.
-3. **Find the real need**, with that type's questions. Ask about past events, not hypotheticals (*The Mom Test*). Separate the solution asked for from the problem behind it. For a Feature or an Epic, write the job story: *When … I want … so I can …*. Free text, one question per message.
+2. **Pick the type**: Epic, User story, Technical story, Task, Bug or Decision ([issue structure §2](../issue-structure.md#2-issue-types)). The type decides the questions and the body.
+3. **Find the real need**, with that type's questions. Ask about past events, not hypotheticals (*The Mom Test*). Separate the solution asked for from the problem behind it. For an Epic, a story or a Task a user notices, write the job story: *When … I want … so I can …*. Free text, one question per message.
 4. **Close every gap**, one multiple-choice question at a time, the recommended option first. The owner can say **enough**: what is still open is settled by the recommendation and marked as an assumption.
 5. **Write the body** from the type's template ([the body of each type](../issue-structure.md#the-body-of-each-type)): self-contained, *Given / When / Then* with *Verified by*, numbers instead of adjectives.
 6. **Cold read.** The `cold-reader` agent reads **only the body**, plus the project's `CLAUDE.md`, which the implementer has too. It lists what it would build, every line it could read two ways, every requirement it can't test, and every case it would guess. Each finding becomes a question. At most two rounds.
-7. **File it**, with one OK for every write. Type, Priority ([ADR 0018](../decisions/0018-agents-set-the-priority-of-the-issues-they-open.md)) and Effort are set. Stage stays `Inbox`. Work needing more than one PR becomes an Epic ([§4](#4-epics)).
+7. **File it**, with one OK for every write. Type, Priority ([ADR 0018](../decisions/0018-agents-set-the-priority-of-the-issues-they-open.md)) and, on a Task or a Bug, Effort are set. Stage stays `Inbox`. Work needing more than one PR becomes a story or an Epic ([§4](#4-epics)).
 
 **Alone**, with nobody to interview, the agent runs the same steps. It answers what the repo answers and puts the rest in **Open questions**, each with its recommended answer. The interview resumes from there the next time the owner works on the issue.
 
@@ -190,7 +190,9 @@ The full flow costs usage ([PLAN §9](../PLAN.md#9-cost-and-limits)). A small, s
 The plan verdict and the PR are never skipped.
 
 ## 4. Epics
-An issue becomes an Epic when it needs more than one PR, or its Effort would be `L` ([issue structure §3](../issue-structure.md#effort-in-detail)). Each sub-issue goes through the whole flow on its own. Order between them is "blocked by" ([issue structure §1](../issue-structure.md#1-rules-of-thumb)).
+An issue that needs more than one PR, or whose Effort would be `L` ([issue structure §3](../issue-structure.md#effort-in-detail)), becomes a story, or an Epic if it holds several results. Which type sits under which is in [How issues nest](../issue-structure.md#how-issues-nest).
+
+Epics and stories don't go through this flow: they have no plan and no PR, and they start and close with their sub-issues. Each Task and Bug under them goes through the whole flow on its own. Order between them is "blocked by" ([issue structure §1](../issue-structure.md#1-rules-of-thumb)).
 
 ## 5. Until the pieces exist
 The flow is decided; some of its tools are not built yet. They are the sub-issues of [Build the work flow, from an idea to a PR](https://github.com/ferrarolabs/agent-kit/issues/150). Until each exists, this holds:

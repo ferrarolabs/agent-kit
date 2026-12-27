@@ -80,7 +80,7 @@ Five views, the same in every repo. Each answers needs from §1. The fields are 
 - **Needs me filters on two values, not one.** `Asking` (stuck) and `In validation` (a complete PR) are different queues ([issue structure §3](issue-structure.md#stage-in-detail)). The group shows which is which.
 - **One filter, by exclusion.** Listing `Asking`, `In validation` *and* `no:stage` can't be one filter: terms separated by a space are AND (F4). Excluding the other four values keeps the issues with no Stage. If that doesn't hold live (T9), the triage group becomes its own view, `is:issue is:open no:stage`.
 - **No Stage is a group, not a value.** Auto-add can't set Stage (F3), so a new issue arrives without one. Kubernetes' SIG Node board starts every new item in a **Triage** column and moves it out only once its required data is set ([S4](#11-sources)). `no:stage` in Needs me is that column.
-- **Epics on a table, not a roadmap.** Solo and part-time, a planned date is a guess ([issue structure §3](issue-structure.md#dates)). The dates are optional, so a roadmap would be mostly empty. Milestones carry the phase.
+- **Epics on a table, not a roadmap.** The dates say what happened, not a plan, and stay empty until a job writes them ([issue structure §3](issue-structure.md#dates)), so a roadmap would show nothing to come. Milestones carry the phase.
 - **Type by hand.** The API exposes no Type field on a project ([run 42915409373](https://github.com/ferrarolabs/agent-kit/actions/runs/42915409373), 2026-11-10), so the script can't show the column. The owner adds it in the UI if offered; `check` doesn't verify it. Filtering on type (`type:"Epic"`) still works.
 - **Repo-specific views** are allowed on top, never instead (jamly's *Audit inbox*, for example).
 
@@ -232,7 +232,7 @@ S6 and S7 were read through a web search summary: the pages themselves are not r
 | A one-way reconciler (Stage → Status) | An edit to Status would be undone silently. Elia's decision 3 |
 | A public project | Only Public fields would show (F7), and anyone with Write could drag a card to `Ready` |
 | Seven views (ADR 0007) | *Ready for agents* duplicates Flow's `Ready` column; *Incomplete* duplicates the triage group |
-| A roadmap layout for Epics | The dates are optional and mostly empty ([issue structure §3](issue-structure.md#dates)) |
+| A roadmap layout for Epics | The dates say what happened, not a plan ([issue structure §3](issue-structure.md#dates)) |
 | PRs in the project | Their Stage cells are empty (F5). They are reached from their issue |
 | Auto-archive after 14 days (ADR 0007's spec) | Shipped would empty; the item cap is far (F9) |
 | A Done column on Flow | It grows without bound; Shipped holds the history |
