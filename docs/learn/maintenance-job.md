@@ -46,7 +46,7 @@ const visit = (i) => {
 
 **Time of check, time of use.** Between reading and writing, someone may reopen an issue. So the job reads again just before it closes, reopens or sets `Done`. If something moved, it skips that issue and everything above it. The gap shrinks to one call; it is never zero.
 
-**Mutation testing.** Tests that pass prove little if they would pass anyway. 64 rules were broken one at a time, and each time a test had to fail. Five survived at first: the broken code crashed before writing, and "wrote nothing" looked like a pass.
+**Mutation testing.** Tests that pass prove little if they would pass anyway. 74 rules were broken one at a time, and each time a test had to fail. Five survived at first: the broken code crashed before writing, and "wrote nothing" looked like a pass.
 
 ## Decisions
 - [ADR 0042](../decisions/0042-the-maintenance-job.md): the whole org, no state, one error issue per repo, never `Ready`.
@@ -60,3 +60,4 @@ const visit = (i) => {
 - A date set in the future made the job refuse to start, as designed. It was the author's own mistake.
 - With the real token, a date is written, read back and emptied as the fake GitHub does. Emptying an empty one answers 404, so the job empties only what is set.
 - Setting the order by Priority moves the final checks up, unless they have the lowest one. That is now in the writing-issues skill.
+- **A fake can share the author's mistake.** The job looked up an added sub-issue only if that sub-issue had changed since. On the real GitHub, adding one doesn't touch its `updated_at`, but the test set that date by hand, so it passed. An independent review compared it with real events and found it.

@@ -185,14 +185,14 @@ test('R7: the summary names every change, and nothing of a private repo', async 
     gh.add(repo, 71, done(AFTER, { stage: 'Working' }));
     gh.add(repo, 72, { type: 'Epic', kids: [71], total: 2 });
   }
-  gh.hook = (r) => (r.path.includes('/secret-app/issues/71/') ? 403 : null);
+  gh.hook = (r) => (r.path.includes('/secret-app/issues/71/') ? 500 : null);
   const r = await gh.go();
   const text = summary(r);
   const mine = r.changes.filter((c) => c.key.startsWith('agent-kit'));
   assert.equal((text.match(/^- \[agent-kit#\d+\]/gm) || []).length, mine.length);
   assert.match(text, /\[agent-kit#5\]\(https:\/\/github\.com\/ferrarolabs\/agent-kit\/issues\/5\): Stage `Working` → `Done`/);
   assert.match(text, /in private repos/);
-  assert.match(text, /an issue in a private repo: writing Stage failed \(403\)/);
+  assert.match(text, /an issue in a private repo: writing Stage failed \(500\)/);
   assert.doesNotMatch(text, /secret-app|odd-app|#7[12]\b|Title of/);
   assert.ok(text.indexOf('#### Errors') < text.indexOf('Stage (') || text.indexOf('#### Errors') < text.indexOf('#### Stage'));
 });
@@ -216,7 +216,7 @@ test('R8: a new error is red, the same one is green and still listed, another is
   const gh = world();
   gh.add('agent-kit', 2, done(AFTER, { stage: 'Working' }));
   let broken = [2];
-  gh.hook = (r) => (broken.some((n) => r.path.includes(`/issues/${n}/issue-field-values`)) ? 403 : null);
+  gh.hook = (r) => (broken.some((n) => r.path.includes(`/issues/${n}/issue-field-values`)) ? 500 : null);
   const report = () => gh.issues.filter((i) => i.title === TITLE);
   assert.equal((await gh.go()).red, true);
   gh.requests.length = 0;
@@ -242,7 +242,7 @@ test('R8: the report is in the repo it is about; an unreadable private repo is t
   gh.addRepo('lost-app', { visibility: 'private' });
   gh.add('agent-kit', 1);
   gh.add('secret-app', 2, done(AFTER, { stage: 'Working' }));
-  gh.hook = (r) => (/secret-app\/issues\/2\/issue-field|lost-app\/issues\?/.test(r.path) ? 403 : null);
+  gh.hook = (r) => (/secret-app\/issues\/2\/issue-field/.test(r.path) ? 500 : /lost-app\/issues\?/.test(r.path) ? 403 : null);
   const r = await gh.go();
   assert.equal(r.red, true);
   const reports = gh.issues.filter((i) => i.title === TITLE);
@@ -272,6 +272,51 @@ test('R8: a report that can\'t be closed is red', async () => {
   assert.equal((await gh.go()).red, true);
 });
 
+test('R8: a repo that refuses writes is tried once a run, and told in agent-kit; red the first time only', async () => {
+  for (const [visibility, name] of [['public', 'app'], ['private', 'a private repo']]) {
+    const gh = world();
+    gh.addRepo('app', { visibility });
+    for (let n = 1; n <= 20; n++) gh.add('app', n, done(BEFORE, { stage: 'Working' }));
+    gh.add('agent-kit', 1, done(BEFORE, { stage: 'Working' }));
+    gh.hook = (r) => (r.method !== 'GET' && r.path.includes('/app/') ? 403 : null);
+    const first = await gh.go();
+    assert.equal(first.red, true);
+    assert.equal(gh.writes().filter((w) => w.path.includes('/app/')).length, 1);
+    assert.equal(gh.get('agent-kit#1').stage, 'Done');
+    const report = gh.issues.find((i) => i.title === TITLE);
+    assert.equal(report.repo, 'agent-kit');
+    assert.match(report.body, new RegExp(`This repo: ${name}: its issues can't be changed \\(403\\)`));
+    assert.equal((await gh.go()).red, false);
+    gh.hook = null;
+    await gh.go();
+    assert.equal(report.state, 'closed');
+  }
+});
+
+test('R8: a repo with nothing to write but a refused report is told in agent-kit too', async () => {
+  const gh = world();
+  gh.addRepo('app');
+  gh.add('app', 1, { type: 'Epic', kids: [2], total: 2, stage: 'Inbox' });
+  gh.add('app', 2);
+  gh.hook = (r) => (r.method !== 'GET' && r.path.includes('/app/') ? 403 : null);
+  assert.equal((await gh.go()).red, true);
+  assert.match(gh.issues.find((i) => i.title === TITLE).body, /app: its issues can't be changed/);
+  assert.equal((await gh.go()).red, false);
+});
+
+test('changes that fail count too, so a broken GitHub can\'t keep a run going', async () => {
+  const gh = world();
+  for (let n = 1; n <= MAX_WRITES + 50; n++) gh.add('agent-kit', n, done(BEFORE, { stage: 'Inbox' }));
+  gh.hook = (r) => (r.path.endsWith('/issue-field-values') ? 500 : null);
+  await gh.go();
+  assert.equal(gh.writes().filter((w) => w.path.endsWith('/issue-field-values')).length, MAX_WRITES);
+});
+
+test('a malformed answer stops the run without its text', async () => {
+  const api = createApi({ token: 't', fetch: async () => ({ ok: true, status: 200, headers: { get: () => null }, text: async () => '[{"name":secret-app' }) });
+  await assert.rejects(api('GET', 'x'), (e) => e.name === 'ApiError' && !/secret/.test(e.message));
+});
+
 test('R8: a rate limit stops the run, red', async () => {
   const gh = world();
   messy(gh);
@@ -287,7 +332,7 @@ test('R9: no write while a board sync is running or waiting; one on a branch tha
     [{ status: 'in_progress', head_branch: 'main' }, true], [{ status: 'queued', head_branch: 'main' }, true],
     [{ status: 'pending', head_branch: 'main' }, true], [{ status: 'waiting', head_branch: 'main' }, true],
     [{ status: 'in_progress', head_branch: 'x' }, true], [{ status: 'waiting', head_branch: 'x' }, false],
-    [{ status: 'completed', head_branch: 'main' }, false],
+    [{ status: 'pending', head_branch: 'x' }, false], [{ status: 'completed', head_branch: 'main' }, false],
   ];
   for (const [sync, stops] of runs) {
     const gh = world();
@@ -308,6 +353,17 @@ test('R9: a sync that starts during the run stops the rest, and no call ever can
   assert.equal(gh.writes().length, 1);
   assert.match(r.stopped, /board sync/);
   assert.ok(gh.requests.every((q) => !/cancel/.test(q.path)));
+});
+
+test('R7, R9, R10: a sync that starts right after a close: the close is listed, and has its comment', async () => {
+  const gh = world();
+  gh.add('agent-kit', 1, { type: 'Epic', stage: 'Working', kids: [2] });
+  gh.add('agent-kit', 2, done(BEFORE, { stage: 'Done' }));
+  gh.hook = (r) => { if (r.method === 'PATCH') gh.runs = [{ status: 'queued', head_branch: 'main' }]; };
+  const r = await gh.go();
+  assert.match(r.stopped, /board sync/);
+  assert.deepEqual(r.changes.map((c) => c.kind), ['close']);
+  assert.equal(gh.get('agent-kit#1').comments.length, 1);
 });
 
 test('a run makes at most so many changes, and the next goes on', async () => {
@@ -411,10 +467,11 @@ test('R14: Working once a sub-issue is past Inbox or closed, else Inbox', async 
 
 test('R15: a closed container reopens for work reopened, added or created after it closed', async () => {
   const later = '2026-12-27T10:00:00Z';
+  const { added } = world();
   const cases = {
     created: [{ created: later }, []],
     reopened: [{ updated: later, events: [{ event: 'reopened', created_at: later }] }, []],
-    added: [{ updated: later }, [{ event: 'sub_issue_added', created_at: later }]],
+    added: [{}, [added('agent-kit', 2, later)]],
   };
   for (const [name, [kid, events]] of Object.entries(cases)) {
     for (const closed of [BEFORE, AFTER]) {
@@ -436,6 +493,30 @@ test('R15: a container closed over work already open stays closed', async () => 
   await gh.go();
   assert.equal(gh.get('agent-kit#1').state, 'closed');
   assert.deepEqual(gh.writes(), []);
+});
+
+test('R15: only the sub-issue that came back reopens it, and the comment names that one', async () => {
+  const later = '2026-12-27T10:00:00Z';
+  const make = (added, two) => {
+    const gh = world();
+    gh.addRepo('app');
+    gh.add('agent-kit', 1, { type: 'Epic', ...done(AFTER, { stage: 'Done', start: '2026-12-02', target: '2026-12-26' }), kids: [2, 3, 'app#2'], events: added.map(([r, n]) => gh.added(r, n, later)) });
+    gh.add('agent-kit', 2, { updated: later });
+    gh.add('agent-kit', 3, two);
+    gh.add('app', 2);
+    return gh;
+  };
+  // #3 was added, but closed: the work left open was already there.
+  const a = make([['agent-kit', 3]], done(AFTER, { stage: 'Done' }));
+  await a.go();
+  assert.equal(a.get('agent-kit#1').state, 'closed');
+  const b = make([['agent-kit', 3]], {});
+  await b.go();
+  assert.match(b.get('agent-kit#1').comments[0], /\*\* #3 was reopened or added/);
+  // app#2, not agent-kit#2.
+  const c = make([['app', 2]], {});
+  await c.go();
+  assert.match(c.get('agent-kit#1').comments[0], /\*\* a sub-issue in another repo was/);
 });
 
 test('R16: the last Task closes its story and the Epic above in one run, in any order and any depth', async () => {

@@ -24,11 +24,11 @@ It never sets `Ready`, and never changes the Stage of an open Task, Bug or Decis
 A run's summary lists every change. Private repos are only counted.
 
 ## When something is wrong
-The job opens **"Maintenance job: action needed"** in the repo it is about, with Stage `Asking`. It closes it when nothing is left.
+The job opens **"Maintenance job: action needed"** in the repo it is about, with Stage `Asking`. It closes it when nothing is left. If that repo refuses the job, the issue is in agent-kit.
 
 | It says | Do |
 |---|---|
-| `… failed (403)` or `can't be read (403)` or `(404)` | The token `projects-actions` doesn't reach that repo. Add the repo to it, with Issues: read and write. Only the owner can |
+| `can't be changed (403)`, or `can't be read (403)` or `(404)` | The token `projects-actions` doesn't reach that repo. Add the repo to it, with Issues: read and write. Only the owner can |
 | `a sub-issue is where the job can't read it` | The same, for the repo that sub-issue is in. Until then the parent is yours to close |
 | `(500)`, `(502)`, `no answer` | GitHub's. It goes away by itself |
 

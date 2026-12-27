@@ -16,7 +16,9 @@ const { summary, reportLines, reportBody, isReport, TITLE } = require('./summary
 
 const OWNER = 'ferrarolabs';
 const HOME = 'agent-kit'; // where the guarded workflow runs, and errors about unreadable repos go
-const MAX_WRITES = 300; // a run stays under its timeout; the next one goes on
+// Changes tried in one run; the next goes on. It keeps a run under its timeout, and the guard's calls, one per
+// write, under the 1,000 an hour a workflow's own token has.
+const MAX_WRITES = 150;
 
 class Stop extends Error {}
 
@@ -31,28 +33,29 @@ function configError(config, now) {
   return null;
 }
 
-// A run of the guarded workflow that isn't over. One on a branch that waits for the owner's approval isn't
-// running, and could wait for days.
-const isBusy = (run) => run.status !== 'completed' && !(run.status === 'waiting' && run.head_branch !== 'main');
+// A run of the guarded workflow that isn't over. On a branch, one that waits for the owner's approval, or behind
+// one that does, isn't running, and could wait for days.
+const isBusy = (run) => run.status !== 'completed' && !(['waiting', 'pending'].includes(run.status) && run.head_branch !== 'main');
 
 async function run({ api, ownApi, config, now = Date.now, write = false, runUrl = null, facts = [] }) {
   const started = now();
   const bad = configError(config, started);
   if (bad) throw new Error(bad);
   const result = { owner: OWNER, dry: !write, repos: new Map(), issues: new Map(), changes: [], problems: [], skipped: [], stopped: null, facts, red: false };
-  let written = 0;
+  let tried = 0;
 
   const guard = async () => {
     const { workflow_runs: runs } = await ownApi('GET', `repos/${OWNER}/${HOME}/actions/workflows/${config.guard}/runs?per_page=30`);
     if (runs.some(isBusy)) throw new Stop('the board sync is running or about to. The next run goes on.');
   };
-  // Every write of the job goes through here.
+  // Every write of the job goes through here, except the comment that follows a close or a reopen.
   const send = async (method, path, body) => {
     await guard();
     return api(method, `repos/${OWNER}/${path}`, body);
   };
   const at = (i) => `${i.repo}/issues/${i.number}`;
-  const comment = (i, text) => send('POST', `${at(i)}/comments`, { body: `**Maintenance job:** ${text}${runUrl ? ` ([run](${runUrl}))` : ''}` });
+  // Not guarded: the state is already written, and without its comment nobody would know why.
+  const comment = (i, text) => api('POST', `repos/${OWNER}/${at(i)}/comments`, { body: `**Maintenance job:** ${text}${runUrl ? ` ([run](${runUrl}))` : ''}` });
 
   let ids;
   const setField = (i, field, value) => {
@@ -61,7 +64,8 @@ async function run({ api, ownApi, config, now = Date.now, write = false, runUrl 
     return send('POST', `${at(i)}/issue-field-values`, { issue_field_values: [{ field_id: ids[field], value }] });
   };
 
-  // Does one change. Returns false when the issue moved meanwhile: the next run sees it as it is.
+  // Does one change, and lists it as soon as it is written. Returns false when the issue moved meanwhile: the next
+  // run sees it as it is.
   const apply = async (c, issues) => {
     const i = issues.get(c.key);
     if (c.kind === 'stage' && c.to === 'Done') {
@@ -79,13 +83,14 @@ async function run({ api, ownApi, config, now = Date.now, write = false, runUrl 
       if (live.length !== i.children.length || (c.kind === 'close' ? open > 0 : open === 0)) return false;
       // The state first: a comment that fails is lost, not repeated at every run.
       await send('PATCH', at(i), c.kind === 'close' ? { state: 'closed', state_reason: c.reason } : { state: 'open' });
+      result.changes.push(c);
       if (c.kind === 'close') {
         await comment(i, `every sub-issue is closed: ${c.done} completed, ${c.discarded} not planned or duplicate. So this is closed too.`);
       } else {
         const child = issues.get(c.child);
         await comment(i, `${child.repo === i.repo ? `#${child.number}` : 'a sub-issue in another repo'} was reopened or added after this closed. So this is open again.`);
       }
-    }
+    } else result.changes.push(c);
     return true;
   };
 
@@ -98,23 +103,26 @@ async function run({ api, ownApi, config, now = Date.now, write = false, runUrl 
     if (!write) result.changes = planned;
     else {
       const blocked = new Set(); // what failed or moved, and everything above it
+      const denied = new Set(); // repos that refuse a write: the token doesn't cover them
       const block = (key) => { blocked.add(key); for (const k of ancestorsOf(snapshot.issues, key)) blocked.add(k); };
       for (const p of snapshot.problems) if (p.key) block(p.key);
       for (const c of planned) {
-        if (blocked.has(c.key)) continue;
-        if (written >= MAX_WRITES) throw new Stop(`${MAX_WRITES} changes made, the most for one run. The next run goes on.`);
+        const { repo } = snapshot.issues.get(c.key);
+        if (blocked.has(c.key) || denied.has(repo)) continue;
+        if (tried >= MAX_WRITES) throw new Stop(`${MAX_WRITES} changes tried, the most for one run. The next run goes on.`);
+        tried += 1;
         try {
-          if (await apply(c, snapshot.issues)) {
-            result.changes.push(c);
-            written += 1;
-          } else {
+          if (!await apply(c, snapshot.issues)) {
             result.skipped.push({ key: c.key, why: 'it changed during the run, so it waits for the next one' });
             block(c.key);
           }
         } catch (e) {
           if (e instanceof Stop || e.limited || !('status' in e)) throw e;
-          result.problems.push({ repo: c.key.split('#')[0], key: c.key, what: `${WHAT[c.kind]} failed`, status: e.status });
           block(c.key);
+          if (e.status === 403) {
+            denied.add(repo);
+            result.problems.push({ repo, key: null, what: NO_WRITE, status: 403 });
+          } else result.problems.push({ repo, key: c.key, what: `${WHAT[c.kind]} failed`, status: e.status });
         }
       }
       result.red = await report(result, snapshot, send, ids);
@@ -135,13 +143,16 @@ async function run({ api, ownApi, config, now = Date.now, write = false, runUrl 
 
 const WHAT = { stage: 'writing Stage', date: 'writing a date', close: 'closing it', reopen: 'reopening it', move: 'sorting its sub-issues' };
 
+const NO_WRITE = 'its issues can\'t be changed';
+
 // One open issue per repo that has something wrong, in that repo. Returns true when an error is new.
 async function report(result, { repos, issues, reports }, send, ids) {
-  // A repo whose issues can't be read has nowhere to report: HOME says so, without a private repo's name.
-  const problems = result.problems.map((p) => (!p.key && p.repo !== HOME
-    ? { ...p, repo: HOME, what: `${repos.get(p.repo).public ? p.repo : 'a private repo'}: ${p.what}` } : p));
+  // A repo that can't be read or written has nowhere to report: HOME says so, without a private repo's name.
+  const atHome = (p) => ({ ...p, repo: HOME, what: `${repos.get(p.repo).public ? p.repo : 'a private repo'}: ${p.what}` });
+  const problems = result.problems.map((p) => (!p.key && p.repo !== HOME ? atHome(p) : p));
   let red = false;
-  for (const repo of repos.keys()) {
+  // HOME last, so it can still take what the others refuse.
+  for (const repo of [...repos.keys()].sort((a, b) => (a === HOME) - (b === HOME))) {
     if (repos.get(repo).unread) {
       if (repo === HOME) red = true;
       continue;
@@ -149,7 +160,6 @@ async function report(result, { repos, issues, reports }, send, ids) {
     const { errors, all } = reportLines(repo, { problems, issues });
     const open = reports.get(repo);
     const before = open ? open.body.split('\n') : [];
-    if (errors.some((line) => !before.includes(line))) red = true;
     try {
       if (!all.length) {
         if (!open) continue;
@@ -162,9 +172,11 @@ async function report(result, { repos, issues, reports }, send, ids) {
       } else if (reportBody(all, OWNER) !== open.body) {
         await send('PATCH', `${repo}/issues/${open.number}`, { body: reportBody(all, OWNER) });
       }
+      if (errors.some((line) => !before.includes(line))) red = true;
     } catch (e) {
       if (e instanceof Stop || e.limited || !('status' in e)) throw e;
-      red = true; // nobody would hear of it otherwise
+      if (e.status === 403 && repo !== HOME) problems.push(atHome({ repo, key: null, what: NO_WRITE, status: 403 }));
+      else red = true; // nobody would hear of it otherwise
     }
   }
   return red;

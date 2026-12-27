@@ -14,6 +14,8 @@ function fakeIssues({ time = '2026-12-28T10:00:00Z' } = {}) {
   const gh = {
     time: Date.parse(time), repos: [], issues: [], runs: [], requests: [], hook: null,
     addRepo(name, extra = {}) { gh.repos.push({ name, visibility: 'public', archived: false, disabled: false, has_issues: true, listed: true, ...extra }); },
+    // An added event, as GitHub writes it on the parent. It doesn't move the child's updated_at.
+    added: (repo, number, at) => ({ event: 'sub_issue_added', created_at: at, sub_issue: { number, repository: { full_name: `${OWNER}/${repo}` } } }),
     // `kids`: numbers in the same repo, or "repo#n". `total`: what GitHub counts, when a sub-issue is hidden.
     add(repo, number, o = {}) {
       const { type = 'Task', state = 'open', reason = null, closed = null, created = '2026-12-01T10:00:00Z', kids = [], events = [], assoc = 'MEMBER', ...rest } = o;

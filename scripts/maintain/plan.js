@@ -2,10 +2,10 @@
 //
 // A snapshot is a Map of issues by key ("repo#12"). An issue is:
 //   { key, repo, number, id, type, state, reason, stage, priority, start, target, closedAt, createdAt,
-//     children: [keys, in order], external, incomplete, reopenedAt, childAddedAt }
+//     children: [keys, in order], external, incomplete, reopenedAt, addedAt: { child's key: time } }
 // `external`: in a repo the job doesn't run on, so nothing is written on it.
 // `incomplete`: its sub-issues couldn't all be read, so it is never moved, closed or sorted.
-// `reopenedAt`, `childAddedAt`: read only where R15 needs them.
+// `reopenedAt`, `addedAt`: read only where R15 needs them.
 //
 // Each step changes the snapshot, so the next one sees it, and one run is enough for every level.
 'use strict';
@@ -115,7 +115,7 @@ function planChanges(issues, { now, since, containers }) {
     } else if (!isOpen(c) && open.length) {
       const closed = Date.parse(c.closedAt);
       const after = (t) => Boolean(t) && Date.parse(t) > closed;
-      const cause = open.find((k) => after(k.createdAt) || after(k.reopenedAt)) || (after(c.childAddedAt) ? open[0] : null);
+      const cause = open.find((k) => after(k.createdAt) || after(k.reopenedAt) || after(c.addedAt?.[k.key]));
       if (!cause) return; // closed by hand over open work, or before this job: left alone
       changes.push({ kind: 'reopen', key: c.key, child: cause.key });
       Object.assign(c, { state: 'open', reason: null, closedAt: null, reopenedAt: new Date(now).toISOString() });

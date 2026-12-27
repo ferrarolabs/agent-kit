@@ -31,7 +31,7 @@ function toIssue(raw, owner, repos) {
     key: `${repo}#${raw.number}`, repo, number: raw.number, id: raw.id, type: raw.type ? raw.type.name : null,
     state: raw.state, reason: raw.state_reason || null, closedAt: raw.closed_at, createdAt: raw.created_at, updatedAt: raw.updated_at,
     stage: value('stage'), priority: value('priority'), start: day('start'), target: day('target'),
-    children: [], external: !known, incomplete: false,
+    children: [], addedAt: {}, external: !known, incomplete: false,
   };
 }
 
@@ -91,14 +91,20 @@ async function readSnapshot(api, owner, isReport) {
     }
   }
 
-  // R15 needs to know when a sub-issue was reopened or added. Only for a closed container with open work.
+  // R15 needs to know when each open sub-issue was reopened or added. Only for a closed container with open work.
+  // Reopening an issue moves its updated_at. Adding it to a parent doesn't, so that is always looked up.
   for (const c of [...issues.values()].filter((i) => !i.external && !i.incomplete && isContainer(i) && !isOpen(i))) {
     const closed = Date.parse(c.closedAt);
-    const open = c.children.map((k) => issues.get(k)).filter((k) => isOpen(k) && Date.parse(k.updatedAt) > closed);
+    const open = c.children.map((k) => issues.get(k)).filter(isOpen);
     if (!open.length) continue;
     try {
-      c.childAddedAt = await lastEvent(api, owner, c, 'sub_issue_added');
-      for (const k of open.filter((x) => !x.external)) k.reopenedAt = await lastEvent(api, owner, k, 'reopened');
+      for (const e of await eventsOf(api, owner, c, 'sub_issue_added')) {
+        const [org, name] = e.sub_issue.repository.full_name.split('/');
+        c.addedAt[`${org === owner ? name : `${org}/${name}`}#${e.sub_issue.number}`] = e.created_at;
+      }
+      for (const k of open.filter((x) => !x.external && Date.parse(x.updatedAt) > closed)) {
+        k.reopenedAt = (await eventsOf(api, owner, k, 'reopened')).at(-1)?.created_at || null;
+      }
     } catch (e) {
       c.incomplete = true;
       fail(e, { repo: c.repo, key: c.key, what: 'its history can\'t be read' });
@@ -107,9 +113,10 @@ async function readSnapshot(api, owner, isReport) {
   return { repos, issues, reports, problems };
 }
 
-async function lastEvent(api, owner, issue, name) {
+// The issue's events with that name, oldest first.
+async function eventsOf(api, owner, issue, name) {
   const events = await readAll(api, `repos/${owner}/${issue.repo}/issues/${issue.number}/timeline`);
-  return events.filter((e) => e.event === name).map((e) => e.created_at).sort().at(-1) || null;
+  return events.filter((e) => e.event === name).sort((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at));
 }
 
 // { stage: id, start: id, target: id } from the org's fields, by name.

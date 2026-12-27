@@ -47,8 +47,13 @@ function createApi({ token, fetch = globalThis.fetch, sleep = (ms) => new Promis
         api.writes += 1;
       }
       if (res.ok) {
-        const text = await res.text();
-        return text ? JSON.parse(text) : null;
+        // A cut-off or malformed answer: the parser's own message quotes it, so it goes no further.
+        try {
+          const text = await res.text();
+          return text ? JSON.parse(text) : null;
+        } catch {
+          throw new ApiError(method, 0);
+        }
       }
       const after = Number(res.headers.get('retry-after') ?? NaN);
       const throttled = (res.status === 403 || res.status === 429) && Number.isFinite(after);

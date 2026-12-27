@@ -11,7 +11,7 @@
 - **It also starts when an issue closes or reopens** (Elia). GitHub starts schedules late: the nightly board sync, set for 03:17 UTC, began between 09:28 and 10:45 on eight nights in a row. That event reaches only agent-kit's own issues. Other repos wait for the schedule.
 - **Deepest first, by the links, not by the types.** One run closes a story and the Epic above it, at any depth.
 - **It stops while the board sync runs**, and checks before every write. It has its own concurrency group: GitHub keeps one waiting run per group, so sharing the sync's would drop a sync.
-- **An error is told once** (Elia). One issue, "Maintenance job: action needed", in the repo it is about, lists what the job can't do and closes itself. The run is red only when an error is new. Red at every run would be a notification every 10 minutes.
+- **An error is told once** (Elia). One issue, "Maintenance job: action needed", in the repo it is about, lists what the job can't do and closes itself. A repo that refuses a write is left at the first refusal, and told in agent-kit. The run is red only when an error is new. Red at every run would be a notification every 10 minutes.
 - **A private repo is never named in public.** The logs are agent-kit's, which is public. That is also why the errors go to an issue inside each repo.
 - **A sub-issue the job can't read stops it from touching the parent.** GitHub counts the sub-issues it hides, so the two numbers differ. Closing an Epic over hidden work would be worse than doing nothing.
 - **It never writes `Ready`.** The names it may write are three, and a test checks them against the board's spec.
