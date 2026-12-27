@@ -571,3 +571,7 @@ test('the plan on its own result is empty', () => {
   assert.equal(planChanges(issues, opts).length, 1);
   assert.equal(planChanges(issues, opts).length, 0);
 });
+
+test('it knows four fields only, so Review level is out of reach', () => {
+  assert.deepEqual(Object.values(require('./snapshot').FIELDS), ['Stage', 'Priority', 'Start date', 'Target date']);
+});

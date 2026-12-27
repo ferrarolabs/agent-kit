@@ -151,7 +151,7 @@ test('owner/repo is read from https, ssh and proxy remotes', () => {
 });
 
 // ADR 0032: agents are told to use one writer. Under scripts/, only these touch issue-field-values.
-// The maintenance job (ADR 0042) writes Stage and the dates, never Review level.
+// maintain.js, in agent-kit only, writes Stage and the dates: its own test keeps Review level out.
 test('under scripts/, only report-sync.js, set.js and maintain.js write issue field values', () => {
   const root = path.join(__dirname, '..');
   const writers = { 'projects/report-sync.js': true, 'review-level/set.js': true, 'maintain/maintain.js': true, 'projects/status-step.js': false, 'review-level/lib.js': false };
@@ -162,7 +162,6 @@ test('under scripts/, only report-sync.js, set.js and maintain.js write issue fi
     assert.ok(rel in writers, `${rel} touches issue-field-values`);
     if (!writers[rel]) for (const l of lines) assert.doesNotMatch(l, /POST|method/, `${rel} only reads`);
   }
-  assert.deepEqual(Object.values(require('../maintain/snapshot').FIELDS), ['Stage', 'Priority', 'Start date', 'Target date']);
 });
 
 function listJs(dir) {

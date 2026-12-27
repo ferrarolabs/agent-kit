@@ -18,12 +18,12 @@
 
 ## Rejected
 - **A workflow in each repo.** It would react at once everywhere, but each repo would need the org's token.
-- **Reading only what changed since the last run.** It needs a state, and misses what a failed run left behind. A run costs about 25 calls today; the summary warns over 500.
+- **Reading only what changed since the last run.** It needs a state, and misses what a failed run left behind. A run costs 28 calls today, of 5,000 an hour; the summary warns over 500.
 - **Reopening any closed container with open work.** Epics closed by hand over old open issues would all reopen on the first run. It reopens only for work created, added or reopened after the close.
 
 ## Consequences
 - Agents no longer move Epics and stories. Between two runs, a parent can be behind.
 - **The order follows Priority.** So the last sub-issue, with the final checks, needs the lowest Priority among its siblings.
-- An Epic whose own checks aren't a sub-issue closes without them. Eight Epics got one before the job was switched on.
+- An Epic whose own checks aren't a sub-issue closes without them. Eight containers got one before the job was switched on.
 - What the job does shows as Elia's, until [agents have an account of their own](https://github.com/ferrarolabs/agent-kit/issues/113). Its comments start with "Maintenance job:".
 - The board's Status doesn't follow yet. That part, when built, reuses `scripts/projects/status-plan.js`.
