@@ -12,6 +12,7 @@ const REPO = 'repos/ferrarolabs/agent-kit';
 const CLOCK = 'maintain-clock.yml';
 const ENVIRONMENT = 'maintain-clock';
 const MIN_WAIT = 5; // minutes
+const PAUSES = [10, 30, 60]; // seconds, before trying again
 
 // `in_progress` doesn't count: its wait is over, and it is starting the job right now.
 const isWaiting = (run) => run.head_branch === 'main' && !['completed', 'in_progress'].includes(run.status);
@@ -35,11 +36,24 @@ async function wind(api) {
   return `Clock started: the next run is in about ${timer} minutes.`;
 }
 
+// A passing fault of GitHub's must not break the chain. Trying again is safe: clocks started twice queue.
+async function keepWinding(api, sleep = (s) => new Promise((r) => { setTimeout(r, s * 1000); })) {
+  for (const pause of PAUSES) {
+    try {
+      return await wind(api);
+    } catch (e) {
+      if (e.status !== 0 && !(e.status >= 500)) throw e;
+      await sleep(pause);
+    }
+  }
+  return wind(api);
+}
+
 if (require.main === module) {
-  wind(createApi({ token: process.env.GITHUB_TOKEN, agent: 'maintenance-job' })).then(console.log, (e) => {
+  keepWinding(createApi({ token: process.env.GITHUB_TOKEN, agent: 'maintenance-job' })).then(console.log, (e) => {
     console.log(`::error::The maintenance clock: ${e.message}`);
     process.exitCode = 1;
   });
 }
 
-module.exports = { wind, isWaiting, CLOCK, ENVIRONMENT };
+module.exports = { wind, keepWinding, PAUSES, CLOCK, ENVIRONMENT };

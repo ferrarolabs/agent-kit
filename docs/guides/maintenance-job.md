@@ -33,7 +33,7 @@ The job opens **"Maintenance job: action needed"** in the repo it is about, with
 | `(500)`, `(502)`, `no answer` | GitHub's. It goes away by itself |
 
 - **"Stopped: the board sync is running"** is normal. The next run goes on.
-- **The runs stopped:** a broken chain restarts by itself when GitHub's schedule fires, a few times a day, or when an issue of agent-kit closes. To restart it now, run the job by hand.
+- **The runs stopped:** a broken chain restarts by itself when GitHub's schedule fires, a few times a day, or when an issue of agent-kit closes. To restart it now, run the job by hand. If its page says it is disabled, enable it first: GitHub turns off workflows with a schedule after 60 days with no activity in a public repo.
 - **The run is red with "needs a wait timer":** the environment `maintain-clock`, in agent-kit's *Settings → Environments*, lost its timer. Set *Wait timer* to 10 minutes, for the branch `main` only. It holds no secret.
 - **To make it run less often,** disable the clock on its page. GitHub's schedule and the issue events stay.
 - **To stop it moving Epics and stories,** set `containers` to `false` in `scripts/maintain/config.json`, by PR. To stop it all, disable both workflows on their pages.

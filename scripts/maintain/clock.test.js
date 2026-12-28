@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { createApi } = require('../lib/api');
-const { wind, CLOCK, ENVIRONMENT } = require('./clock');
+const { wind, keepWinding, PAUSES, CLOCK, ENVIRONMENT } = require('./clock');
 
 const workflow = (name) => fs.readFileSync(path.join(__dirname, '../../.github/workflows', name), 'utf8').replace(/^\s*#.*\n/gm, '');
 
@@ -59,6 +59,26 @@ test('R7: a disabled clock stays off, and it isn\'t an error', async () => {
 
 test('a refusal is an error, without GitHub\'s words', async () => {
   await assert.rejects(wind(github({ refuse: 403 }).api), (e) => /403/.test(e.message) && !/secret/.test(e.message));
+});
+
+test('R1: a passing fault of GitHub\'s is tried again; a refusal or a missing timer isn\'t', async () => {
+  const attempts = async (options, faults) => {
+    const gh = github(options);
+    let left = faults;
+    let pauses = 0;
+    const api = async (...call) => {
+      if (left-- > 0) throw Object.assign(new Error('GET answered 502'), { status: faults % 2 ? 502 : 0 });
+      return gh.api(...call);
+    };
+    const error = await keepWinding(api, async () => { pauses += 1; }).then(() => null, (e) => e);
+    return [pauses, gh.dispatched.length, error === null];
+  };
+  assert.deepEqual(await attempts({}, 0), [0, 1, true]);
+  assert.deepEqual(await attempts({}, 2), [2, 1, true]);
+  assert.deepEqual(await attempts({}, PAUSES.length), [PAUSES.length, 1, true]);
+  assert.deepEqual(await attempts({}, 99), [PAUSES.length, 0, false]);
+  assert.deepEqual(await attempts({ refuse: 403 }, 0), [0, 0, false]);
+  assert.deepEqual(await attempts({ environment: null }, 0), [0, 0, false]);
 });
 
 test('R1, R3, R6: the job ends by starting the clock, from a job of its own', () => {
