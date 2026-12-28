@@ -7,9 +7,11 @@ A job tidies the issues of every repo of the org, so nobody touches a field. It 
 
 ```text
 .github/workflows/maintain.yml     when it runs, and with which token
+.github/workflows/maintain-clock.yml  waits 10 minutes, then starts the job
 scripts/maintain/maintain.js       runs the changes: the guard, the re-reads, the error issues
 scripts/maintain/snapshot.js       reads GitHub: every repo, issue and list of sub-issues
 scripts/maintain/plan.js           decides. Pure: a snapshot and the time in, a list of changes out
+scripts/maintain/clock.js          starts the clock, if none is waiting
 scripts/maintain/summary.js        turns the result into text, hiding private repos
 scripts/maintain/fake-issues.js    a GitHub in memory, for the tests
 scripts/lib/api.js                 the HTTP client, shared with the kit sync
@@ -30,6 +32,8 @@ const set = (i, field, to) => {
 ```
 
 React does the same: you describe the result, it works out the DOM changes.
+
+**A chain instead of a schedule.** GitHub's `schedule` is best effort: 3 runs in 23 hours, out of about 140 asked for. A direct start (`workflow_dispatch`) is not a scheduled run, so it isn't dropped with them. Each run therefore starts the next, like `setTimeout` called again at the end of its own callback, instead of `setInterval`. That also means two runs never overlap. The weak point of a chain is one broken link, so the old schedule stays as the repair.
 
 **Post-order visit.** An Epic depends on its stories, and a story on its tasks. Visiting the children before the parent lets one pass settle every level.
 

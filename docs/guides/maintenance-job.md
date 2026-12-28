@@ -17,7 +17,7 @@ It keeps the issues of every repo of the org tidy, so nobody touches a field ([A
 It never sets `Ready`, and never changes the Stage of an open Task, Bug or Decision.
 
 ## When it runs
-- About every 10 minutes. GitHub often starts it later.
+- About every 10 minutes: each run, when it ends, starts a clock that waits 10 minutes and starts the next run. The clock is [its own workflow](https://github.com/ferrarolabs/agent-kit/actions/workflows/maintain-clock.yml).
 - About a minute after an issue **of agent-kit** closes or reopens.
 - By hand, from [its page](https://github.com/ferrarolabs/agent-kit/actions/workflows/maintain.yml): *Run workflow*. It only shows what it would change, unless you tick *write*.
 
@@ -33,5 +33,7 @@ The job opens **"Maintenance job: action needed"** in the repo it is about, with
 | `(500)`, `(502)`, `no answer` | GitHub's. It goes away by itself |
 
 - **"Stopped: the board sync is running"** is normal. The next run goes on.
-- **No runs at all:** GitHub turns schedules off in a public repo after 60 days with no activity. Turn it on again on its page.
-- **To stop it moving Epics and stories,** set `containers` to `false` in `scripts/maintain/config.json`, by PR. To stop it all, disable the workflow on its page.
+- **The runs stopped:** a broken chain restarts by itself when GitHub's schedule fires, a few times a day, or when an issue of agent-kit closes. To restart it now, run the job by hand.
+- **The run is red with "needs a wait timer":** the environment `maintain-clock`, in agent-kit's *Settings → Environments*, lost its timer. Set *Wait timer* to 10 minutes, for the branch `main` only. It holds no secret.
+- **To make it run less often,** disable the clock on its page. GitHub's schedule and the issue events stay.
+- **To stop it moving Epics and stories,** set `containers` to `false` in `scripts/maintain/config.json`, by PR. To stop it all, disable both workflows on their pages.
