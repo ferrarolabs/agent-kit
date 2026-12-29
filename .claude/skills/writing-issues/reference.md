@@ -32,23 +32,26 @@ Then write the job story, *When [situation], I want [motivation], so I can [outc
 
 ### Decision
 1. "Is it really yours to answer, or does a file or an ADR already answer it?"
-2. "What is blocked until it is answered?"
+2. "What is blocked until it is answered?" The issues go in "blocked by", the consequence in Why now.
 3. "Why now?"
-4. "What matters most when you pick?" This gives the criteria.
+4. "What matters most when you pick?" This gives the Criteria, in the owner's words.
 
 ### Epic
-The User story questions, on the whole goal. Then: "What is the smallest first piece that is useful on its own?" That is the first sub-issue.
+The User story questions, on the whole goal. Then: "How will we know each result is reached?" Then: "What is the smallest first piece that is useful on its own?" That is the first sub-issue.
 
 ## 2. The gap questions
+Alone, go through every row too: settle, assume or park each case that applies.
+
 Every case below that applies to the work and isn't settled yet is one question. Ask the ones that change scope first, then security and privacy, then what the user sees, then technical detail.
 
 | Area | Ask about |
 |---|---|
 | Scope | What is out. The smallest version that still solves the problem |
-| States | Empty, loading, error, offline, first use, many items |
+| States | Empty, loading, error, offline, first use, many items. Not started, over, cancelled |
 | Limits | Sizes, counts, timeouts, rate limits, cost per use |
-| People | Who can do it, who can see it, what happens to someone without access |
+| People | Who can do it, who can see it, who is told and how, what happens to someone without access |
 | Data | What is stored, for how long, who deletes it, what a migration changes |
+| Languages | Which ones, plurals, dates and time zones |
 | Failure | What happens when a dependency is down or slow, and what the user sees |
 | Checking | How each requirement is shown to hold: a test, a probe, a measurement |
 | Environment | Where it runs: a cloud session, a laptop, CI, production, a device |
@@ -60,10 +63,24 @@ Every case below that applies to the work and isn't settled yet is one question.
 - **A section with nothing to prove** holds one line, `None: <reason>`, instead of an ID line. A skeleton line is never kept just to fill the section.
 - **IDs are never renumbered.** A new line takes the next free number.
 - **A dropped line stays**, struck: `~~R3~~ dropped: <reason>`. Its ID is never reused.
-- **Assumptions** are written in the line they shape, starting with `Assumption:`. The owner confirms them, or they stay in Open questions.
+- **Assumptions** are written in the line they shape, starting with `Assumption:`. If nobody checked it, the line says who does and what follows if it is false. The owner confirms them, or they stay in Open questions.
 - **Out of scope** is explicit. If a reframe was rejected, it is here with the owner's reason.
 - **Short sentences.** One idea per sentence. A reader who doesn't know the project understands every line.
-- **No secrets, no personal data** in a body. Issues can be public.
+
+**Titles.** Under 80 characters, in plain words, with no type, number or "chore:" in front. A Task says the change ("The list shows who added each item"). A Bug says what breaks, and where. A Decision is "Decide: " and the question. An Epic or a story says the result, not the activity.
+
+**What stays out of every body**, and where it goes:
+
+| Not in the body | It goes in |
+|---|---|
+| Status, progress, dates | Stage, and the fields the job writes |
+| What it waits for, what it blocks | "Blocked by" |
+| The list of sub-issues | GitHub shows it |
+| How to build it, step by step | The plan, as a comment |
+| Discussion, "updated on…" | Comments, and GitHub's edit history |
+| Full logs | Only the lines that matter |
+| Secrets, personal data | Nowhere: issues can be public |
+| How to exploit a security hole | Nowhere: say only that there is one, until there is a private route |
 
 ## 4. The cold reader's brief
 When the `cold-reader` agent isn't available, start a fresh subagent on `claude-opus-5-5` with this prompt and the body pasted under it:
@@ -85,5 +102,5 @@ What the method takes from where. Copied, not invented.
 | A bug keeps happened, expected and a minimal repro apart | Kubernetes [bug form](https://raw.githubusercontent.com/kubernetes/kubernetes/master/.github/ISSUE_TEMPLATE/bug-report.yaml) |
 | Ask for the last version that worked | Rust [regression template](https://raw.githubusercontent.com/rust-lang/rust/HEAD/.github/ISSUE_TEMPLATE/regression.md) |
 | An epic is a hub of steps; each matter is its own issue | Rust [tracking issue template](https://raw.githubusercontent.com/rust-lang/rust/HEAD/.github/ISSUE_TEMPLATE/tracking_issue.md) |
-| A decision states its options and how it is confirmed | [MADR](https://raw.githubusercontent.com/adr/madr/develop/template/adr-template.md) |
+| A decision states its drivers, its options and how it is confirmed | [MADR](https://raw.githubusercontent.com/adr/madr/develop/template/adr-template.md) |
 | Explicit non-goals | Kubernetes [KEP template](https://raw.githubusercontent.com/kubernetes/enhancements/master/keps/NNNN-kep-template/README.md) |

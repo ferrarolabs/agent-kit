@@ -6,7 +6,7 @@ const os = require('node:os');
 const path = require('node:path');
 const {
   TYPES, SKILL, PREFIXES, sectionsFromDoc, sectionsFromTemplate, compare, priorityLineErrors, kindsFromDoc, idError,
-  prefixesFromDoc, prefixesFromReference, parseForm, formErrors, frontmatter, load, run,
+  prefixesFromDoc, prefixesFromReference, parseGuide, frontmatter, load, run,
 } = require('./issue-bodies');
 
 const { KINDS, check } = require('../../.claude/skills/writing-issues/check-text');
@@ -17,13 +17,14 @@ const ROOT = path.join(__dirname, '..', '..');
 // A copy of everything run() reads, in a temp folder, with one file changed by `edit`.
 function brokenCopy(rel, edit) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'issue-bodies-'));
-  for (const sub of ['.claude/skills/writing-issues/templates', '.github/ISSUE_TEMPLATE', 'docs']) {
+  for (const sub of ['.claude/skills/writing-issues/templates', '.claude/skills/writing-issues/types', '.github/ISSUE_TEMPLATE', 'docs']) {
     fs.mkdirSync(path.join(dir, sub), { recursive: true });
   }
   const files = [
     'docs/issue-structure.md',
     '.claude/skills/writing-issues/reference.md',
     ...fs.readdirSync(path.join(SKILL, 'templates')).map((f) => `.claude/skills/writing-issues/templates/${f}`),
+    ...fs.readdirSync(path.join(SKILL, 'types')).map((f) => `.claude/skills/writing-issues/types/${f}`),
     ...fs.readdirSync(path.join(ROOT, '.github/ISSUE_TEMPLATE')).map((f) => `.github/ISSUE_TEMPLATE/${f}`),
   ];
   for (const f of files) fs.copyFileSync(path.join(ROOT, f), path.join(dir, f));
@@ -50,15 +51,15 @@ test('every type has a template, and its sections match the doc', () => {
   assert.deepEqual(priorityLineErrors(templates, raw), []);
 });
 
-// A change here is a decision of its own. The last one: ADR 0043.
+// A change here is a decision of its own. The last one: ADR 0044.
 test('the doc table "The body of each type" is pinned', () => {
   assert.deepEqual(load().doc, {
-    Bug: ['Problem', 'Steps to reproduce', 'Expected', 'Actual', 'Impact', 'Context', 'Out of scope', 'Done when', 'Open questions'],
+    Bug: ['Steps to reproduce', 'Expected', 'Actual', 'Impact', 'Context', 'Out of scope', 'Done when', 'Open questions'],
     Task: ['Problem', 'Goal', 'Context', 'Requirements', 'Out of scope', 'Done when', 'Open questions'],
-    Epic: ['Problem', 'Goal', 'Context', 'Out of scope', 'Done when', 'Open questions'],
-    'User story': ['Problem', 'Goal', 'Context', 'Out of scope', 'Done when', 'Open questions'],
-    'Technical story': ['Problem', 'Goal', 'Context', 'Out of scope', 'Done when', 'Open questions'],
-    Decision: ['Question', 'Why now', 'Context', 'Options', 'Recommendation', 'What it blocks', 'Done when', 'Open questions'],
+    Epic: ['Problem', 'Goal', 'Context', 'Out of scope', 'Open questions'],
+    'User story': ['Problem', 'Goal', 'Context', 'Out of scope', 'Open questions'],
+    'Technical story': ['Problem', 'Goal', 'Context', 'Out of scope', 'Open questions'],
+    Decision: ['Question', 'Why now', 'Criteria', 'Context', 'Options', 'Recommendation', 'Done when', 'Open questions'],
   });
 });
 
@@ -92,7 +93,7 @@ test('the doc parser reads only its own table', () => {
 
 test('every template section with a prefix holds its ID skeleton line', () => {
   const { raw } = load();
-  const want = { Bug: ['D'], Task: ['R', 'D'], Epic: ['D'], 'User story': ['D'], 'Technical story': ['D'], Decision: ['D'] };
+  const want = { Bug: ['D'], Task: ['R', 'D'], Epic: [], 'User story': [], 'Technical story': [], Decision: ['D'] };
   for (const [type, prefixes] of Object.entries(want)) {
     for (const p of prefixes) assert.match(raw[type], new RegExp(`^- \\*\\*${p}1\\*\\* · `, 'm'), `${type} has ${p}1`);
   }
@@ -113,38 +114,77 @@ test('a template with the wrong prefix fails, and a longer prefix never satisfie
   assert.equal(idError('x', 'R', `- **R1**${sep}…\n`), null);
 });
 
-test('the kit forms carry their skeletons, and the owner field is gone', () => {
-  const { forms } = load();
-  assert.deepEqual(Object.keys(forms).sort(), ['bug.yml', 'decision.yml', 'feature.yml']);
-  const feature = parseForm(forms['feature.yml']).fields;
-  assert.equal(feature.find((f) => f.label === 'What Elia does by hand'), undefined);
-  const done = feature.find((f) => f.label === 'Done when');
-  assert.match(done.description, /Verified by: owner/);
-  assert.match(done.value, /^- \*\*D1\*\* · /m);
-  assert.match(parseForm(forms['bug.yml']).fields.find((f) => f.label === 'Fixed when').value, /^- \*\*D1\*\* · /m);
+const GH = '.github/ISSUE_TEMPLATE/';
+const TYPES_DIR = '.claude/skills/writing-issues/types/';
+
+test('a container template with an ID line fails', () => {
+  const out = errorsAfter('.claude/skills/writing-issues/templates/epic.md', (t) => t.replace('## Out of scope\n', '## Out of scope\n- **D1** · x\n'));
+  assert.match(out, /Epic template: an ID line/);
 });
 
-test('a form field with a placeholder and no value fails', () => {
-  const out = errorsAfter('.github/ISSUE_TEMPLATE/bug.yml', (t) => t.replace('      value: |', '      placeholder: |'));
-  assert.match(out, /bug\.yml, Fixed when: no "value:" skeleton/);
+test('a long hint, a second one, one that names a script, or another Priority or first line fails', () => {
+  const hint = (to) => errorsAfter(TASK, (t) => t.replace(/<!-- What a reader would expect[^>]*-->/, to));
+  assert.match(hint(`<!-- ${'x'.repeat(200)} -->`), /Task template: hint of 209 characters, at most 200/);
+  assert.doesNotMatch(hint(`<!-- ${'x'.repeat(191)} -->`), /hint of/);
+  assert.match(hint('<!-- a --> <!-- b -->'), /Task template, Out of scope: 2 hints, want 1/);
+  assert.match(hint('no hint'), /Task template, Out of scope: 0 hints, want 1/);
+  assert.match(hint('<!-- Run check-text.js -->'), /a hint names what a person on GitHub doesn't have/);
+  assert.match(errorsAfter(TASK, (t) => t.replace('By hand? ', '')), /Task template: the Priority hint/);
+  assert.match(errorsAfter(TASK, (t) => t.replace('can be public', 'is public')), /Task template: doesn't start with/);
 });
 
-test('a form field with the wrong prefix fails', () => {
-  const out = errorsAfter('.github/ISSUE_TEMPLATE/bug.yml', (t) => t.replace('- **D1** · ', '- **R1** · '));
-  assert.match(out, /bug\.yml, Fixed when: wrong prefix: found R1, want D1/);
+test('a GitHub template that differs from the skill in one word of a hint fails, whichever side changed', () => {
+  const want = /ISSUE_TEMPLATE\/task\.md: the text isn't the skill's template/;
+  assert.match(errorsAfter(`${GH}task.md`, (t) => t.replace('would expect here', 'might expect here')), want);
+  assert.match(errorsAfter(TASK, (t) => t.replace('would expect here', 'might expect here')), want);
 });
 
-test('a form that loses its Done when field fails', () => {
-  const out = errorsAfter('.github/ISSUE_TEMPLATE/feature.yml', (t) => t.replace('label: Done when', 'label: Proof'));
-  assert.match(out, /feature\.yml: no field for D/);
+test('GitHub front matter: a wrong type, a label, a name GitHub hides, a lost title', () => {
+  assert.match(errorsAfter(`${GH}epic.md`, (t) => t.replace('type: Epic', 'type: Task')), /epic\.md: front matter type is Task, want Epic/);
+  assert.match(errorsAfter(`${GH}task.md`, (t) => t.replace('type: Task', 'labels: x\ntype: Task')), /task\.md: front matter labels is x, want none/);
+  assert.match(errorsAfter(`${GH}bug.md`, (t) => t.replace('name: Bug report', 'name: Bug')), /bug\.md: front matter name is Bug, want Bug report/);
+  assert.match(errorsAfter(`${GH}decision.md`, (t) => t.replace(/title: .*\n/, '')), /decision\.md: front matter title is missing/);
 });
 
-test('a form read as no textarea, or with an unknown key, fails', () => {
-  assert.match(formErrors('decision.yml', 'name: x\nbody:\n').join('\n'), /no textarea field read/);
-  assert.match(formErrors('decision.yml', 'name: x\n').join('\n'), /no "body:"/);
-  const odd = 'body:\n  - type: textarea\n    attributes:\n      label: Done when\n      render: shell\n';
-  assert.match(formErrors('decision.yml', odd).join('\n'), /unexpected key "render"/);
-  assert.match(formErrors('new.yml', 'body:\n').join('\n'), /a form FORM_EXPECT doesn't list/);
+test('the GitHub folder holds the six templates, and config.yml if there is one', () => {
+  const dir = brokenCopy(`${GH}task.md`, (t) => t.replace('type: Task', 'type: Taskx'));
+  fs.writeFileSync(path.join(dir, GH, 'config.yml'), 'blank_issues_enabled: true\n');
+  assert.doesNotMatch(run(dir).join('\n'), /config\.yml/);
+  fs.writeFileSync(path.join(dir, GH, 'feature.yml'), 'name: x\n');
+  fs.unlinkSync(path.join(dir, GH, 'bug.md'));
+  const out = run(dir).join('\n');
+  assert.match(out, /feature\.yml: not a template of a type/);
+  assert.match(out, /bug\.md: missing/);
+});
+
+test('a guide that misses a section, an "In" or an "Out", or is too long, fails', () => {
+  const guide = (edit) => errorsAfter(`${TYPES_DIR}task.md`, edit);
+  assert.match(guide((t) => t.replace(/^- \*\*Goal\.\*\*.*\n/m, '')), /Task guide: covers "Problem · Context/);
+  assert.match(guide((t) => t.replace('**Goal.** In: ', '**Goal.** ')), /Task guide, Goal: doesn't start with "In:"/);
+  assert.match(guide((t) => t.replace(' Out: how.', '')), /Task guide, Goal: doesn't say what stays out/);
+  assert.match(guide((t) => `${t}${'word '.repeat(700)}`), /Task guide: \d+ words, at most 700/);
+});
+
+test('an example that breaks a rule fails', () => {
+  const task = (from, to) => errorsAfter(`${TYPES_DIR}task.md`, (t) => t.replace(from, to));
+  assert.match(task('says: "The name is who added the item."', 'is merged.'), /Task example: Done when speaks of the PR/);
+  assert.match(task('**What you do.** Nothing.', ''), /Task example: label missing/);
+  assert.match(task('- **R1** · ', '- **D1** · '), /Task example: Requirements: wrong prefix/);
+  assert.match(task(' · Verified by: test — a list with one member has no names.', ''), /Task example: a requirement without "Verified by"/);
+  assert.match(task('## Out of scope\n- ', '## Depends on\n- '), /Task example: sections are .*Depends on/);
+  assert.match(task('## Goal\n', '## Goal\n<!-- x -->\n'), /Task example: a hint is left/);
+  assert.match(task('## Goal\n', '## Goal\n…\n'), /Task example: a skeleton line is left/);
+  assert.match(task('**Priority**: 60, set by the agent: it', '**Priority**: it'), /Task example: no Priority/);
+  assert.match(task('## Goal\n', `## Goal\n${'word '.repeat(60)}\n`), /Task example: \d+ words in the details, at most 300/);
+  assert.match(task('Title: **The', 'Title: **feat(list): The'), /Task example: title .*only a Decision has a prefix/);
+  assert.match(task('Title: **The', `Title: **${'x'.repeat(60)} The`), /Task example: title of \d+ characters/);
+  assert.match(errorsAfter(`${TYPES_DIR}decision.md`, (t) => t.replace('**Decide: do', '**Do')), /Decision example: title/);
+  assert.match(errorsAfter(`${TYPES_DIR}epic.md`, (t) => t.replace(/^Proven by.*\n/m, '')), /Epic example: the Goal has no "Proven by/);
+});
+
+test('the guide parser reads the list, the title and the example', () => {
+  const { items, title, example } = parseGuide('# X\n\n## What goes in, what stays out\n- **A.** In: b.\n\n## Example\nTitle: **T**\n\n````markdown\n```text\nx\n```\n````\n');
+  assert.deepEqual([items, title, example], [{ A: 'In: b.' }, 'T', '```text\nx\n```\n']);
 });
 
 test('the prefix lists in the doc and reference.md equal PREFIXES, and a drift fails', () => {
@@ -193,8 +233,8 @@ test('the kit rules give the script\'s path, and it is a synced file', () => {
 });
 
 test('error messages name files by their path in the repo', () => {
-  const out = errorsAfter('.github/ISSUE_TEMPLATE/bug.yml', (t) => t.replace('- **D1** · ', '- D1 · '));
-  assert.ok(!out.includes(os.tmpdir()), out);
+  const out = errorsAfter(`${GH}bug.md`, (t) => t.replace('type: Bug', 'type: Task'));
+  assert.ok(out && !out.includes(os.tmpdir()), out);
 });
 
 // The cold reader's frontmatter is checked in agents.test.js, with every other agent.

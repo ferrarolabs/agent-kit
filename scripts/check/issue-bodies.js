@@ -3,31 +3,43 @@
 //   ends its closed block with the Priority line, and holds an ID skeleton line (`- **R1** · …`) in each section with a prefix;
 // - the doc's list in "The writing standard" and each template's top part equal KINDS in the skill's
 //   check-text.js, the one source of the labels and the limits (ADR 0043);
-// - each kit issue form prefills its fields that have a prefix with that skeleton, through `value:`;
+// - each template has one short hint per section, for a person or an agent alike;
+// - GitHub's templates (.github/ISSUE_TEMPLATE/) are the skill's, word for word, under their front matter;
+// - each type's guide (types/<type>.md) covers every section of its type, and its example follows the rules (ADR 0044);
 // - the prefix list in the doc and in the skill's reference.md equals PREFIXES below.
 // Run: node scripts/check/issue-bodies.js
 const fs = require('node:fs');
 const path = require('node:path');
-const { KINDS, labelsOf } = require('../../.claude/skills/writing-issues/check-text');
+const { KINDS, labelsOf, check: checkText } = require('../../.claude/skills/writing-issues/check-text');
 
 const ROOT = path.join(__dirname, '..', '..');
 const SKILL = path.join(ROOT, '.claude', 'skills', 'writing-issues');
 const TYPES = ['Epic', 'User story', 'Technical story', 'Task', 'Bug', 'Decision'];
 
-// Section heading → ID prefix. Keyed by template headings only.
+// Section heading → ID prefix. Containers have neither section: their checks are their last sub-issue (ADR 0044).
 const PREFIXES = {
   Requirements: 'R',
   'Done when': 'D',
 };
+const CONTAINERS = ['Epic', 'User story', 'Technical story'];
 
-// Form labels that differ from the template heading they stand for. The forms' fields belong to
-// "Define the issue body for each issue type, as issue forms" (ferrarolabs/agent-kit#147, ADR 0030):
-// once it aligns the labels with the headings, this table empties.
-const FORM_LABELS = { 'Fixed when': 'Done when' };
-
-// The prefixes each form must carry at least. Every field whose label maps to a prefix is checked
-// anyway; this list makes a removed or renamed field fail. A form missing from it is an error.
-const FORM_EXPECT = { 'feature.yml': ['D'], 'bug.yml': ['D'], 'decision.yml': [] };
+// GitHub's templates: name and about, as the "New issue" page shows them. GitHub hides a name of 3
+// characters or fewer, so Bug is "Bug report".
+const GITHUB = {
+  Task: { name: 'Task', about: 'One change, done in one go. Not sure? Pick this.' },
+  Bug: { name: 'Bug report', about: 'Something that works wrongly today.' },
+  Decision: { name: 'Decision', about: 'One question only the owner can answer.', title: '"Decide: "' },
+  'User story': { name: 'User story', about: 'Groups the tasks behind one result a user notices.' },
+  'Technical story': { name: 'Technical story', about: 'Groups the tasks behind one result no user notices.' },
+  Epic: { name: 'Epic', about: 'Groups stories and tasks that reach a broad goal.' },
+};
+const LINT_LINE = '<!-- markdownlint-disable-file MD033 MD041 -->\n';
+const PUBLIC_LINE = '<!-- This issue can be public: no passwords, keys or personal data. -->\n';
+const PRIORITY_LINE = '**Priority**: <!-- 1 to 100 and why. By hand? Leave it empty: an agent sets it. -->\n';
+const MAX_HINT = 200; // characters
+const MAX_GUIDE = 700; // words
+const MAX_EXAMPLE = 300; // words in the example's details
+const MAX_TITLE = 80; // characters
 
 const ID_ANY = /^- \*\*([A-Z]+)(\d+)\*\* · /m;
 const idLine = (prefix) => new RegExp(`^- \\*\\*${prefix}1\\*\\* · `, 'm');
@@ -70,6 +82,7 @@ function idError(where, prefix, body) {
 function templateIdErrors(raw) {
   const errors = [];
   for (const [type, text] of Object.entries(raw)) {
+    if (CONTAINERS.includes(type) && ID_ANY.test(text)) errors.push(`${type} template: an ID line, but a container has nothing to prove`);
     for (const [heading, body] of sectionBodies(text)) {
       const prefix = PREFIXES[heading];
       if (!prefix) continue;
@@ -163,76 +176,127 @@ function prefixListErrors(where, got) {
   return show(got) === show(PREFIXES) ? [] : [`${where}: prefix list says ${show(got)}; PREFIXES says ${show(PREFIXES)}`];
 }
 
-// Reads only what the kit's issue forms use: `body:`, then `- type: <t>` items whose `attributes:`
-// hold `key: text` or `key: |` blocks. Anything else under an item is an error, not a skip.
-function parseForm(text) {
-  const lines = text.split('\n');
-  const start = lines.findIndex((l) => l === 'body:');
-  if (start < 0) return { fields: [], errors: ['no "body:"'] };
-  const fields = [];
+const fileOf = (type) => `${type.toLowerCase().replace(/ /g, '-')}.md`;
+const typeOf = (file) => file[0].toUpperCase() + file.slice(1, -3).replace(/-/g, ' ');
+const wordCount = (text) => text.split(/\s+/).filter(Boolean).length;
+
+// Each hint of a skill template: one per section, short, and naming nothing a person on GitHub doesn't have.
+function hintErrors(raw) {
   const errors = [];
-  let field = null;
-  let block = null; // [key, indent]
-  for (let i = start + 1; i < lines.length; i++) {
-    const line = lines[i];
-    const indent = line.length - line.trimStart().length;
-    if (block && (line.trim() === '' || indent > block[1])) {
-      field[block[0]] += `${line.slice(block[1] + 2)}\n`;
-      continue;
+  for (const [type, text] of Object.entries(raw)) {
+    const where = `${type} template`;
+    if (!text.startsWith(LINT_LINE + PUBLIC_LINE)) errors.push(`${where}: doesn't start with the lint line and the line on public issues`);
+    if (!text.includes(`\n${PRIORITY_LINE}`)) errors.push(`${where}: the Priority hint isn't the agreed one`);
+    for (const [heading, body] of sectionBodies(text)) {
+      const hints = body.split('**Priority**')[0].match(/<!--[\s\S]*?-->/g) || [];
+      if (hints.length !== 1) errors.push(`${where}, ${heading}: ${hints.length} hints, want 1`);
     }
-    block = null;
-    if (line.trim() === '' || line.trimStart().startsWith('#')) continue;
-    const item = line.match(/^ {2}- type: (\w+)\s*$/);
-    if (item) {
-      field = { type: item[1] };
-      fields.push(field);
-      continue;
-    }
-    const kv = line.match(/^( {4,})([\w-]+):\s?(.*)$/);
-    if (!field || !kv) {
-      errors.push(`line ${i + 1}: unexpected "${line.trim()}"`);
-      continue;
-    }
-    const [, sp, key, val] = kv;
-    if (['attributes', 'validations', 'id', 'required'].includes(key)) continue;
-    if (!['label', 'description', 'placeholder', 'value'].includes(key)) {
-      errors.push(`line ${i + 1}: unexpected key "${key}"`);
-      continue;
-    }
-    if (val === '|' || val === '|-') {
-      field[key] = '';
-      block = [key, sp.length];
-    } else {
-      field[key] = val.replace(/^(["'])(.*)\1$/, '$2');
+    for (const [hint] of text.slice(LINT_LINE.length).matchAll(/<!--[\s\S]*?-->/g)) {
+      const short = `${hint.slice(0, 40)}…`;
+      if (hint.length > MAX_HINT) errors.push(`${where}: hint of ${hint.length} characters, at most ${MAX_HINT}: ${short}`);
+      if (/\.(?:js|md)\b|SKILL|set by the agent/.test(hint)) errors.push(`${where}: a hint names what a person on GitHub doesn't have: ${short}`);
     }
   }
-  return { fields, errors };
+  return errors;
 }
 
-function formErrors(name, text) {
-  const where = `.github/ISSUE_TEMPLATE/${name}`;
-  if (!(name in FORM_EXPECT)) return [`${where}: a form FORM_EXPECT doesn't list; add it with the prefixes it must carry`];
-  const { fields, errors } = parseForm(text);
-  const out = errors.map((e) => `${where}: ${e}`);
-  const textareas = fields.filter((f) => f.type === 'textarea');
-  if (!textareas.length) out.push(`${where}: no textarea field read`);
-  const seen = new Set();
-  for (const f of textareas) {
-    const heading = FORM_LABELS[f.label] || f.label;
-    const prefix = PREFIXES[heading];
-    if (!prefix) continue;
-    seen.add(prefix);
-    if (f.value === undefined) {
-      out.push(`${where}, ${f.label}: no "value:" skeleton (a placeholder isn't kept in the body)`);
+// .github/ISSUE_TEMPLATE/: the six files and nothing else, each the skill's template under its front matter.
+function githubErrors(github, raw) {
+  const errors = [];
+  const at = (file) => `.github/ISSUE_TEMPLATE/${file}`;
+  for (const file of Object.keys(github)) {
+    if (file !== 'config.yml' && !TYPES.some((t) => fileOf(t) === file)) errors.push(`${at(file)}: not a template of a type`);
+  }
+  for (const type of TYPES) {
+    const file = fileOf(type);
+    const text = github[file];
+    if (text === undefined) {
+      errors.push(`${at(file)}: missing`);
       continue;
     }
-    const e = idError(`${where}, ${f.label}`, prefix, f.value);
-    if (e) out.push(e);
+    const want = { ...GITHUB[type], type };
+    const got = frontmatter(text) || {};
+    for (const key of new Set([...Object.keys(want), ...Object.keys(got)])) {
+      if (got[key] !== want[key]) errors.push(`${at(file)}: front matter ${key} is ${got[key] ?? 'missing'}, want ${want[key] ?? 'none'}`);
+    }
+    const body = text.replace(/^---\n[\s\S]*?\n---\n\n/, '');
+    if (raw[type] !== undefined && LINT_LINE + body !== raw[type]) errors.push(`${at(file)}: the text isn't the skill's template`);
   }
-  for (const prefix of FORM_EXPECT[name]) {
-    if (!seen.has(prefix)) out.push(`${where}: no field for ${prefix}`);
+  return errors;
+}
+
+// A guide: { items: { section: text }, title, example }.
+function parseGuide(text) {
+  const [list, rest = ''] = text.split('\n## Example\n');
+  const items = {};
+  for (const m of (list.split('\n## What goes in, what stays out\n')[1] || '').matchAll(/^- \*\*([^*]+)\.\*\* (.+)$/gm)) items[m[1]] = m[2];
+  return {
+    items,
+    title: rest.match(/^Title: \*\*(.+)\*\*$/m)?.[1] ?? '',
+    example: rest.match(/^````markdown\n([\s\S]*?)^````$/m)?.[1] ?? '',
+  };
+}
+
+// The sections whose guide must also say what stays out. The others have nothing people put there by mistake.
+const NO_OUT = {
+  Task: ['Out of scope'],
+  Bug: ['Impact', 'Out of scope', 'Open questions'],
+  Decision: ['Recommendation', 'Open questions'],
+  Epic: ['Out of scope', 'Open questions'],
+  'User story': ['Out of scope', 'Open questions'],
+  'Technical story': ['Out of scope', 'Open questions'],
+};
+
+function guideErrors(guides, doc) {
+  const errors = [];
+  for (const type of Object.keys(guides)) {
+    if (!TYPES.includes(type)) errors.push(`${type} guide: a guide for a type that doesn't exist`);
   }
-  return out;
+  for (const type of TYPES) {
+    const where = `${type} guide`;
+    if (guides[type] === undefined) {
+      errors.push(`${where}: missing`);
+      continue;
+    }
+    const { items, title, example } = parseGuide(guides[type]);
+    const sections = doc[type] || [];
+    if (Object.keys(items).join(' · ') !== sections.join(' · ')) errors.push(`${where}: covers "${Object.keys(items).join(' · ')}", the doc has "${sections.join(' · ')}"`);
+    for (const [section, item] of Object.entries(items)) {
+      if (!/^In: \S/.test(item)) errors.push(`${where}, ${section}: doesn't start with "In:"`);
+      if (!NO_OUT[type].includes(section) && !/ Out: \S/.test(item)) errors.push(`${where}, ${section}: doesn't say what stays out`);
+    }
+    const words = wordCount(guides[type]);
+    if (words > MAX_GUIDE) errors.push(`${where}: ${words} words, at most ${MAX_GUIDE}`);
+    errors.push(...exampleErrors(type, title, example, sections).map((e) => `${type} example: ${e}`));
+  }
+  return errors;
+}
+
+// A filled body: what an agent copies, so it breaks no rule. Open questions and Context may be absent.
+function exampleErrors(type, title, text, sections) {
+  if (!text) return ['none found'];
+  const errors = [...checkText(kindOf(type), text).errors];
+  if (!title || title.length > MAX_TITLE) errors.push(`title of ${title.length} characters, want 1 to ${MAX_TITLE}`);
+  if (/^\w+(\([^)]*\))?!?: /.test(title) !== (type === 'Decision') || (type === 'Decision' && !title.startsWith('Decide: '))) {
+    errors.push(`title "${title}": only a Decision has a prefix, "Decide: "`);
+  }
+  const optional = ['Context', 'Open questions'];
+  const got = sectionBodies(text);
+  const want = sections.filter((s) => !optional.includes(s) || got.some(([h]) => h === s));
+  if (got.map(([h]) => h).join(' · ') !== want.join(' · ')) errors.push(`sections are "${got.map(([h]) => h).join(' · ')}", want "${want.join(' · ')}"`);
+  if (/<!--/.test(text)) errors.push('a hint is left');
+  if (/…/.test(text)) errors.push('a skeleton line is left');
+  for (const [heading, body] of got) {
+    const e = PREFIXES[heading] && idError(heading, PREFIXES[heading], body);
+    if (e) errors.push(e);
+    if (heading === 'Requirements' && body.split('\n').some((l) => l.startsWith('- ') && !/ · Verified by: (?:test|e2e|owner) — \S/.test(l))) errors.push('a requirement without "Verified by"');
+    if (heading === 'Done when' && /\bPRs?\b|\bmerged\b|\bCI\b/.test(body)) errors.push('Done when speaks of the PR, which can\'t be true when it opens');
+    if (heading === 'Goal' && CONTAINERS.includes(type) && !/^Proven by the last sub-issue: \S/m.test(body)) errors.push('the Goal has no "Proven by the last sub-issue:" line');
+  }
+  if (!/^\*\*Priority\*\*: \d{1,3}, set by the agent: \S/m.test(text)) errors.push('no Priority with its number and reason');
+  const details = wordCount(text.slice(text.indexOf('<details>')));
+  if (details > MAX_EXAMPLE) errors.push(`${details} words in the details, at most ${MAX_EXAMPLE}`);
+  return errors;
 }
 
 function frontmatter(text) {
@@ -252,23 +316,23 @@ function load(root = ROOT) {
   const templates = {};
   const raw = {};
   for (const file of fs.readdirSync(dir).filter((f) => f.endsWith('.md'))) {
-    const type = file[0].toUpperCase() + file.slice(1, -3).replace(/-/g, ' ');
+    const type = typeOf(file);
     raw[type] = fs.readFileSync(path.join(dir, file), 'utf8');
     templates[type] = sectionsFromTemplate(raw[type]);
   }
   const docText = fs.readFileSync(path.join(root, 'docs', 'issue-structure.md'), 'utf8');
   const reference = fs.readFileSync(path.join(skill, 'reference.md'), 'utf8');
-  const formDir = path.join(root, '.github', 'ISSUE_TEMPLATE');
-  const forms = {};
-  for (const file of fs.readdirSync(formDir).filter((f) => /\.ya?ml$/.test(f) && f !== 'config.yml')) {
-    forms[file] = fs.readFileSync(path.join(formDir, file), 'utf8');
-  }
-  return { doc: sectionsFromDoc(docText), docText, templates, raw, reference, forms };
+  const guides = {};
+  for (const file of fs.readdirSync(path.join(skill, 'types'))) guides[typeOf(file)] = fs.readFileSync(path.join(skill, 'types', file), 'utf8');
+  const githubDir = path.join(root, '.github', 'ISSUE_TEMPLATE');
+  const github = {};
+  for (const file of fs.readdirSync(githubDir)) github[file] = fs.readFileSync(path.join(githubDir, file), 'utf8');
+  return { doc: sectionsFromDoc(docText), docText, templates, raw, reference, guides, github };
 }
 
 // Every error, for the repo at root. Messages name files by their path in the repo.
 function run(root = ROOT) {
-  const { doc, docText, templates, raw, reference, forms } = load(root);
+  const { doc, docText, templates, raw, reference, guides, github } = load(root);
   return [
     ...compare(doc, templates),
     ...priorityLineErrors(templates, raw),
@@ -276,7 +340,9 @@ function run(root = ROOT) {
     ...templateIdErrors(raw),
     ...prefixListErrors('docs/issue-structure.md', prefixesFromDoc(docText)),
     ...prefixListErrors('.claude/skills/writing-issues/reference.md', prefixesFromReference(reference)),
-    ...Object.entries(forms).flatMap(([name, text]) => formErrors(name, text)),
+    ...hintErrors(raw),
+    ...githubErrors(github, raw),
+    ...guideErrors(guides, doc),
   ];
 }
 
@@ -284,12 +350,12 @@ if (require.main === module) {
   const errors = run();
   for (const e of errors) console.error(`::error::${e}`);
   if (errors.length) process.exit(1);
-  console.log(`issue bodies: ${TYPES.length} templates and ${Object.keys(KINDS).length} kinds of text match docs/issue-structure.md; ID placeholders, prefix lists and forms are in place`);
+  console.log(`issue bodies: ${TYPES.length} templates and ${Object.keys(KINDS).length} kinds of text match docs/issue-structure.md; GitHub's templates equal the skill's, and each type has its guide`);
 }
 
 module.exports = {
-  TYPES, SKILL, PREFIXES, FORM_LABELS, FORM_EXPECT,
+  TYPES, SKILL, PREFIXES, GITHUB,
   sectionsFromDoc, sectionBodies, sectionsFromTemplate, compare, priorityLineErrors, kindsFromDoc, kindErrors,
   idError, templateIdErrors, prefixesFromDoc, prefixesFromReference, prefixListErrors,
-  parseForm, formErrors, frontmatter, load, run,
+  hintErrors, githubErrors, parseGuide, guideErrors, frontmatter, load, run,
 };

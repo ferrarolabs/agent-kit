@@ -44,7 +44,7 @@ The user is whoever uses what the repo ships; in a harness or docs repo, no user
 
 Say the type and why, in one line. The owner can change it. The type can also change later: a "bug" that never worked is a Task, or a story if it has several pieces, and you say so when you switch.
 
-**Epic, User story and Technical story only group issues.** Their work, and their final checks, are their sub-issues, each written with this skill on its own. The final checks are the **last** sub-issue, with the lowest Priority among its siblings: sub-issues are sorted by Priority, and the parent closes by itself when all are closed. Which type sits under which is in [How issues nest](https://github.com/ferrarolabs/agent-kit/blob/main/docs/issue-structure.md#how-issues-nest): at most three levels, no Epic under an Epic, no story under a story, nothing under a Task, a Bug or a Decision. Any type can stand alone.
+**Epic, User story and Technical story only group issues.** Their work, and their final checks, are their sub-issues, each written with this skill on its own. The final checks are the **last** sub-issue: turn the parent's *Proven by the last sub-issue* line into its requirements, and give it the lowest Priority among its siblings: sub-issues are sorted by Priority, and the parent closes by itself when all are closed. Which type sits under which is in [How issues nest](https://github.com/ferrarolabs/agent-kit/blob/main/docs/issue-structure.md#how-issues-nest): at most three levels, no Epic under an Epic, no story under a story, nothing under a Task, a Bug or a Decision. Any type can stand alone.
 
 **When an issue turns out bigger than its type:**
 
@@ -71,7 +71,7 @@ What the owner asks for is often a solution. Find the problem behind it before w
 - **Split the solution from the problem.** Restate the request, then ask what it is for.
 - **Ask about the past, never the hypothetical.** "When did this last happen? What did you do? What did it cost?" Never "would you use…?": everyone says yes.
 - **Ask why until the problem is one this project owns.** Then stop.
-- **Write the job story**, for an Epic, a story or a Task a user notices: *When [situation], I want [motivation], so I can [outcome]*. It names no solution.
+- **Write the job story**, for an Epic, a User story or a Task a user notices: *When [situation], I want [motivation], so I can [outcome]*. It names no solution.
 - **Ask the kill question, as a fact.** "How have you managed without it so far?" If the answer is "fine", say so: it may not be worth building.
 - **Reframe when the evidence says so.** If the need is smaller or different, propose it. The owner chooses. A rejected reframe goes in Out of scope, with the owner's reason, so nobody proposes it again.
 
@@ -92,12 +92,12 @@ Keep a list of open points and show it as it shrinks. For each case an agent wou
 ## 5. Write the body
 Every text on GitHub has two parts, by [the writing standard](https://github.com/ferrarolabs/agent-kit/blob/main/docs/issue-structure.md#the-writing-standard): a short **top part** for people, then one closed block, "Details for agents".
 
-Copy `templates/<type>.md` and fill it in. Keep its labels and sections, in its order, and replace every `<!-- … -->` comment and every skeleton line with content. **Write the details first, then the top part**, from what the details say.
+Read `types/<type>.md`, only the one of your type: what goes in each section, what stays out, and a filled example. Then copy `templates/<type>.md` and fill it in. Keep its labels and sections, in its order, and replace every `<!-- … -->` comment and every skeleton line with content. The Priority line is `**Priority**: <n>, set by the agent: <why>. The owner can change it.`, never empty. **Write the details first, then the top part**, from what the details say.
 
 The top part:
 
 - **Plain words.** Reread it and ask: would someone who never opened the repo understand this? No file name or path, no internal term. A common command, such as `npm test`, is fine.
-- **It names what matters.** A new tool, host, permission, secret or outward action, and anything the owner must do, is there in plain words. The details only refine it. If the two disagree, the top part wins.
+- **It names what matters.** A new tool, host, permission, secret or outward action, and anything the owner must do, is there in plain words. The details only refine it. If the two disagree, the top part wins. It promises nothing the details don't state and prove.
 - **No status and no list of sub-issues** in an Epic or a story: GitHub shows both.
 
 Keep the draft outside the repo and check it, until it prints `ok`:
@@ -110,6 +110,7 @@ With no kind it lists the kinds and their labels. It checks shape only, not clar
 
 The details:
 
+- **Nothing twice.** The details add facts, files and numbers to the top part; they don't repeat it. What stays out of every body, and how to write a title, is in [reference.md §3](reference.md#3-writing-rules-in-detail).
 - **Self-contained.** No "as discussed", no reference to this conversation. Every project term is explained in the line where it first appears.
 - **Problem before solution.** The Problem names no solution, so the Goal can be challenged.
 - **One requirement, one test.** Requirements live only in a Task. One that a user notices is a *Given / When / Then*. Each ends with *Verified by:* and how.
@@ -118,10 +119,10 @@ The details:
 - **An example where behaviour isn't obvious**: a real input and its expected output.
 - **Assumptions are marked** as `Assumption:` in the line they shape.
 - **Links, by name.** Issues, PRs, ADRs and files are clickable links named by their title.
-- **Done when** holds only what the requirements don't already cover, and every line can be checked.
+- **Done when** holds only what the requirements don't already cover, and every line can be checked before the merge.
 
 ## 6. Cold read
-Start the `cold-reader` agent (`.claude/agents/cold-reader.md`). Give it **only the body** and, under it, the project's `CLAUDE.md` as "standing rules": the implementer has those too. No conversation, no plan, no links to follow. If that agent isn't available, start a fresh subagent on `claude-opus-5-5` with the brief from `reference.md`, and tell it to use no tools.
+Start the `cold-reader` agent (`.claude/agents/cold-reader.md`). Give it **only the body** and, under it, the project's `CLAUDE.md` as "standing rules": the implementer has those too. For an Epic or a story, say that it only groups work, so a detail of one piece belongs to its sub-issue. No conversation, no plan, no links to follow. If that agent isn't available, start a fresh subagent on `claude-opus-5-5` with the brief from `reference.md`, and tell it to use no tools.
 
 It returns what it would build, every line it could read two ways, every requirement it can't test, and every case missing.
 

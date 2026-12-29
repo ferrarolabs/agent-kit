@@ -1,0 +1,60 @@
+# Learn — one guide and one template for each issue type
+
+> What [One GitHub issue template for each issue type](https://github.com/ferrarolabs/agent-kit/issues/147) changed, and why. Decision: [ADR 0044](../decisions/0044-one-guide-and-one-template-per-issue-type.md).
+
+## The feature in one paragraph
+Each of the six kinds of issue now has a one-page guide: what goes in each section, what stays out, and a filled example. The sections got better too. A Bug no longer says the same thing three times, a Decision has a place for what matters most, and an Epic or a story says how its goal will be proven. On GitHub, "New issue" offers six templates, equal to the ones Claude uses.
+
+## How it's layered
+
+```text
+docs/issue-structure.md            the table: which sections each type has
+.claude/skills/writing-issues/
+├── types/<type>.md                the guide: in, out, and a filled example
+├── templates/<type>.md            the empty body, one short hint per section
+└── reference.md §3                titles, and what stays out of every body
+.github/ISSUE_TEMPLATE/<type>.md   the same template, for a person on GitHub
+scripts/check/issue-bodies.js      in CI: all of these agree
+```
+
+## Concepts worth knowing
+
+### 1. A type is a question
+The fastest way to know what belongs in a text is to know which question it answers. A Task answers "what must be true after one PR?", so a list of steps doesn't belong there: the steps answer "how?", and that is the plan. A Decision answers "what do I choose, and what does it cost me?", so it needs criteria. Before, the three containers had the same words in them. Now an Epic lists results, a User story walks a path, and a Technical story gives two numbers, today's and the one to reach.
+
+### 2. Markdown template or issue form
+GitHub has two kinds. A **form** (`.yml`) has fields, can make one required, and turns each into a `###` heading. A **template** (`.md`) is a text that fills the box. We need bold labels and a closed block, which a form can't give, so we use templates and lose required fields. The part between the two `---` lines, the front matter, sets the type and the title:
+
+```yaml
+name: Bug report
+about: Something that works wrongly today.
+type: Bug
+```
+
+The name isn't just "Bug" because GitHub's docs say that a name of 3 characters or fewer isn't shown.
+
+### 3. Hints that cost something
+A `<!-- comment -->` is invisible once the issue is posted, but it stays in the text. If nobody deletes it, every agent that reads the issue pays for it. So the hints are one line, and the long explanation lives in the guide, read only while writing.
+
+### 4. Copies are fine when a test compares them
+GitHub needs its templates in its own folder, and the skill needs them in its own. Two copies drift, unless a test fails on the first different word:
+
+```js
+if (LINT_LINE + body !== raw[type]) errors.push(`${at(file)}: the text isn't the skill's template`);
+```
+
+The negative test changes one word *inside a hint*, on one side and then on the other. Changing a heading would have been caught by another check, and would have proven nothing about this one.
+
+### 5. A blind comparison
+"Is the new guide better?" is easy to answer with what you hope. So two agents wrote the same six issues, one with the old skill and one with the new. Readers who knew nothing got the twelve texts shuffled, and listed what they would have to guess. Only then were the texts matched to the skill that wrote them.
+
+## Decisions
+[ADR 0044](../decisions/0044-one-guide-and-one-template-per-issue-type.md), with what was rejected: long hints in the templates, a fixed "No new access" line, forms with required fields.
+
+## What testing found
+@@FOUND@@
+
+## Where to look
+- The guides: `.claude/skills/writing-issues/types/`. Start from `task.md`.
+- `scripts/check/issue-bodies.js`: `hintErrors`, `githubErrors`, `guideErrors`, `exampleErrors`.
+- `scripts/check/issue-bodies.test.js`: `errorsAfter()` copies the repo's files, changes one, and reads the errors.
