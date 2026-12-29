@@ -3,7 +3,8 @@ name: Maintenance
 # Keeps every issue of the org tidy (ADR 0042): the order of sub-issues, Stage Done on close, the dates, and
 # Epics and stories that follow their sub-issues. Guide: docs/guides/maintenance-job.md
 #
-# GitHub starts schedules late, by hours at times. So it also starts when an issue of this repo closes or reopens.
+# GitHub delays schedules by hours and drops most of them. So each run starts a clock (the last job here), which
+# starts the next run. The schedule, and an issue of this repo closing or reopening, restart a broken chain.
 # This log is public: the script names no private repo and prints no error text from GitHub.
 
 on:
@@ -55,3 +56,26 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           MAINTAIN_WRITE: ${{ github.event_name != 'workflow_dispatch' || inputs.write }}
         run: node scripts/maintain/maintain.js
+
+  # Starts the clock that starts the next run (maintain-clock.yml). Its own job: the one above holds the org's
+  # token and must not be able to start workflows. It runs also when that one fails or times out.
+  clock:
+    name: clock
+    needs: maintain
+    if: always() && github.ref == 'refs/heads/main' && needs.maintain.result != 'skipped'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency:
+      group: maintain-wind
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - name: start the next clock
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/maintain/clock.js

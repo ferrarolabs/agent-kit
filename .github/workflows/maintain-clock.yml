@@ -1,0 +1,39 @@
+name: Maintenance clock
+
+# Makes the maintenance job periodic (ADR 0042). GitHub delays and drops scheduled runs, so the job starts this
+# workflow when it ends, and this one starts the job again after a wait.
+#
+# The wait is the timer of the environment `maintain-clock`: until it is over, no runner is used.
+# To stop the chain, disable this workflow on its page. Guide: docs/guides/maintenance-job.md
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+# One clock at a time: a second one queues, so there is never more than one chain.
+concurrency:
+  group: maintain-clock
+  cancel-in-progress: false
+
+jobs:
+  ring:
+    name: ring
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # Allows only main, and holds no secret.
+    environment: maintain-clock
+    permissions:
+      actions: write
+    steps:
+      - name: start the maintenance job
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          for wait in 10 30 0; do
+            gh workflow run maintain.yml --ref main -f write=true && exit 0
+            sleep "$wait"
+          done
+          exit 1

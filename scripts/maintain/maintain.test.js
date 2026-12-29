@@ -171,7 +171,7 @@ test('R6, R9: the workflow: every 10 minutes, dry by hand, its own group, nothin
   assert.match(workflow, /environment: \$\{\{ github\.ref == 'refs\/heads\/main' && 'projects' \|\| 'projects-branch' \}\}/);
   assert.doesNotMatch(workflow, /cancel-in-progress: true|group: projects\b/);
   const scripts = [...workflow.matchAll(/run: (.*)/g)].map((m) => m[1]);
-  assert.equal(scripts.length, 2);
+  assert.equal(scripts.length, 3);
   for (const s of scripts) assert.doesNotMatch(s, /\$\{\{|^[|>]/);
   assert.ok(fs.existsSync(path.join(__dirname, '../../.github/workflows', realConfig.guard)));
 });
