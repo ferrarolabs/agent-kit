@@ -17,4 +17,4 @@ Every PR that adds or changes behaviour ships a note here, `<story>.md`, written
 For a developer who knows the stack's basics and wants to grow. The why, not only the what. Short sentences, real snippets, no filler.
 
 ## Keeping it true
-Linked at the top of the PR with a permalink to the commit (`/blob/<sha>/docs/learn/…`), which survives the branch being deleted. When review changes the code, the note changes in the same push.
+Linked in the top part of the PR description, under *What to look at*, with a permalink to the commit (`/blob/<sha>/docs/learn/…`), which survives the branch being deleted. When review changes the code, the note changes in the same push.

@@ -1,6 +1,6 @@
 # 0030 · Every issue is written with one procedure, the writing-issues skill
 
-**Status:** accepted · 2026-11-19 · from [Spec skill: turn an idea into a complete issue](https://github.com/ferrarolabs/agent-kit/issues/151). Amends [ADR 0023](0023-the-work-flow-from-an-idea-to-a-pr.md) (step 1 of the flow) and PLAN §3 (where "writing specs" lives).
+**Status:** accepted · 2026-11-19 · from [Spec skill: turn an idea into a complete issue](https://github.com/ferrarolabs/agent-kit/issues/151). Amends [ADR 0023](0023-the-work-flow-from-an-idea-to-a-pr.md) (step 1 of the flow) and PLAN §3 (where "writing specs" lives) · amended by [ADR 0043](0043-every-text-has-a-part-for-people.md): every body has a top part for people, both stories have their own template, and requirements have the single prefix `R`
 
 ## Context
 An issue is all the implementing agent reads. Two things go wrong:

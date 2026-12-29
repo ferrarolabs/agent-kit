@@ -11,6 +11,8 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+// Code blocks and inline code hold examples, not links.
+const { stripCode } = require('../../.claude/skills/writing-issues/check-text');
 
 const SKIP_DIRS = new Set(['.git', 'node_modules']);
 
@@ -35,13 +37,6 @@ function slug(heading) {
     .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
     .replace(/[^\p{L}\p{N}\s-]/gu, '')
     .replace(/\s/g, '-');
-}
-
-// Code blocks and inline code hold examples, not links.
-function stripCode(text) {
-  return text
-    .replace(/^(```|~~~)[^\n]*\n[\s\S]*?^\1[^\n]*$/gm, (block) => block.replace(/[^\n]/g, ' '))
-    .replace(/`[^`\n]*`/g, (code) => ' '.repeat(code.length));
 }
 
 function anchorsOf(text) {
@@ -132,4 +127,4 @@ if (require.main === module) {
   process.exit(broken.length ? 1 : 0);
 }
 
-module.exports = { slug, anchorsOf, linksOf, check, kitOf, stripCode };
+module.exports = { slug, anchorsOf, linksOf, check, kitOf };

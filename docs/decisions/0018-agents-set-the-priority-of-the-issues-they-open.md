@@ -1,6 +1,6 @@
 # 0018 · Agents set the priority of the issues they open
 
-**Status:** accepted · 2026-11-01 · amends [ADR 0008](0008-numeric-priority-and-projects-from-the-template.md) on *who* sets Priority
+**Status:** accepted · 2026-11-01 · amends [ADR 0008](0008-numeric-priority-and-projects-from-the-template.md) on *who* sets Priority · amended by [ADR 0043](0043-every-text-has-a-part-for-people.md): the reason is the last line of the issue's details
 
 ## Context
 [ADR 0008](0008-numeric-priority-and-projects-from-the-template.md) says every open issue has a Priority from 1 to 100, with a rationale. It also says agents don't need priority, and issues written by agents ended with "**Priority**: not set. Elia to score it."

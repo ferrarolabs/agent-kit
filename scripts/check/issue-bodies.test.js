@@ -5,9 +5,12 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const {
-  TYPES, SKILL, PREFIXES, sectionsFromDoc, sectionsFromTemplate, compare, priorityLineErrors, idError,
+  TYPES, SKILL, PREFIXES, sectionsFromDoc, sectionsFromTemplate, compare, priorityLineErrors, kindsFromDoc, idError,
   prefixesFromDoc, prefixesFromReference, parseForm, formErrors, frontmatter, load, run,
 } = require('./issue-bodies');
+
+const { KINDS, check } = require('../../.claude/skills/writing-issues/check-text');
+const { check: manifest } = require('./manifest');
 
 const ROOT = path.join(__dirname, '..', '..');
 
@@ -33,7 +36,8 @@ function brokenCopy(rel, edit) {
 }
 
 const errorsAfter = (rel, edit) => run(brokenCopy(rel, edit)).join('\n');
-const FEATURE = '.claude/skills/writing-issues/templates/feature.md';
+const TASK = '.claude/skills/writing-issues/templates/task.md';
+const DOC = 'docs/issue-structure.md';
 
 test('the real repo passes every check', () => {
   assert.deepEqual(run(), []);
@@ -46,21 +50,22 @@ test('every type has a template, and its sections match the doc', () => {
   assert.deepEqual(priorityLineErrors(templates, raw), []);
 });
 
-// R7 of the issue that added the IDs: these rows don't change. A change here is a decision of its own.
+// A change here is a decision of its own. The last one: ADR 0043.
 test('the doc table "The body of each type" is pinned', () => {
   assert.deepEqual(load().doc, {
-    Feature: ['Problem', 'Goal', 'Context', 'Functional requirements', 'Non-functional requirements', 'Out of scope', 'Done when', 'Open questions'],
     Bug: ['Problem', 'Steps to reproduce', 'Expected', 'Actual', 'Impact', 'Context', 'Out of scope', 'Done when', 'Open questions'],
     Task: ['Problem', 'Goal', 'Context', 'Requirements', 'Out of scope', 'Done when', 'Open questions'],
-    Epic: ['Problem', 'Goal', 'Context', 'Sub-issues', 'Out of scope', 'Done when', 'Open questions'],
+    Epic: ['Problem', 'Goal', 'Context', 'Out of scope', 'Done when', 'Open questions'],
+    'User story': ['Problem', 'Goal', 'Context', 'Out of scope', 'Done when', 'Open questions'],
+    'Technical story': ['Problem', 'Goal', 'Context', 'Out of scope', 'Done when', 'Open questions'],
     Decision: ['Question', 'Why now', 'Context', 'Options', 'Recommendation', 'What it blocks', 'Done when', 'Open questions'],
   });
 });
 
 test('a renamed heading is caught', () => {
   const { doc, templates } = load();
-  const broken = { ...templates, Feature: templates.Feature.map((s) => (s === 'Functional requirements' ? 'Requirements' : s)) };
-  assert.match(compare(doc, broken).join('\n'), /Feature: doc says/);
+  const broken = { ...templates, 'User story': templates['User story'].map((s) => (s === 'Goal' ? 'Aim' : s)) };
+  assert.match(compare(doc, broken).join('\n'), /User story: doc says/);
 });
 
 test('a missing template, a missing row and an unknown type are caught', () => {
@@ -73,8 +78,10 @@ test('a missing template, a missing row and an unknown type are caught', () => {
 });
 
 test('a template without the Priority line is caught', () => {
-  const raw = { Feature: '## Problem\n\n## Goal\n' };
-  assert.match(priorityLineErrors({ Feature: ['Problem', 'Goal'] }, raw).join('\n'), /Priority line/);
+  const raw = { Task: '## Problem\n\n## Goal\n' };
+  assert.match(priorityLineErrors({ Task: ['Problem', 'Goal'] }, raw).join('\n'), /Priority line/);
+  const below = (t) => t.replace(/(\*\*Priority\*\*:.*\n)\n<\/details>\n$/, '</details>\n\n$1');
+  assert.match(errorsAfter(TASK, below), /Task: the template's closed block doesn't end with the Priority line/);
 });
 
 test('the doc parser reads only its own table', () => {
@@ -85,25 +92,25 @@ test('the doc parser reads only its own table', () => {
 
 test('every template section with a prefix holds its ID skeleton line', () => {
   const { raw } = load();
-  const want = { Feature: ['FR', 'NFR', 'D'], Bug: ['D'], Task: ['R', 'D'], Epic: ['D'], Decision: ['D'] };
+  const want = { Bug: ['D'], Task: ['R', 'D'], Epic: ['D'], 'User story': ['D'], 'Technical story': ['D'], Decision: ['D'] };
   for (const [type, prefixes] of Object.entries(want)) {
     for (const p of prefixes) assert.match(raw[type], new RegExp(`^- \\*\\*${p}1\\*\\* · `, 'm'), `${type} has ${p}1`);
   }
 });
 
 test('a template with no ID placeholder fails', () => {
-  const out = errorsAfter(FEATURE, (t) => t.replace(/^- \*\*NFR1\*\* · .*\n/m, ''));
-  assert.match(out, /Feature template, Non-functional requirements: no ID placeholder/);
+  const out = errorsAfter(TASK, (t) => t.replace(/^- \*\*R1\*\* · .*\n/m, ''));
+  assert.match(out, /Task template, Requirements: no ID placeholder/);
 });
 
-test('a template with the wrong prefix fails, and NFR never satisfies FR', () => {
-  const out = errorsAfter(FEATURE, (t) => t.replace('- **FR1** · ', '- **NFR1** · '));
-  assert.match(out, /Feature template, Functional requirements: wrong prefix: found NFR1, want FR1/);
+test('a template with the wrong prefix fails, and a longer prefix never satisfies a shorter one', () => {
+  const out = errorsAfter(TASK, (t) => t.replace('- **R1** · ', '- **XR1** · '));
+  assert.match(out, /Task template, Requirements: wrong prefix: found XR1, want R1/);
   // The separator is the real one, taken from the template: a typed look-alike would fail for the wrong reason.
-  const sep = fs.readFileSync(path.join(ROOT, FEATURE), 'utf8').match(/\*\*FR1\*\*( · )/)[1];
+  const sep = fs.readFileSync(path.join(ROOT, TASK), 'utf8').match(/\*\*R1\*\*( · )/)[1];
   assert.equal(sep, ' · ');
-  assert.equal(idError('x', 'FR', `- **NFR1**${sep}…\n`), 'x: wrong prefix: found NFR1, want FR1');
-  assert.equal(idError('x', 'FR', `- **FR1**${sep}…\n`), null);
+  assert.equal(idError('x', 'R', `- **XR1**${sep}…\n`), 'x: wrong prefix: found XR1, want R1');
+  assert.equal(idError('x', 'R', `- **R1**${sep}…\n`), null);
 });
 
 test('the kit forms carry their skeletons, and the owner field is gone', () => {
@@ -148,6 +155,41 @@ test('the prefix lists in the doc and reference.md equal PREFIXES, and a drift f
     /docs\/issue-structure\.md: prefix list says/);
   assert.match(errorsAfter('.claude/skills/writing-issues/reference.md', (t) => t.replace('`D` (Done when)', '`DW` (Done when)')),
     /reference\.md: prefix list says/);
+});
+
+test('the standard\'s list equals KINDS, and a drift either way fails', () => {
+  const { docText } = load();
+  assert.deepEqual(kindsFromDoc(docText).map(([k]) => k).sort(), Object.keys(KINDS).sort());
+  const line = /^- \*\*Plan\*\* \(`plan`\), 150: .*\n/m;
+  assert.match(errorsAfter(DOC, (t) => t.replace(line, '')), /0 lines for the kind plan/);
+  assert.match(errorsAfter(DOC, (t) => t.replace(line, (l) => l + l)), /2 lines for the kind plan/);
+  assert.match(errorsAfter(DOC, (t) => t.replace(line, (l) => l + l.replace('`plan`', '`memo`'))), /the kind memo isn't in check-text\.js/);
+  assert.match(errorsAfter(DOC, (t) => t.replace(line, (l) => l.replace('150', '200'))), /plan is "200: /);
+  assert.match(errorsAfter(DOC, (t) => t.replace(line, (l) => l.replace('What it solves · ', ''))), /plan is "150: Why · What we'll do · What you do"/);
+  assert.match(errorsAfter(DOC, (t) => t.replace('## The writing standard', '## Other')), /0 lines for the kind task/);
+});
+
+test('a template with a label removed, or two swapped, fails', () => {
+  assert.match(errorsAfter(TASK, (t) => t.replace('**What it solves.** ', '')), /Task template: the top part's labels are "Why · What we'll do · What you do"/);
+  assert.match(errorsAfter(TASK, (t) => t.replace('**Why.**', '**X.**').replace('**What you do.**', '**Why.**').replace('**X.**', '**What you do.**')), /Task template: the top part's labels/);
+});
+
+test('every template, filled in, passes the script', () => {
+  for (const [type, text] of Object.entries(load().raw)) {
+    const filled = text.replace(/^<!--.*-->\n/gm, '').replace(/<!--[\s\S]*?-->/g, 'word');
+    assert.deepEqual(check(type.toLowerCase().replace(/ /g, '-'), filled).errors, [], type);
+  }
+});
+
+test('the issue that defined the standard passes it, at exactly 150 words', () => {
+  const body = fs.readFileSync(path.join(__dirname, 'fixtures', 'issue-269.txt'), 'utf8');
+  assert.deepEqual(check('task', body), { errors: [], words: 150, limit: 150 });
+});
+
+test('the kit rules give the script\'s path, and it is a synced file', () => {
+  const rules = fs.readFileSync(path.join(ROOT, '.claude/kit-rules.md'), 'utf8');
+  const [, script] = rules.match(/`node (\S+check-text\.js) <kind> < <draft>`/);
+  assert.ok(manifest(ROOT).files.includes(script), script);
 });
 
 test('error messages name files by their path in the repo', () => {

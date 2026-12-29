@@ -80,7 +80,7 @@ agent-kit/
 
 | Role | When it works | What it produces | What it can't do |
 |---|---|---|---|
-| **Spec writer** | When I ask | An issue from my idea, after questioning me one question at a time: problem, goal, functional and non-functional requirements, out of scope, Done when | Make product decisions for me |
+| **Spec writer** | When I ask | An issue from my idea, after questioning me one question at a time: problem, goal, requirements, out of scope, Done when | Make product decisions for me |
 | **Planner** | At the start of every issue | A plan as a comment on the issue, with the architectural decisions I need to approve (ADR 0023) | Write code |
 | **Refuters** | On the planner's draft, in parallel, one per area | Objections with evidence: design, code quality, performance, security, scalability, tests | Write the plan |
 | **Review judge** | On the final plan, and again on the PR | The review level: green, yellow or red, never under the floor for the files touched | Merge, or judge its own work |

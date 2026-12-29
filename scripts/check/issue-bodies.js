@@ -1,20 +1,21 @@
 // Keeps the issue bodies agents write in one shape (docs/issue-structure.md, ADR 0035):
 // - each writing-issues template has the sections of the doc's table "The body of each type",
-//   ends with the Priority line, and holds an ID skeleton line (`- **FR1** · …`) in each section with a prefix;
+//   ends its closed block with the Priority line, and holds an ID skeleton line (`- **R1** · …`) in each section with a prefix;
+// - the doc's list in "The writing standard" and each template's top part equal KINDS in the skill's
+//   check-text.js, the one source of the labels and the limits (ADR 0043);
 // - each kit issue form prefills its fields that have a prefix with that skeleton, through `value:`;
 // - the prefix list in the doc and in the skill's reference.md equals PREFIXES below.
 // Run: node scripts/check/issue-bodies.js
 const fs = require('node:fs');
 const path = require('node:path');
+const { KINDS, labelsOf } = require('../../.claude/skills/writing-issues/check-text');
 
 const ROOT = path.join(__dirname, '..', '..');
 const SKILL = path.join(ROOT, '.claude', 'skills', 'writing-issues');
-const TYPES = ['Feature', 'Bug', 'Task', 'Epic', 'Decision'];
+const TYPES = ['Epic', 'User story', 'Technical story', 'Task', 'Bug', 'Decision'];
 
 // Section heading → ID prefix. Keyed by template headings only.
 const PREFIXES = {
-  'Functional requirements': 'FR',
-  'Non-functional requirements': 'NFR',
   Requirements: 'R',
   'Done when': 'D',
 };
@@ -38,7 +39,7 @@ function sectionsFromDoc(text) {
   const block = text.slice(start).split('\n## ')[0];
   const out = {};
   for (const line of block.split('\n')) {
-    const m = line.match(/^\|\s*\*\*(\w+)\*\*\s*\|\s*(.+?)\s*\|\s*$/);
+    const m = line.match(/^\|\s*\*\*(\w[\w ]*)\*\*\s*\|\s*(.+?)\s*\|\s*$/);
     if (m) out[m[1]] = m[2].split('·').map((s) => s.trim());
   }
   return out;
@@ -98,11 +99,44 @@ function compare(doc, templates) {
 
 function priorityLineErrors(templates, raw) {
   return Object.keys(templates)
-    .filter((type) => !/\n\*\*Priority\*\*:[^\n]*\n?$/.test(raw[type]))
-    .map((type) => `${type}: the template doesn't end with the Priority line`);
+    .filter((type) => !/\n\*\*Priority\*\*:[^\n]*\n\n<\/details>\n?$/.test(raw[type]))
+    .map((type) => `${type}: the template's closed block doesn't end with the Priority line`);
 }
 
-// The doc's table "IDs of checkable lines": | Functional requirements | `FR` | … |  →  { heading: prefix }
+// The doc's list in "The writing standard": - **Task** (`task`), 150: Why · …  →  [['task', 150, 'Why · …'], …]
+function kindsFromDoc(text) {
+  const start = text.indexOf('## The writing standard');
+  if (start < 0) return [];
+  const block = text.slice(start + 1).split('\n## ')[0];
+  return [...block.matchAll(/^- \*\*[^*]+\*\* \(`([\w-]+)`\), (\d+): (.+)$/gm)].map((m) => [m[1], Number(m[2]), m[3].trim()]);
+}
+
+const kindOf = (type) => type.toLowerCase().replace(/ /g, '-');
+
+// KINDS against the doc's list, both ways, and against each template's top part.
+function kindErrors(docText, raw) {
+  const errors = [];
+  const doc = kindsFromDoc(docText);
+  const want = Object.entries(KINDS).map(([kind, k]) => [kind, k.limit, k.labels.join(' · ')]);
+  for (const [kind, limit, labels] of want) {
+    const rows = doc.filter(([k]) => k === kind);
+    if (rows.length !== 1) errors.push(`docs/issue-structure.md: ${rows.length} lines for the kind ${kind} in the writing standard, want 1`);
+    else if (rows[0][1] !== limit || rows[0][2] !== labels) {
+      errors.push(`docs/issue-structure.md: ${kind} is "${rows[0][1]}: ${rows[0][2]}", check-text.js has "${limit}: ${labels}"`);
+    }
+  }
+  for (const [kind] of doc) {
+    if (!Object.hasOwn(KINDS, kind)) errors.push(`docs/issue-structure.md: the kind ${kind} isn't in check-text.js`);
+  }
+  for (const [type, text] of Object.entries(raw)) {
+    const labels = KINDS[kindOf(type)]?.labels.join(' · ');
+    const got = labelsOf(text.split('<details>')[0]).map((l) => l.label).join(' · ');
+    if (labels !== undefined && got !== labels) errors.push(`${type} template: the top part's labels are "${got}", want "${labels}"`);
+  }
+  return errors;
+}
+
+// The doc's table "IDs of checkable lines": | Requirements | `R` | … |  →  { heading: prefix }
 function prefixesFromDoc(text) {
   const start = text.indexOf('### IDs of checkable lines');
   if (start < 0) return {};
@@ -115,7 +149,7 @@ function prefixesFromDoc(text) {
   return out;
 }
 
-// reference.md's line "- **IDs.** … `FR` (Functional requirements), …"  →  { heading: prefix }
+// reference.md's line "- **IDs.** … `R` (Requirements), …"  →  { heading: prefix }
 function prefixesFromReference(text) {
   const line = text.split('\n').find((l) => l.startsWith('- **IDs.**'));
   if (!line) return {};
@@ -218,7 +252,7 @@ function load(root = ROOT) {
   const templates = {};
   const raw = {};
   for (const file of fs.readdirSync(dir).filter((f) => f.endsWith('.md'))) {
-    const type = file[0].toUpperCase() + file.slice(1, -3);
+    const type = file[0].toUpperCase() + file.slice(1, -3).replace(/-/g, ' ');
     raw[type] = fs.readFileSync(path.join(dir, file), 'utf8');
     templates[type] = sectionsFromTemplate(raw[type]);
   }
@@ -238,6 +272,7 @@ function run(root = ROOT) {
   return [
     ...compare(doc, templates),
     ...priorityLineErrors(templates, raw),
+    ...kindErrors(docText, raw),
     ...templateIdErrors(raw),
     ...prefixListErrors('docs/issue-structure.md', prefixesFromDoc(docText)),
     ...prefixListErrors('.claude/skills/writing-issues/reference.md', prefixesFromReference(reference)),
@@ -249,12 +284,12 @@ if (require.main === module) {
   const errors = run();
   for (const e of errors) console.error(`::error::${e}`);
   if (errors.length) process.exit(1);
-  console.log(`issue bodies: ${TYPES.length} templates match docs/issue-structure.md; ID placeholders, prefix lists and forms are in place`);
+  console.log(`issue bodies: ${TYPES.length} templates and ${Object.keys(KINDS).length} kinds of text match docs/issue-structure.md; ID placeholders, prefix lists and forms are in place`);
 }
 
 module.exports = {
   TYPES, SKILL, PREFIXES, FORM_LABELS, FORM_EXPECT,
-  sectionsFromDoc, sectionBodies, sectionsFromTemplate, compare, priorityLineErrors,
+  sectionsFromDoc, sectionBodies, sectionsFromTemplate, compare, priorityLineErrors, kindsFromDoc, kindErrors,
   idError, templateIdErrors, prefixesFromDoc, prefixesFromReference, prefixListErrors,
   parseForm, formErrors, frontmatter, load, run,
 };
