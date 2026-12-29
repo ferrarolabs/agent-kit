@@ -87,7 +87,7 @@ Keep a list of open points and show it as it shrinks. For each case an agent wou
 - **Never guess a figure only the owner knows**: a budget, a deadline, a price, a headcount. Ask it, even after "enough". If the owner doesn't know, it goes in Open questions.
 - **"I don't know, you pick" is an assumption**, not a fact. It keeps its `Assumption:` label in the body.
 
-**Save early.** Once the problem is agreed (after step 3), ask once, as its own question: "Shall I save the draft now, in `Inbox`, so nothing is lost?" On a yes, create it and update its body after each round. A session that dies loses nothing: the next one resumes from the issue's link. **Say you saved, filed or wrote something only after the tool call returned.** Before that, it is "I will".
+**Save early.** Once the problem is agreed (after step 3), ask once, as its own question: "Shall I save the draft now, in `Inbox`, so nothing is lost?" On a yes, create it and update its body after each round. A draft has both parts too, and passes the script (step 5). A session that dies loses nothing: the next one resumes from the issue's link. **Say you saved, filed or wrote something only after the tool call returned.** Before that, it is "I will".
 
 ## 5. Write the body
 Every text on GitHub has two parts, by [the writing standard](https://github.com/ferrarolabs/agent-kit/blob/main/docs/issue-structure.md#the-writing-standard): a short **top part** for people, then one closed block, "Details for agents".

@@ -53,8 +53,8 @@ function rendered(text) {
 
 const wordsOf = (text) => rendered(text).split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w));
 
-// The closing signature some tools add. It doesn't count when it is the last line.
-const dropSignature = (text) => text.replace(/\n[^\n]*Generated (?:by|with)\b[^\n]*Claude Code[^\n]*\s*$/, '\n');
+// The closing signature some tools add, with the session's link if there is one. It doesn't count when it comes last.
+const dropSignature = (text) => text.replace(/\n[^\n]*Generated (?:by|with)\b[^\n]*Claude Code[^\n]*(?:\s+https?:\/\/\S+)?\s*$/, '\n');
 
 // The outer <details> blocks: [{ start, end, attrs, title }]. `end` is null when one never closes.
 // `code` is the text with its code blanked, so a tag inside code is not a tag.
@@ -112,8 +112,8 @@ function wordErrors(visible) {
   const errors = [];
   for (const word of wordsOf(visible)) {
     const bare = word.replace(/^[^\p{L}\p{N}.]+|[^\p{L}\p{N}]+$/gu, '');
-    if (bare.includes('/')) errors.push(`word with a "/" in the top part: ${bare}. Write it in words`);
-    else if (FILE_NAME.test(bare)) errors.push(`file name in the top part: ${bare}. Say what it is, not its name`);
+    if (/[\p{L}\p{N}]\/|\/[\p{L}\p{N}]/u.test(word)) errors.push(`word with a "/" in the top part: ${bare}. Write it in words`);
+    else if (FILE_NAME.test(bare) || /^\.[a-z]/.test(bare)) errors.push(`file name in the top part: ${bare}. Say what it is, in words (for a product, write "Node")`);
   }
   return errors;
 }
@@ -160,6 +160,7 @@ function usage() {
     'Usage: node check-text.js <kind> < <draft>',
     `The top part has these labels, each in bold at the start of a line. Then one <details> block titled "${TITLE}".`,
     ...Object.entries(KINDS).map(([kind, k]) => `  ${kind}, at most ${k.limit} words: ${k.labels.join(' · ')}`),
+    'In the top part: no file name or path, no internal term. A common command is fine.',
     `A comment under ${WHOLE_COMMENT} words needs no labels and no block.`,
     'This checks shape only, not who wrote the text or whether it is clear.',
   ].join('\n');

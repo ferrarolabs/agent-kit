@@ -27,6 +27,6 @@ Decided by Elia on 2026-12-27 and 2026-12-29. The exact text is [the writing sta
 
 ## Consequences
 - **Most of it is a prompt rule.** Nothing stops an agent from posting without the script. The rules on what the details may add have no automatic check either ([threat model](../threat-model.md)). Catching an edit made after `Ready` is [its own issue](https://github.com/ferrarolabs/agent-kit/issues/271).
-- **The cost is capped only on top**: at most 150 words more for each issue, plan or PR, and 100 for a long comment. The details have no limit.
+- **The cost is capped only on top**: at most 150 words more for each issue, plan or PR, and 100 for a long comment. The details have no limit. The first two texts written this way: the issue behind this ADR, 1316 words with the top part, and its plan, 2512. Both are long below and 150 words on top.
 - **The script can refuse good English**, such as "and/or" and "24/7". The fix is always to write it in words.
 - GitHub's old issue forms stay until [the issue templates](https://github.com/ferrarolabs/agent-kit/issues/147). The open issues get their top part with [the rewrite](https://github.com/ferrarolabs/agent-kit/issues/270).
