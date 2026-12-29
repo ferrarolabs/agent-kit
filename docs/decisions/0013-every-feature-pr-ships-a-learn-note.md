@@ -1,6 +1,6 @@
 # 0013 · Every feature PR ships a learn note
 
-**Status:** accepted · 2026-11-01
+**Status:** accepted · 2026-11-01 · amended by [ADR 0043](0043-every-text-has-a-part-for-people.md): the note is linked under *What to look at*
 
 ## Context
 [PLAN.md](../PLAN.md) says every feature produces a learning note in `docs/learn/`, written by the explainer subagent after the merge. The explainer is Phase 5 ([explainer subagent and docs/learn/](https://github.com/ferrarolabs/agent-kit/issues/47)).

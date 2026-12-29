@@ -12,7 +12,7 @@ How an idea in the owner's head becomes an issue, a plan, code and a PR the owne
                                  review level: green / yellow / red
  ◀───────────────────────────── plan comment, Stage: Asking
  verdict comment, Stage: Ready ─▶ go → implement            change → new plan, Asking again
-                                 tests: every FR, NFR, Done when
+                                 tests: every requirement, Done when
                                  e2e as a real user
                                  PR from the template
                                  independent agent re-checks the review level
@@ -38,7 +38,7 @@ In seven steps:
 2. **Pick the type**: Epic, User story, Technical story, Task, Bug or Decision ([issue structure §2](../issue-structure.md#2-issue-types)). The type decides the questions and the body.
 3. **Find the real need**, with that type's questions. Ask about past events, not hypotheticals (*The Mom Test*). Separate the solution asked for from the problem behind it. For an Epic, a story or a Task a user notices, write the job story: *When … I want … so I can …*. Free text, one question per message.
 4. **Close every gap**, one multiple-choice question at a time, the recommended option first. The owner can say **enough**: what is still open is settled by the recommendation and marked as an assumption.
-5. **Write the body** from the type's template ([the body of each type](../issue-structure.md#the-body-of-each-type)): self-contained, *Given / When / Then* with *Verified by*, numbers instead of adjectives.
+5. **Write the body** from the type's template: a short top part for people, then the details for agents ([the writing standard](../issue-structure.md#the-writing-standard)). The details are self-contained, *Given / When / Then* with *Verified by*, numbers instead of adjectives.
 6. **Cold read.** The `cold-reader` agent reads **only the body**, plus the project's `CLAUDE.md`, which the implementer has too. It lists what it would build, every line it could read two ways, every requirement it can't test, and every case it would guess. Each finding becomes a question. At most two rounds.
 7. **File it**, with one OK for every write. Type, Priority ([ADR 0018](../decisions/0018-agents-set-the-priority-of-the-issues-they-open.md)) and, on a Task or a Bug, Effort are set. Stage stays `Inbox`. Work needing more than one PR becomes a story or an Epic ([§4](#4-epics)).
 
@@ -77,7 +77,7 @@ Each refuter has the same shared block of rules: what is data, how far it reads,
 
 **Cost.** At most 12 refuter runs per plan, both rounds and retries included. An area that would go over is an *open* row: "not rerun: budget", with the options to rerun it in a fresh session or go without it (recommended unless the area had a blocker). The limits are in [ADR 0031](../decisions/0031-plan-refuters-are-kit-agents-one-per-area.md).
 
-**In the plan comment** ([§2.4](#24-the-plan-verdict)): *open* rows first, then *dismissed*, then the *fixed* ones folded in a `<details>` block. The columns are `Area · Objection · Severity · Outcome and why`, one sentence per cell, blockers first in each group. The section ends with one line: "Refuter tokens: round 1 Nk (n runs, max Xk), round 2 Mk (m runs, max Yk)". When every refuter answers none, one line says so. When refuters are skipped ([§3](#3-proportionality)), the comment says "Refuters skipped (S, green); self-review:" and lists each area with one line.
+**In the plan comment** ([§2.4](#24-the-plan-verdict)): the table goes in the details, *open* rows first, then *dismissed*, then the *fixed* ones folded in a `<details>` block of their own. The columns are `Area · Objection · Severity · Outcome and why`, one sentence per cell, blockers first in each group. The section ends with one line: "Refuter tokens: round 1 Nk (n runs, max Xk), round 2 Mk (m runs, max Yk)". When every refuter answers none, one line says so. When refuters are skipped ([§3](#3-proportionality)), the comment says "Refuters skipped (S, green); self-review:" and lists each area with one line.
 
 **A project adds an area** with its own `refuter-<area>.md`, built on the same shared block, for example offline use on a mobile app. At most 8 refuters in all. The project records why in its own ADR.
 
@@ -95,12 +95,10 @@ There is a floor the agent can't go under, set by the files the plan touches: ha
 The same field is set again on the PR, as **the PR's `Review level` field** ([§2.7](#27-the-pr)).
 
 ### 2.4 The plan verdict
-The agent posts the **final plan** as a comment on the issue:
+The agent posts the **final plan** as a comment on the issue, in the shape the [writing standard](../issue-structure.md#the-writing-standard) gives a plan. The owner should be able to answer from the top part alone:
 
-- the plan, step by step;
-- the table of objections with their outcome: open ones first, then dismissed ones. Those are the ones the owner should read;
-- the review level and why;
-- anything still open.
+- **The top part.** *What you do* gives every open choice, one per line, with the recommended option first. It says how many objections were dismissed. When the owner must approve an exact text, it says where that text is.
+- **The details** hold the plan, step by step; the review level and why; the table of objections with their outcome.
 
 It sets Stage `Asking` and stops.
 
@@ -112,9 +110,9 @@ The owner comments the verdict, whatever it is: go, or change this and that. The
 ### 2.5 Implementation and tests
 The agent implements, with sub-agents in parallel where the work splits into areas that don't touch the same files. Still one branch and one PR per issue.
 
-Tests are written from the requirements, not from the code ([PLAN §4](../PLAN.md#4-agent-roles)). Before going on, every FR, NFR and Done when line is validated, each with its evidence.
+Tests are written from the requirements, not from the code ([PLAN §4](../PLAN.md#4-agent-roles)). Before going on, every requirement and Done when line is validated, each with its evidence.
 
-**Changes and blocks go on the issue.** A departure from the approved plan is a comment, and the work goes on. A departure that changes an FR, an NFR or raises the review level goes back to the owner: comment, `Asking`, stop. A block that only the owner can lift is the same ([ADR 0010](../decisions/0010-agents-recover-before-they-escalate.md) first: recover before you escalate). Never a partial PR.
+**Changes and blocks go on the issue.** A departure from the approved plan is a comment, and the work goes on. A departure that changes a requirement or raises the review level goes back to the owner: comment, `Asking`, stop. A block that only the owner can lift is the same ([ADR 0010](../decisions/0010-agents-recover-before-they-escalate.md) first: recover before you escalate). Never a partial PR.
 
 ### 2.6 E2E as a real user
 Last, an agent uses the result as a real user would ([Before the PR, the agent uses the feature](https://github.com/ferrarolabs/agent-kit/issues/92)). It plays the stakeholder: does it solve the **original problem**? Is it right functionally, non-functionally, in design, in its real environment?
@@ -124,12 +122,12 @@ That agent reads **only the issue body**, not the plan or the code, so it judges
 The rules a project follows are in the [use-as-user skill](../../.claude/skills/use-as-user/SKILL.md): when the pass runs, the gate before it, what a project's `as-user` command must do, and how the building agent decides each finding ([ADR 0034](../decisions/0034-the-user-pass-is-ported-as-a-contract.md)).
 
 ### 2.7 The PR
-Only when §2.5 and §2.6 are all met, the agent opens the PR from the repo's PR template:
+Only when §2.5 and §2.6 are all met, the agent opens the PR. Its description has the shape the [writing standard](../issue-structure.md#the-writing-standard) gives a PR:
 
-- what was done, in a few lines, and the core of the issue;
-- the requirements table, below;
-- what the owner should look at, for the review level, and where to read it: "the latest comment marked Review level". No value and no link: the comment holds them;
-- the learn note ([ADR 0013](../decisions/0013-every-feature-pr-ships-a-learn-note.md)).
+- **The top part** says what changes, how it was proven and what to look at. *What to look at* links the learn note ([ADR 0013](../decisions/0013-every-feature-pr-ships-a-learn-note.md)). It says in words what each `owner` row asks. For the review level it points to "the latest comment marked Review level", with no value and no link: the comment holds them.
+- **The details** hold the requirements table, below, and the repo's PR template, if it has one.
+
+The script that checks the shape runs again after every edit of the description.
 
 **The requirements table** is the gate ([ADR 0035](../decisions/0035-the-prs-requirements-table-is-the-gate.md)). A section headed `## Requirements met`, with a table whose columns are `ID | Evidence | Result`, one row per ID of the issue ([the IDs](../issue-structure.md#ids-of-checkable-lines)). `owner` rows come first, so the owner sees at once what is left to do; the others follow in the issue's order. A struck ID gets no row. Result is one of:
 
@@ -146,9 +144,9 @@ Evidence never holds a token, a secret or a path outside the repo. Until [the ja
 | ID | Evidence | Result |
 |---|---|---|
 | D2 | Open the board on a phone; the column shows | owner |
-| FR1 | `capture.test.js` › "saves the take" | pass |
-| FR2 | e2e: tapped Record with no microphone; saw "Allow the microphone" | pass |
-| NFR1 | `capture.test.js` › "under 2 s": 1.4 s | pass |
+| R1 | `capture.test.js` › "saves the take" | pass |
+| R2 | e2e: tapped Record with no microphone; saw "Allow the microphone" | pass |
+| R3 | `capture.test.js` › "under 2 s": 1.4 s | pass |
 | D1 | CI run green on the PR | pass |
 ```
 

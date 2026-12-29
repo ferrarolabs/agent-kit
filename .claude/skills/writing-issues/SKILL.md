@@ -90,13 +90,31 @@ Keep a list of open points and show it as it shrinks. For each case an agent wou
 **Save early.** Once the problem is agreed (after step 3), ask once, as its own question: "Shall I save the draft now, in `Inbox`, so nothing is lost?" On a yes, create it and update its body after each round. A session that dies loses nothing: the next one resumes from the issue's link. **Say you saved, filed or wrote something only after the tool call returned.** Before that, it is "I will".
 
 ## 5. Write the body
-Copy `templates/<type>.md` and fill it in. Until the stories have a template of their own, both use `templates/epic.md`. `templates/feature.md` is not for new issues. Keep its sections, in its order, and replace every `<!-- … -->` comment and every skeleton line with content. Then:
+Every text on GitHub has two parts, by [the writing standard](https://github.com/ferrarolabs/agent-kit/blob/main/docs/issue-structure.md#the-writing-standard): a short **top part** for people, then one closed block, "Details for agents".
+
+Copy `templates/<type>.md` and fill it in. Keep its labels and sections, in its order, and replace every `<!-- … -->` comment and every skeleton line with content. **Write the details first, then the top part**, from what the details say.
+
+The top part:
+
+- **Plain words.** Reread it and ask: would someone who never opened the repo understand this? No file name or path, no internal term. A common command, such as `npm test`, is fine.
+- **It names what matters.** A new tool, host, permission, secret or outward action, and anything the owner must do, is there in plain words. The details only refine it. If the two disagree, the top part wins.
+- **No status and no list of sub-issues** in an Epic or a story: GitHub shows both.
+
+Keep the draft outside the repo and check it, until it prints `ok`:
+
+```sh
+node .claude/skills/writing-issues/check-text.js <kind> < <draft>
+```
+
+With no kind it lists the kinds and their labels. It checks shape only, not clarity, nor who wrote the text. If the top part can't fit, the work isn't one piece: split it (step 2). If the script can't run, say so in the details.
+
+The details:
 
 - **Self-contained.** No "as discussed", no reference to this conversation. Every project term is explained in the line where it first appears.
 - **Problem before solution.** The Problem names no solution, so the Goal can be challenged.
-- **One requirement, one test.** Each requirement a user notices is one *Given / When / Then*, followed by *Verified by:* and how.
-- **Every checkable line has an ID**, `- **FR1** · …`, with the rules in [reference.md §3](reference.md#3-writing-rules-in-detail). A skeleton line left exactly as the template wrote it counts as empty: fill it, write `None: <reason>` when the section has nothing to prove, or put the point under Open questions.
-- **Numbers, not adjectives.** Every non-functional requirement has one: "under 2 s on a mid-range phone", not "fast".
+- **One requirement, one test.** Requirements live only in a Task. One that a user notices is a *Given / When / Then*. Each ends with *Verified by:* and how.
+- **Every checkable line has an ID**, `- **R1** · …`, with the rules in [reference.md §3](reference.md#3-writing-rules-in-detail). A skeleton line left exactly as the template wrote it counts as empty: fill it, write `None: <reason>` when the section has nothing to prove, or put the point under Open questions.
+- **Numbers, not adjectives.** A requirement on speed, size, cost or security has one: "under 2 s on a mid-range phone", not "fast".
 - **An example where behaviour isn't obvious**: a real input and its expected output.
 - **Assumptions are marked** as `Assumption:` in the line they shape.
 - **Links, by name.** Issues, PRs, ADRs and files are clickable links named by their title.
@@ -113,7 +131,7 @@ It returns what it would build, every line it could read two ways, every require
 - At most **two** cold reads per issue.
 
 ## 7. File it
-Write the full body first, then summarize **that** body. Nothing is added after the owner's OK: a change after it is shown again. Every line you settled without the owner is marked `Assumption:`.
+Write the full body first, run the script on it again, then summarize **that** body. Nothing is added after the owner's OK: a change after it is shown again. Every line you settled without the owner is marked `Assumption:`.
 
 Before writing to GitHub, show the owner **one summary** of every write: the type, the Goal, the requirement titles, the assumptions, the split into sub-issues, and the Priority with its reason. One OK covers it all. Alone, nobody approves, so write only issues and fields; never close, relabel or reopen anything else: a job moves the containers above an issue.
 

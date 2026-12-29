@@ -1,0 +1,77 @@
+**Why.** Issues are too long and too technical to read. Elia opened one written weeks earlier, to give it to an agent, and gave up: it took for granted files he had never read. The usual issue is about 750 words, and some comments go over 2,000.
+
+**What we'll do.** Every long text agents write on GitHub gets two parts. The top one is for people: short, plain, complete on its own. The bottom one is for agents, or for whoever wants the details, and stays closed until you open it. We also decide what each kind of issue says in its top part.
+
+**What it solves.** You open an old issue on your phone and understand it in a minute. *Example: this text is the top part. Everything technical is below.*
+
+**What you do.** Approve the exact rules before work starts, then look at one issue on your phone.
+
+<details>
+<summary>Details for agents</summary>
+
+## Problem
+[Issue structure](https://github.com/ferrarolabs/agent-kit/blob/main/docs/issue-structure.md#the-body-of-each-type) says which sections each type has. No rule sets a length, a style, or who a section is for. Measured on 2026-12-29, on agent-kit issues opened since 2026-11-20: a Task has a median of 758 words; 39 of 126 agent comments show more than 200 words, up to 2,440.
+
+## Goal
+One writing standard for every text an agent writes on GitHub, which a person can read without knowing the repo, and which costs few extra tokens.
+
+## Context
+Decided with Elia on 2026-12-29:
+- **Two parts.** The *top part* is for people. The *details* are for agents, in one closed `<details>` block titled "Details for agents".
+- **If they disagree, the top part wins.** The agent stops, sets Stage `Asking`, and says what differs.
+- **Top part of an issue**: at most 150 words. No file name, no internal term. It holds these labels in bold, in order:
+
+  | Type | Labels |
+  |---|---|
+  | Task | Why · What we'll do · What it solves · What you do |
+  | Bug | What breaks · Who it hits and how badly · What you do |
+  | Decision | The question · The options · What I recommend |
+  | Epic, User story, Technical story | Why · The goal · What it covers · What you do |
+
+  *What it solves* holds one example. *The options* gives each option one line. The script checks only the labels, not these two.
+- **Epics and stories never hold status or a list of their sub-issues.** GitHub shows both, and a copy would need an edit after every change.
+- **Where it holds**: issue bodies, PR descriptions, and comments on both, review comments included. Not files in the repo, not reports elsewhere.
+- **Short comments stay whole.** Under 100 words there is one part. Longer ones have a top part of at most 100 words with two labels: What you do · What happened. A plan is the exception: up to 150 words, with the labels of a Task.
+- **No agent checks clarity**, to save tokens. The writer rereads the top part and asks: would someone who never opened the repo understand this? The [cold reader](https://github.com/ferrarolabs/agent-kit/blob/main/.claude/agents/cold-reader.md) stays as it is: it looks for gaps, not for clarity.
+
+Decided with Elia on 2026-12-27, for [the issue templates](https://github.com/ferrarolabs/agent-kit/issues/147), and done here because they are about the bodies:
+- Both stories have the Epic's sections. Requirements live only in Tasks, as `R` lines, written *Given / When / Then* when a user notices the change. `FR` and `NFR` go away; issues already written keep theirs.
+- **GitHub's templates come later**, in [the issue templates](https://github.com/ferrarolabs/agent-kit/issues/147), copied from the skill's (Elia, 2026-12-29). agent-kit's three old forms stay untouched until then.
+
+Assumptions:
+- The details keep today's sections and IDs, except that an Epic or a story loses Sub-issues. The order between sub-issues is their Priority and "blocked by".
+- A PR description has a top part of at most 150 words, with the labels: What changes · How it was proven · What to look at. The learn-note link is under *What to look at*, and so is what each `owner` row asks, in words. The whole requirements table is in the details.
+- Texts written by jobs (reports, the review-level comment, the command log) are out: they have their own format.
+- A person may write as they like. The standard binds agents.
+
+A plan is a comment, so it follows this too. Its shape is in [how plans are written](https://github.com/ferrarolabs/agent-kit/issues/174), postponed. The open issues come after this, in [Rewrite the open issues](https://github.com/ferrarolabs/agent-kit/issues/270).
+
+## Requirements
+- **R1** · Issue structure has a section with the standard: the two parts, the limits, the labels of each type, which part wins, where it holds. · Verified by: owner — Elia approves the text in the plan.
+- **R2** · The writing-issues skill writes both parts for all six types. Its templates have the top part above the details; `user-story.md` and `technical-story.md` exist and `feature.md` is gone. · Verified by: test — `issue-bodies.test.js`, seen failing with a label removed.
+- **R3** · A script in the skill's folder reads a text on stdin, with its kind as argument (an issue type, `comment`, `plan` or `pr`). It fails when the top part is over its limit, a label is missing or out of order, there isn't exactly one outer `<details>` block titled "Details for agents", it has the `open` attribute, or the top part has text in backticks or a word with a `/` or a file extension, URLs excluded. A comment under 100 words passes with no block. Every visible word counts, labels included; a URL doesn't. Blocks inside the details are fine. · Verified by: test — one failing case for each rule.
+- **R4** · `.claude/kit-rules.md` tells agents to use the standard for every text on GitHub and to run the script before posting, in at most 3 lines, with the exact command. The script is in a synced folder, so every repo that gets the rule gets the script. · Verified by: test — `node scripts/check/manifest.js` lists the script.
+- **R5** · The [work flow guide](https://github.com/ferrarolabs/agent-kit/blob/main/docs/guides/work-flow.md) §2.4 and §2.7 agree with the standard on plans and PR descriptions. · Verified by: test — both sections, pasted in the PR.
+- **R6** · The PR of this issue, and every comment posted after the script exists, follow the standard. · Verified by: test — the script's output on each, pasted.
+- **R7** · On Elia's phone, the details are closed when the issue opens, and they open with a tap. · Verified by: owner — open this issue on the phone.
+- **R8** · A new ADR records the standard and the single `R` prefix, and amends [ADR 0030](https://github.com/ferrarolabs/agent-kit/blob/main/docs/decisions/0030-every-issue-is-written-with-one-procedure.md). · Verified by: test — `amended by` in ADR 0030's Status line, and CI's link check.
+
+- **R9** · `Feature`, `FR` and `NFR` are no longer named as current in the docs, the skill, `account/CLAUDE.md` or `scripts/check/`. ADRs, learn notes and history stay as written. · Verified by: test — `grep -rnE "\bFeature\b|\bN?FR[0-9]?\b" docs .claude account scripts/check`, pasted, with a reason for each line left.
+- **R10** · CI stays green with the old forms still there: until they are replaced, `scripts/check/issue-bodies.js` doesn't compare them with the new sections. · Verified by: test — CI green on the PR.
+
+## Out of scope
+- An agent that judges clarity. Reopen it only if texts that pass the script are still hard to read.
+- A CI check on issues and comments already posted.
+- Rewriting existing issues: [its own issue](https://github.com/ferrarolabs/agent-kit/issues/270).
+- The templates on GitHub's "New issue" page, here and on jamly: [their own issue](https://github.com/ferrarolabs/agent-kit/issues/147).
+
+## Done when
+None: the requirements cover it.
+
+**Priority**: 82, set by the agent: first in [Issue standard](https://github.com/ferrarolabs/agent-kit/issues/224), because the rewrite of the open issues uses it. Elia can change it.
+
+</details>
+
+
+---
+_Generated by [Claude Code](https://claude.ai/code)_

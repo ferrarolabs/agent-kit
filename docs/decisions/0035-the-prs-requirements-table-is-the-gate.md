@@ -1,6 +1,6 @@
 # 0035 · The PR's requirements table is the gate
 
-**Status:** accepted · 2026-12-04 · from [Number every checkable issue line and fix the PR's requirements table](https://github.com/ferrarolabs/agent-kit/issues/214), part (a) of [Issues state functional and non-functional requirements; the PR waits until every criterion is ticked](https://github.com/ferrarolabs/agent-kit/issues/93).
+**Status:** accepted · 2026-12-04 · from [Number every checkable issue line and fix the PR's requirements table](https://github.com/ferrarolabs/agent-kit/issues/214), part (a) of [Issues state functional and non-functional requirements; the PR waits until every criterion is ticked](https://github.com/ferrarolabs/agent-kit/issues/93) · amended by [ADR 0043](0043-every-text-has-a-part-for-people.md): `FR` and `NFR` are gone, and the table sits in the PR's details
 
 ## Context
 An agent's PR could not be checked against its issue line by line. Only functional requirements were numbered (`FR1`). Non-functional requirements, a Task's requirements and Done when lines had no ID. The PR's requirements table ([work flow §2.7](../guides/work-flow.md#27-the-pr)) had no fixed columns and no fixed result values. Neither a reader nor a script could tell that a line was missed.
