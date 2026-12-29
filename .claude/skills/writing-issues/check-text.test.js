@@ -116,6 +116,7 @@ test('a "/" or a file name in the top part fails, and the error names the word',
 test('a URL is neither counted nor checked, but a link\'s text is', () => {
   const link = (t) => `**Why.** One. [${t}](https://github.com/a/b/blob/main/c.md)`;
   assert.equal(broken('**Why.** One.', link('the guide')), '');
+  assert.equal(broken('**Why.** One.', '**Why.** One. ([the guide](https://a.b/c_(d)/e.md))'), '');
   assert.equal(broken('**Why.** One.', '**Why.** One. https://github.com/a/b.md <https://a.b/c.js>'), '');
   assert.match(broken('**Why.** One.', link('c.md')), /file name in the top part: c\.md/);
   assert.equal(check('task', text('task', 60).replace('**Why.** One.', link('the guide'))).words, 62);

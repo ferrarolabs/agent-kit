@@ -43,10 +43,11 @@ function stripCode(text) {
 }
 
 // What a reader sees of a Markdown text: a link's text without its URL, no image, no tag.
+// A URL may hold one pair of parentheses.
 function rendered(text) {
   return text
-    .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
-    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/!\[[^\]]*\]\((?:[^()]|\([^()]*\))*\)/g, ' ')
+    .replace(/\[([^\]]*)\]\((?:[^()]|\([^()]*\))*\)/g, '$1')
     .replace(/<?https?:\/\/[^\s)>]+>?/g, ' ')
     .replace(/<\/?[a-z][^>]*>/gi, ' ');
 }
