@@ -8,7 +8,7 @@ Answers one question: **how do I see it, and what would be right?**
 - **Actual.** In: the real output, cut to the lines that matter. Not reported: say what the test checks instead. Out: the cause, secrets, personal data.
 - **Impact.** In: only what the top part can't hold: numbers, the workaround and its cost, the last version that worked.
 - **Context.** In: "Suspected cause:", marked as a guess; what was ruled out, and how; any new access the fix needs, with why. Out: a guess written as a fact.
-- **Out of scope.** In: what this fix won't address, with where it goes. Another place that may be broken too is settled now: here, or with its own line in Done when. Out: a promise that nothing else changes, which nobody can check.
+- **Out of scope.** In: what this fix won't address, with where it goes. Another place that may be broken too is settled now: here, or with its own line in Done when. Out: "nothing else changes".
 - **Done when.** In: D1 is the steps above as a regression test, seen failing before the fix; where no test can reach the bug, the steps run again, `Verified by: e2e` or `owner`. Then one line, with a real input and its result, for each edge of the rule in Expected, for each thing that must still work, and for what was saved before the fix: what is saved, or who finds out. Out: "the PR is merged".
 - **Open questions.** In: what only the owner can answer, with the answer you recommend and what waits for it.
 
