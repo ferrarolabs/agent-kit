@@ -8,7 +8,7 @@ Elia, 2026-11-16: the issues are too big and confused, and agents should work fo
 Two texts touched the size. The writing-issues skill split an issue that "needs more than one PR". Effort said "one sitting" and "a few sittings", which nobody can check.
 
 ## Decision
-The rule is in [How big an issue is](../issue-structure.md#how-big-an-issue-is), and only there. The skill and the work flow guide say "too big" or "too small" and link to it. Approved by Elia on [the plan](https://github.com/ferrarolabs/agent-kit/issues/268#issuecomment-8218687450).
+The rule is in [How big an issue is](../issue-structure.md#how-big-an-issue-is), and only there. The skill and the work flow guide say "too big" or "too small" and link to it. Approved by Elia on [the plan](https://github.com/ferrarolabs/agent-kit/issues/268#issuecomment-8218687450), and again after [the wording changed](https://github.com/ferrarolabs/agent-kit/issues/268#issuecomment-8219125555).
 
 - **One result, one agent, one PR, without the owner in the middle.** Questions in order, stopping at the first yes, so an issue has one verdict.
 - **At most 10 checkable lines.** Counted on 2026-12-29: of the 34 Tasks and Bugs with numbered lines, 29 had 10 or fewer. The other five had 11 to 26.
@@ -25,7 +25,7 @@ Two separate agents, given only the section and the issues, sorted every open Ta
 | Pilot 1 | 59 of 67 (88%) | 8 | not run | |
 | Pilot 2 | 64 of 67 (96%) | 6 | not run | |
 | Pilot 3 | 65 of 67 (97%) | 2 | not run | |
-| Approved with the plan | 65 of 67 (97%) | 1 | 12 of 15 (80%) | 2 |
+| First approved text | 65 of 67 (97%) | 1 | 12 of 15 (80%) | 2 |
 | First fix | 67 of 67 (100%) | 1 | 14 of 15 (93%) | 1 |
 | Second fix, the final text | 67 of 67 (100%) | 0 | 11 of 13 (85%) | 2 |
 

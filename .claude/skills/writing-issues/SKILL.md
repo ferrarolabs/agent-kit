@@ -36,7 +36,7 @@ One question only the owner can answer? ──▶ Decision
                 └─ else ──────────────────▶ Task
 ```
 
-What is **too big**, **too small** or **the right size** is in [How big an issue is](https://github.com/ferrarolabs/agent-kit/blob/main/docs/issue-structure.md#how-big-an-issue-is). Read it before you pick a Task or a Bug.
+What is **too big**, **too small** or **the right size** is in [How big an issue is](https://github.com/ferrarolabs/agent-kit/blob/main/docs/issue-structure.md#how-big-an-issue-is). Read it before you pick a Task or a Bug. Too small? It becomes a line of another issue.
 
 The user is whoever uses what the repo ships; in a harness or docs repo, no user notices the work.
 
@@ -53,8 +53,8 @@ Say the type and why, in one line. The owner can change it. The type can also ch
 |---|---|
 | A Task or a Bug that is too big, alone or under an Epic | A story, with the pieces as its children |
 | A Task or a Bug that is too big, already under a story | It keeps one piece. The others go next to it, under the same story |
-| A Task or a Bug that is too big only because part of it is an owner's step | That step becomes its own Task, linked as "blocked by". The rest is judged again |
-| A Task or a Bug that is too small | A line of the issue it belongs to. If it is already open, propose closing it: the owner decides |
+| A Task or a Bug where an owner's step is the only thing that makes it too big | That step becomes its own Task, not a second result. If the rest needs it, link it as "blocked by". The rest is judged again |
+| A Task or a Bug that is too small | A line of the issue it belongs to; if that one is past `Inbox`, only propose the line in a comment. If the small one is already open, propose closing it: the owner decides |
 | A story with several results, standing alone | An Epic |
 | A story with several results, already under an Epic | Two or more stories, side by side under that Epic |
 
