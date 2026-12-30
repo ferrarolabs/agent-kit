@@ -12,7 +12,7 @@ Answers one question: **how do I see it, and what would be right?**
 - **Done when.** In: D1 is the steps above as a regression test, seen failing before the fix; where no test can reach the bug, the steps run again, `Verified by: e2e` or `owner`. Then one line, with a real input and its result, for each edge of the rule in Expected, for each thing that must still work, and for what was saved before the fix: what is saved, or who finds out. Out: "the PR is merged".
 - **Open questions.** In: what only the owner can answer, with the answer you recommend and what waits for it.
 
-**No forks.** "If the cause is the same, fix that too" leaves a choice open. Settle it as an `Assumption:`, or ask.
+**No forks.** "If the cause is the same, fix that too" leaves a choice open. Settle it: `Assumption:`, or ask.
 
 ## Example
 Title: **An item added offline disappears when the phone reconnects**
