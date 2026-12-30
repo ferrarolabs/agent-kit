@@ -28,34 +28,37 @@ Decide the type from the request and what step 1 found. Ask only when you can't 
 ```text
 One question only the owner can answer? ──▶ Decision
   └─ no: several results? ────────────────▶ Epic
-      └─ no: one result, but it has pieces that can be used or checked
-         on their own, or it needs more than one PR?
+      └─ no: one result, but too big for one issue?
            ├─ yes, a user notices it ─────▶ User story
            ├─ yes, no user notices it ────▶ Technical story
-           └─ no: one piece, one PR
+           └─ no: one result of the right size
                 ├─ it is wrong today ─────▶ Bug
                 └─ else ──────────────────▶ Task
 ```
 
+What is **too big**, **too small** or **the right size** is in [How big an issue is](https://github.com/ferrarolabs/agent-kit/blob/main/docs/issue-structure.md#how-big-an-issue-is). Read it before you pick a Task or a Bug. Too small? It becomes a line of another issue.
+
 The user is whoever uses what the repo ships; in a harness or docs repo, no user notices the work.
 
-- **"Add a Share button" is a Task**, even though a user notices it: one piece, one PR.
+- **"Add a Share button" is a Task**, even though a user notices it: it is the right size.
 - **Sharing with a backend, an app screen and end-to-end tests is a User story** with three Tasks. The backend is specified without assuming today's screen, since other frontends may use it. Each Task's PR carries its own tests and docs; a separate testing or docs Task is for what spans several pieces.
 
 Say the type and why, in one line. The owner can change it. The type can also change later: a "bug" that never worked is a Task, or a story if it has several pieces, and you say so when you switch.
 
 **Epic, User story and Technical story only group issues.** Their work, and their final checks, are their sub-issues, each written with this skill on its own. The final checks are the **last** sub-issue: turn the parent's *Proven by the last sub-issue* line into its requirements, and give it the lowest Priority among its siblings: sub-issues are sorted by Priority, and the parent closes by itself when all are closed. Which type sits under which is in [How issues nest](https://github.com/ferrarolabs/agent-kit/blob/main/docs/issue-structure.md#how-issues-nest): at most three levels, no Epic under an Epic, no story under a story, nothing under a Task, a Bug or a Decision. Any type can stand alone.
 
-**When an issue turns out bigger than its type:**
+**When an issue turns out bigger or smaller than its type** ([the rule on size](https://github.com/ferrarolabs/agent-kit/blob/main/docs/issue-structure.md#how-big-an-issue-is)):
 
 | It is | It becomes |
 |---|---|
-| A Task or a Bug that needs more than one PR, alone or under an Epic | A story, with the pieces as its children |
-| A Task or a Bug that needs more than one PR, already under a story | It keeps one piece. The others go next to it, under the same story |
+| A Task or a Bug that is too big, alone or under an Epic | A story, with the pieces as its children |
+| A Task or a Bug that is too big, already under a story | It keeps one piece. The others go next to it, under the same story |
+| A Task or a Bug where an owner's step is the only thing that makes it too big | That step becomes its own Task, not a second result. If the rest needs it, link it as "blocked by". The rest is judged again |
+| A Task or a Bug that is too small | A line of the issue it belongs to. If the small one is already open, propose closing it: the owner decides |
 | A story with several results, standing alone | An Epic |
 | A story with several results, already under an Epic | Two or more stories, side by side under that Epic |
 
-The issue keeps its number and changes type; each piece gets its own type from the tree. A story or an Epic loses its Effort and Review level, and its requirements move into the pieces. Existing sub-issues go under the result they belong to. After `Ready`, only propose the split, in a comment, and set Stage `Asking`: the body is the owner's by then.
+The issue keeps its number and changes type; each piece gets its own type from the tree. A story or an Epic loses its Effort and Review level, and its requirements move into the pieces. Existing sub-issues go under the result they belong to. After `Ready`, only propose the split, or the line to add, in a comment, and set Stage `Asking`: the body is the owner's by then.
 
 **Before you link a new issue under a parent**, read the parent's type, then its own parent's:
 
@@ -139,7 +142,7 @@ Before writing to GitHub, show the owner **one summary** of every write: the typ
 - **Type**: the issue type from step 2.
 - **Stage**: always `Inbox`. Never `Ready`: that one is the owner's.
 - **Priority**: a number, with a one-line reason, as the project's rule says (in agent-kit, ADR 0018).
-- **Effort**: `S` or `M` for a Task or a Bug. `L` means split it, as step 2 says. An Epic, a User story, a Technical story and a Decision have none.
+- **Effort**: `S` or `M` for a Task or a Bug. `L` means [too big](https://github.com/ferrarolabs/agent-kit/blob/main/docs/issue-structure.md#how-big-an-issue-is): split it, as step 2 says. An Epic, a User story, a Technical story and a Decision have none.
 - **Epic, User story, Technical story**: create the parent, then each sub-issue, each written with this skill, and link them in order.
 
 ## Resuming parked questions

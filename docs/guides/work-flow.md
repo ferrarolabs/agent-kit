@@ -40,7 +40,7 @@ In seven steps:
 4. **Close every gap**, one multiple-choice question at a time, the recommended option first. The owner can say **enough**: what is still open is settled by the recommendation and marked as an assumption.
 5. **Write the body** from the type's guide and template: a short top part for people, then the details for agents ([the writing standard](../issue-structure.md#the-writing-standard)). The details are self-contained, *Given / When / Then* with *Verified by*, numbers instead of adjectives.
 6. **Cold read.** The `cold-reader` agent reads **only the body**, plus the project's `CLAUDE.md`, which the implementer has too. It lists what it would build, every line it could read two ways, every requirement it can't test, and every case it would guess. Each finding becomes a question. At most two rounds.
-7. **File it**, with one OK for every write. Type, Priority ([ADR 0018](../decisions/0018-agents-set-the-priority-of-the-issues-they-open.md)) and, on a Task or a Bug, Effort are set. Stage stays `Inbox`. Work needing more than one PR becomes a story or an Epic ([§4](#4-epics)).
+7. **File it**, with one OK for every write. Type, Priority ([ADR 0018](../decisions/0018-agents-set-the-priority-of-the-issues-they-open.md)) and, on a Task or a Bug, Effort are set. Stage stays `Inbox`. Work that is [too big](../issue-structure.md#how-big-an-issue-is) becomes a story or an Epic ([§4](#4-epics)).
 
 **Alone**, with nobody to interview, the agent runs the same steps. It answers what the repo answers and puts the rest in **Open questions**, each with its recommended answer. The interview resumes from there the next time the owner works on the issue.
 
@@ -174,6 +174,8 @@ GitHub stores the field on the PR but doesn't show it on the PR page. The **chec
 
 The agent follows the PR to the end ([ADR 0012](../decisions/0012-agents-own-their-pr-to-the-end.md)) and sets Stage `In validation`.
 
+**When no file changes**, there is no PR ([how big an issue is](../issue-structure.md#how-big-an-issue-is)). The agent posts the requirements table as a comment on the issue, with the evidence, and sets `In validation`. The owner closes the issue.
+
 ### 2.8 Review and merge
 The flow stops here. The owner reviews as the level says and merges through the merge queue ([ADR 0015](../decisions/0015-merge-through-a-merge-queue.md)). Promoting `dev` → `staging` → `main` and releasing to production are the owner's; no agent deploys to production ([PLAN §10](../PLAN.md#10-out-of-scope-for-now)).
 
@@ -185,10 +187,10 @@ The full flow costs usage ([PLAN §9](../PLAN.md#9-cost-and-limits)). A small, s
 | Effort `S` and Review level `green` | none: the planner reviews its own draft against the areas table | by the implementing agent, no separate agent | the gaps only; the real-need questions are skipped, except for a Decision |
 | Anything else | every area | a separate agent | every step of [§2.1](#21-idea--issue-the-writing-issues-skill) |
 
-The plan verdict and the PR are never skipped.
+The plan verdict is never skipped, nor is the PR: only work that changes no file has none ([§2.7](#27-the-pr)).
 
 ## 4. Epics
-An issue that needs more than one PR, or whose Effort would be `L` ([issue structure §3](../issue-structure.md#effort-in-detail)), becomes a story, or an Epic if it holds several results. Which type sits under which is in [How issues nest](../issue-structure.md#how-issues-nest).
+An issue that is [too big](../issue-structure.md#how-big-an-issue-is), so its Effort would be `L`, is split. What it becomes is in [the table of the writing-issues skill](https://github.com/ferrarolabs/agent-kit/blob/main/.claude/skills/writing-issues/SKILL.md#2-pick-the-type). Which type sits under which is in [How issues nest](../issue-structure.md#how-issues-nest).
 
 Epics and stories don't go through this flow: they have no plan and no PR, and they start and close with their sub-issues. Each Task and Bug under them goes through the whole flow on its own. Order between them is "blocked by" ([issue structure §1](../issue-structure.md#1-rules-of-thumb)).
 

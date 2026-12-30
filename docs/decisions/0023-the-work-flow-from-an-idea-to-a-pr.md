@@ -1,6 +1,6 @@
 # 0023 · The work flow, from an idea to a PR
 
-**Status:** accepted · 2026-11-03 · supersedes the plan line of [ADR 0002](0002-state-lives-in-the-repo.md); adds a field to [ADR 0022](0022-issue-structure-types-and-fields.md) · decision 4 amended by [ADR 0032](0032-the-review-level-is-the-prs-own-field.md)
+**Status:** accepted · 2026-11-03 · supersedes the plan line of [ADR 0002](0002-state-lives-in-the-repo.md); adds a field to [ADR 0022](0022-issue-structure-types-and-fields.md) · decision 4 amended by [ADR 0032](0032-the-review-level-is-the-prs-own-field.md) · decision 8 amended by [ADR 0045](0045-how-big-an-issue-is.md): work that changes no file has no PR
 
 ## Context
 How an idea becomes an issue, a plan, a PR and something in production wasn't written down. Each session improvised. In the 2026-11-02 issue sweep, agents opened PRs with partial solutions, the `needs:elia` label and "Elia's steps" in the description. Elia had to review a PR that wasn't finished and also act on its instructions.
