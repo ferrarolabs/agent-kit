@@ -219,7 +219,7 @@ Stage answers one question: **whose turn is it?** That's what Rust's `S-waiting-
 
 ### Effort, in detail
 - `S` and `M` both fit [the rule on size](#how-big-an-issue-is). They only estimate time: `S` is one sitting, `M` a few.
-- `L` means [too big](#how-big-an-issue-is), so **split it**: an `L` issue becomes a story, or an Epic if it holds several results, and the work under it gets `S` or `M`. Same rule as the [board design](https://github.com/ferrarolabs/agent-kit/blob/89f8515/docs/project-boards.md#34-size-s--m--l).
+- `L` means [too big](#how-big-an-issue-is), so **split it**: what it becomes is in [the table of the writing-issues skill](https://github.com/ferrarolabs/agent-kit/blob/main/.claude/skills/writing-issues/SKILL.md#2-pick-the-type), and each piece of work gets `S` or `M`. Same rule as the [board design](https://github.com/ferrarolabs/agent-kit/blob/89f8515/docs/project-boards.md#34-size-s--m--l).
 - GitHub's default is `High`, `Medium`, `Low` and its own docs suggest T-shirt sizes ([S1](#6-sources)). Sizes read as size; High/Low reads as importance and gets confused with Priority.
 - Effort is a *prediction*. Once the [usage ledger](https://github.com/ferrarolabs/agent-kit/issues/33) measures cost, the two are compared. If `S` and `M` cost the same, the field goes ([board design §4](https://github.com/ferrarolabs/agent-kit/blob/89f8515/docs/project-boards.md#4-metrics), M6).
 - This answers [Decide: Effort values](https://github.com/ferrarolabs/agent-kit/issues/74).

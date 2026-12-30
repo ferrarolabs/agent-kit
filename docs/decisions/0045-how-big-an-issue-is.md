@@ -29,11 +29,11 @@ Two separate agents, given only the section and the issues, sorted every open Ta
 | First fix | 67 of 67 (100%) | 1 | 14 of 15 (93%) | 1 |
 | Second fix, the final text | 67 of 67 (100%) | 0 | 11 of 13 (85%) | 2 |
 
-- "Unclear" counts the issues where at least one agent gave no verdict. [An open issue used as an example](https://github.com/ferrarolabs/agent-kit/issues/182) is left out.
+- "Unclear" counts the issues where at least one agent gave no verdict. Two "unclear" on the same issue count as the same verdict. [An open issue used as an example](https://github.com/ferrarolabs/agent-kit/issues/182) is left out.
 - **The text was tuned on the open issues**, so their figure flatters it. The closed ones are the fairer measure: a new group each time, never used before. It is small, so one issue moves it by 7 points.
 - **The closed issues showed what the open ones hid**: the first text didn't say who does a setting that names nobody, or whether trying a result is a step.
 - **With the final text no two agents gave opposite verdicts.** The two misses are one agent's "unclear" on old issues that don't say who does a step by hand.
-- A script's own count agreed: every issue with more than 10 lines came out too big in both tables.
+- A script's own count agreed: every issue with more than 10 lines was called too big by both agents.
 
 ## Alternatives rejected
 - **A limit on time.** Nobody can check it before the work, and agents and people take different times.

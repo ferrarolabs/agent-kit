@@ -54,11 +54,11 @@ Say the type and why, in one line. The owner can change it. The type can also ch
 | A Task or a Bug that is too big, alone or under an Epic | A story, with the pieces as its children |
 | A Task or a Bug that is too big, already under a story | It keeps one piece. The others go next to it, under the same story |
 | A Task or a Bug where an owner's step is the only thing that makes it too big | That step becomes its own Task, not a second result. If the rest needs it, link it as "blocked by". The rest is judged again |
-| A Task or a Bug that is too small | A line of the issue it belongs to; if that one is past `Inbox`, only propose the line in a comment. If the small one is already open, propose closing it: the owner decides |
+| A Task or a Bug that is too small | A line of the issue it belongs to. If the small one is already open, propose closing it: the owner decides |
 | A story with several results, standing alone | An Epic |
 | A story with several results, already under an Epic | Two or more stories, side by side under that Epic |
 
-The issue keeps its number and changes type; each piece gets its own type from the tree. A story or an Epic loses its Effort and Review level, and its requirements move into the pieces. Existing sub-issues go under the result they belong to. After `Ready`, only propose the split, in a comment, and set Stage `Asking`: the body is the owner's by then.
+The issue keeps its number and changes type; each piece gets its own type from the tree. A story or an Epic loses its Effort and Review level, and its requirements move into the pieces. Existing sub-issues go under the result they belong to. After `Ready`, only propose the split, or the line to add, in a comment, and set Stage `Asking`: the body is the owner's by then.
 
 **Before you link a new issue under a parent**, read the parent's type, then its own parent's:
 

@@ -187,10 +187,10 @@ The full flow costs usage ([PLAN §9](../PLAN.md#9-cost-and-limits)). A small, s
 | Effort `S` and Review level `green` | none: the planner reviews its own draft against the areas table | by the implementing agent, no separate agent | the gaps only; the real-need questions are skipped, except for a Decision |
 | Anything else | every area | a separate agent | every step of [§2.1](#21-idea--issue-the-writing-issues-skill) |
 
-The plan verdict and the PR are never skipped.
+The plan verdict is never skipped, nor is the PR: only work that changes no file has none ([§2.7](#27-the-pr)).
 
 ## 4. Epics
-An issue that is [too big](../issue-structure.md#how-big-an-issue-is), so its Effort would be `L`, becomes a story, or an Epic if it holds several results. Which type sits under which is in [How issues nest](../issue-structure.md#how-issues-nest).
+An issue that is [too big](../issue-structure.md#how-big-an-issue-is), so its Effort would be `L`, is split. What it becomes is in [the table of the writing-issues skill](https://github.com/ferrarolabs/agent-kit/blob/main/.claude/skills/writing-issues/SKILL.md#2-pick-the-type). Which type sits under which is in [How issues nest](../issue-structure.md#how-issues-nest).
 
 Epics and stories don't go through this flow: they have no plan and no PR, and they start and close with their sub-issues. Each Task and Bug under them goes through the whole flow on its own. Order between them is "blocked by" ([issue structure §1](../issue-structure.md#1-rules-of-thumb)).
 
