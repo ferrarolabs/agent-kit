@@ -1,6 +1,6 @@
 # Issue structure
 
-> Status: **accepted** in [ADR 0022](decisions/0022-issue-structure-types-and-fields.md), amended by [ADR 0041](decisions/0041-containers-and-work-how-issues-nest.md), [ADR 0043](decisions/0043-every-text-has-a-part-for-people.md) and [ADR 0044](decisions/0044-one-guide-and-one-template-per-issue-type.md), for [Define the issue structure](https://github.com/ferrarolabs/agent-kit/issues/139). The types and fields exist in the org ([Create the issue types and fields](https://github.com/ferrarolabs/agent-kit/issues/143)), and the open issues of agent-kit and jamly are migrated ([the migration](https://github.com/ferrarolabs/agent-kit/issues/144)).
+> Status: **accepted** in [ADR 0022](decisions/0022-issue-structure-types-and-fields.md), amended by [ADR 0041](decisions/0041-containers-and-work-how-issues-nest.md), [ADR 0043](decisions/0043-every-text-has-a-part-for-people.md), [ADR 0044](decisions/0044-one-guide-and-one-template-per-issue-type.md) and [ADR 0045](decisions/0045-how-big-an-issue-is.md), for [Define the issue structure](https://github.com/ferrarolabs/agent-kit/issues/139). The types and fields exist in the org ([Create the issue types and fields](https://github.com/ferrarolabs/agent-kit/issues/143)), and the open issues of agent-kit and jamly are migrated ([the migration](https://github.com/ferrarolabs/agent-kit/issues/144)).
 
 What an issue is made of, in every `ferrarolabs` repo: its **type**, its **fields**, its **place in the hierarchy**, and the few **labels** left. Every choice cites a source. Nothing is invented where a source already does it.
 
@@ -28,7 +28,7 @@ Six types, org-wide, in two families. **Containers** only group other issues. **
 | **Epic** | purple | Container: a broad goal that groups stories and work. | Jira's parent level ([S7](#6-sources)); Rust's `C-tracking-issue` ([S6](#6-sources)); GitHub's "large initiatives" issue ([S2](#6-sources)) |
 | **User story** | blue | Container: one result a user notices, made of two or more issues. | Jira *Story* ([S7](#6-sources)) |
 | **Technical story** | gray | Container: one result no user notices, made of two or more issues. | Elia, 2026-12-27 |
-| **Task** | green | Work: one atomic piece, closed by one PR. | GitHub default ([S1](#6-sources)); Jira *Task* ([S7](#6-sources)) |
+| **Task** | green | Work: one result of [the right size](#how-big-an-issue-is), closed by one PR, or by its evidence when no file changes. | GitHub default ([S1](#6-sources)); Jira *Task* ([S7](#6-sources)) |
 | **Bug** | red | Work: something that behaves wrongly against what it should do. | GitHub default ([S1](#6-sources)); Jira *Bug* ([S7](#6-sources)); `kind/bug` ([S5](#6-sources)); `C-bug` ([S6](#6-sources)) |
 | **Decision** | yellow | Work: one question only the owner can answer. | `kind/design`, `kind/proposal` ([S5](#6-sources)); this repo's *Decide:* template and ADR 0003 |
 
@@ -36,8 +36,9 @@ Six types, org-wide, in two families. **Containers** only group other issues. **
 
 1. One question only the owner can answer? → **Decision**. The answer becomes an ADR.
 2. Several results? → **Epic**.
-3. One result, made of pieces that can be used or checked on their own, or that needs more than one PR? → **User story** if a user notices it, **Technical story** if not.
-4. One piece, one PR → **Bug** if it is wrong today, else **Task**. A small change is a Task even when a user notices it: "add a Share button" has no story.
+3. One result, but [too big](#how-big-an-issue-is) for one issue? → **User story** if a user notices it, **Technical story** if not.
+4. One result of the right size → **Bug** if it is wrong today, else **Task**. A small change is a Task even when a user notices it: "add a Share button" has no story.
+5. [Too small](#how-big-an-issue-is)? It becomes a line of another issue.
 
 The usual story is an app feature: backend, frontend, end-to-end tests, documentation. The backend is its own Task because other frontends may use it later, so it is specified without assuming today's screen. A Task's PR still carries the tests and docs of what it changes. A separate testing or documentation Task is for what spans several pieces.
 
@@ -160,6 +161,30 @@ Its open or closed state and its Stage come from its children, and nothing else:
 
 **A job does this**, not a person and not an agent: [the maintenance job](guides/maintenance-job.md) ([ADR 0042](decisions/0042-the-maintenance-job.md)). It runs about every 10 minutes on every repo of the org, and soon after an issue of agent-kit closes or reopens. It also sorts the sub-issues: open ones by Priority, then the completed, then the discarded. So the last sub-issue, the one with the final checks, has the lowest Priority among its siblings.
 
+## How big an issue is
+A Task or a Bug is **one result that one agent takes to one PR, without the owner in the middle**. When no file changes, such as a check, a measure or an edit of issues, a comment with the evidence takes the place of the PR. Epics and stories have no size: they only group issues. A Decision keeps its own: one question, readable in under a minute.
+
+**An owner's step** is one the text gives to the owner alone, or one of these four, even if the text doesn't say who does it: a setting changed by hand, a secret, a purchase, an install on the owner's machine. Anything else is an agent's. Count only the steps the text mentions: don't guess others.
+
+These are not owner's steps: answering or confirming something, approving the plan, reviewing the PR, and looking at a result or trying it. If the owner must create or set something before trying it, that is a step. A step that only one option of an open choice needs doesn't count until that option is chosen.
+
+Ask in this order, and stop at the first yes.
+
+1. **Is all of it an owner's step?** An agent's check afterwards doesn't change the answer. → **Owner's step.** It is its own Task, with no PR, whatever its size. The work that needs it is linked as "blocked by".
+   *Example: [the org's Apps and settings for the kit sync](https://github.com/ferrarolabs/agent-kit/issues/230): only an org owner can create them.*
+2. **Can nobody check its result alone?** For example, it only adds a condition, a detail or a preparation to something another issue will build. → **Too small.** It becomes a line of that issue, and is closed if it was already open. An issue that waits for another, but then builds something of its own, even a new section of it, is not too small.
+   *Example: [the guard on Status `Ready`](https://github.com/ferrarolabs/agent-kit/issues/182): a condition on a copy that [another issue](https://github.com/ferrarolabs/agent-kit/issues/78) has yet to build.*
+3. **Is any of these true?** → **Too big.**
+   - **It needs two PRs.** Changing files in two repos always does. A repo where the result is only tried doesn't count.
+   - **It holds two results, and one could be merged first and already be used.** When any of these fits, it is one result and the answer here is no, even if a part could be used first: changes to the same script or page; a rule, a check, a helper or a doc about the same change; steps that lead to one outcome; several parts of one kind, such as three gates.
+   - **It has more than 10 checkable lines**: the lines with an ID, such as R1 or D1, whatever the section. Dropped lines don't count. With no IDs, skip this test.
+   - **Part of it is an owner's step**, before, during or after the work.
+
+   *Example: [sub-issues sort themselves, and containers follow their children](https://github.com/ferrarolabs/agent-kit/issues/249): 26 lines, and the sorting alone was already useful.* What it becomes is in [the table of the writing-issues skill](https://github.com/ferrarolabs/agent-kit/blob/main/.claude/skills/writing-issues/SKILL.md#2-pick-the-type).
+4. **No to all three?** → **Right.**
+
+Why, and what was tried first: [ADR 0045](decisions/0045-how-big-an-issue-is.md).
+
 ## 3. Issue fields
 
 Org-level fields, the same in every repo. Six, against a limit of 25 ([S1](#6-sources)). Review level was added by [ADR 0023](decisions/0023-the-work-flow-from-an-idea-to-a-pr.md).
@@ -182,19 +207,19 @@ Stage answers one question: **whose turn is it?** That's what Rust's `S-waiting-
 | `Ready` | Spec complete. An agent may start. | `agent:ready` |
 | `Working` | An agent is on it. Don't start a second one. On an Epic or a story: [some of its issues have started](#a-container-follows-its-children). | `agent:working` |
 | `Asking` | The agent has asked the owner something: a plan verdict, a decision, a credential, a setting. The issue's last comment says exactly what the owner has to do. No PR yet. The owner answers and sets `Ready` again ([work flow §2.4](guides/work-flow.md#24-the-plan-verdict)). | `needs:elia` when stuck or waiting for a plan verdict |
-| `In validation` | The work is done and a complete PR waits for the owner: review, try it, check it on a device. Nothing is stuck. | `needs:elia` on a finished PR, `needs:device-check` |
+| `In validation` | The work is done and a complete PR waits for the owner, or a comment with the evidence [when no file changes](#how-big-an-issue-is): review, try it, check it on a device. Nothing is stuck. | `needs:elia` on a finished PR, `needs:device-check` |
 | `Done` | Closed. | closed state |
 
 - Elia's three values map onto four: `needs:elia` splits in two, because "stuck" and "waiting for my review" are different queues (Elia, [on the PR](https://github.com/ferrarolabs/agent-kit/pull/141#issuecomment-6590082701)). `Inbox` and `Done` exist because Status mirrors Stage and needs a first and a last column (ADR 0009).
 - **Generic names.** No value names a person: the kit is for any project and any owner. `Asking`, not `Blocked`: GitHub already shows a *Blocked* icon on issues with an open "blocked by" dependency ([S4](#6-sources)), and the two would be confused.
 - **One field, not two.** This *is* ADR 0009's Stage. Its values are now defined here.
 - *In review* is **no longer folded** into the "needs me" queue (ADR 0007, decision 5): it is `In validation`. Rust keeps the same two apart, `S-waiting-on-author` and `S-waiting-on-review` ([S6](#6-sources)).
-- `In validation` follows rule 4 of [Define the work flow](https://github.com/ferrarolabs/agent-kit/issues/137): a PR arrives only when the work is complete. So an issue in `In validation` always has one complete PR, and an issue in `Asking` has none.
+- `In validation` follows rule 4 of [Define the work flow](https://github.com/ferrarolabs/agent-kit/issues/137): a PR arrives only when the work is complete. So an issue in `In validation` always has one complete PR, or a comment with the evidence [when no file changes](#how-big-an-issue-is), and an issue in `Asking` has none.
 - *Device check* is not a value: it's one more reason to need Elia, written in the comment. This answers [Decide: is "Device check" a generic Status?](https://github.com/ferrarolabs/agent-kit/issues/73) with *no*.
 
 ### Effort, in detail
-- `S`: one sitting. `M`: a few sittings, one PR.
-- `L` means **split it**: an `L` issue becomes a story, or an Epic if it holds several results, and the work under it gets `S` or `M`. Same rule as the [board design](https://github.com/ferrarolabs/agent-kit/blob/89f8515/docs/project-boards.md#34-size-s--m--l).
+- `S` and `M` both fit [the rule on size](#how-big-an-issue-is). They only estimate time: `S` is one sitting, `M` a few.
+- `L` means [too big](#how-big-an-issue-is), so **split it**: an `L` issue becomes a story, or an Epic if it holds several results, and the work under it gets `S` or `M`. Same rule as the [board design](https://github.com/ferrarolabs/agent-kit/blob/89f8515/docs/project-boards.md#34-size-s--m--l).
 - GitHub's default is `High`, `Medium`, `Low` and its own docs suggest T-shirt sizes ([S1](#6-sources)). Sizes read as size; High/Low reads as importance and gets confused with Priority.
 - Effort is a *prediction*. Once the [usage ledger](https://github.com/ferrarolabs/agent-kit/issues/33) measures cost, the two are compared. If `S` and `M` cost the same, the field goes ([board design §4](https://github.com/ferrarolabs/agent-kit/blob/89f8515/docs/project-boards.md#4-metrics), M6).
 - This answers [Decide: Effort values](https://github.com/ferrarolabs/agent-kit/issues/74).
