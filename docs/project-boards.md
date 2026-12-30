@@ -159,7 +159,7 @@ GitHub's two defaults are *closed → Done* and *merged → Done* ([S1](#11-sour
 The metrics in [ADR 0007](decisions/0007-project-boards.md), decision 4, hold: time waiting on me → stalled agents → usage per issue and per model → throughput → quality. Their design is [at `89f8515`, §4](https://github.com/ferrarolabs/agent-kit/blob/89f8515/docs/project-boards.md#4-metrics). What changes:
 
 - Stalled agents is the **Stalled** view (§4). Throughput is **Shipped**, and a chart.
-- Cost $, Opus share % and Waited on me (h) become **issue fields** when their metric exists ([issue structure §7](issue-structure.md#7-alternatives-rejected)): [usage ledger](https://github.com/ferrarolabs/agent-kit/issues/33), [board metrics](https://github.com/ferrarolabs/agent-kit/issues/34). Not project fields.
+- Cost $, Opus share % and Waited on me (h) are measurements, so **not fields**, of the issue or of the project ([What becomes a field](issue-structure.md#what-becomes-a-field)). Where they go is [still to be decided](https://github.com/ferrarolabs/agent-kit/issues/277); [usage ledger](https://github.com/ferrarolabs/agent-kit/issues/33) and [board metrics](https://github.com/ferrarolabs/agent-kit/issues/34) wait for it.
 - **Charts now:** open issues by Stage; open issues by Type. Historical charts only if [the test on Free](https://github.com/ferrarolabs/agent-kit/issues/26) passes.
 
 ### Needs → views
