@@ -1,6 +1,6 @@
 # 0009 · Issue data lives in issue fields; the project keeps only Status
 
-**Status:** proposed · 2026-10-31
+**Status:** proposed · 2026-10-31 · amended by [ADR 0046](0046-a-field-is-a-decision.md): the sentence "Every piece of issue data is an org issue field"
 
 ## Context
 Today the project template holds its own number fields: *Cost $*, *Opus share %*, *Waited on me (h)*. *Effort* and *Priority* are already org issue fields ([ADR 0008](0008-numeric-priority-and-projects-from-the-template.md)).

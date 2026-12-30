@@ -1,6 +1,6 @@
 # Issue structure
 
-> Status: **accepted** in [ADR 0022](decisions/0022-issue-structure-types-and-fields.md), amended by [ADR 0041](decisions/0041-containers-and-work-how-issues-nest.md), [ADR 0043](decisions/0043-every-text-has-a-part-for-people.md), [ADR 0044](decisions/0044-one-guide-and-one-template-per-issue-type.md) and [ADR 0045](decisions/0045-how-big-an-issue-is.md), for [Define the issue structure](https://github.com/ferrarolabs/agent-kit/issues/139). The types and fields exist in the org ([Create the issue types and fields](https://github.com/ferrarolabs/agent-kit/issues/143)), and the open issues of agent-kit and jamly are migrated ([the migration](https://github.com/ferrarolabs/agent-kit/issues/144)).
+> Status: **accepted** in [ADR 0022](decisions/0022-issue-structure-types-and-fields.md), amended by [ADR 0041](decisions/0041-containers-and-work-how-issues-nest.md), [ADR 0043](decisions/0043-every-text-has-a-part-for-people.md), [ADR 0044](decisions/0044-one-guide-and-one-template-per-issue-type.md), [ADR 0045](decisions/0045-how-big-an-issue-is.md) and [ADR 0046](decisions/0046-a-field-is-a-decision.md), for [Define the issue structure](https://github.com/ferrarolabs/agent-kit/issues/139). The types and fields exist in the org ([Create the issue types and fields](https://github.com/ferrarolabs/agent-kit/issues/143)), and the open issues of agent-kit and jamly are migrated ([the migration](https://github.com/ferrarolabs/agent-kit/issues/144)).
 
 What an issue is made of, in every `ferrarolabs` repo: its **type**, its **fields**, its **place in the hierarchy**, and the few **labels** left. Every choice cites a source. Nothing is invented where a source already does it.
 
@@ -10,14 +10,14 @@ Four decisions taken by Elia on 2026-11-02 frame everything below:
 
 1. The kind of work is an **issue type**, not a label.
 2. Agent ⇄ Elia communication is **one issue field**.
-3. **No project fields.** Every piece of data is an issue field. The project's Status is the one exception, mirrored with the issue's Stage.
+3. **No project fields.** Every piece of data is an issue field. The project's Status is the one exception, mirrored with the issue's Stage. *Amended by [ADR 0046](decisions/0046-a-field-is-a-decision.md): what is measured [is not a field](#what-becomes-a-field).*
 4. The rest is open, and settled by the research.
 
 From the sources, three more follow:
 
 - **Hierarchy is sub-issues; the type says who may have them.** GitHub classifies with types "alongside sub-issues" ([S1](#6-sources)), so there is no *Sub-task* type. Which type sits under which is in [How issues nest](#how-issues-nest).
 - **Order is Priority plus "blocked by".** Dependencies are native ([S4](#6-sources)); they are not a field.
-- **A field nobody writes is not created.** An empty field fails the [completeness check](https://github.com/ferrarolabs/agent-kit/issues/75) on every issue.
+- **A field nobody writes is not created.** Nor is one for a measurement ([What becomes a field](#what-becomes-a-field)). An empty field fails the [completeness check](https://github.com/ferrarolabs/agent-kit/issues/75) on every issue.
 
 ## 2. Issue types
 
@@ -198,6 +198,13 @@ Org-level fields, the same in every repo. Six, against a limit of 25 ([S1](#6-so
 | **Target date** | Date | the day it closed | The same job, never by hand | GitHub default ([S1](#6-sources)) |
 | **Review level** | Single select | `green`, `yellow`, `red` | A separate agent on the plan. On the PR, an independent agent sets the PR's `Review level` field, the only field also set on PRs ([work flow §2.7](guides/work-flow.md#27-the-pr), [ADR 0032](decisions/0032-the-review-level-is-the-prs-own-field.md)) | [Work flow §2.3](guides/work-flow.md#23-the-review-level), ADR 0023 |
 
+### What becomes a field
+**A field holds a decision. A measurement is never a field**: model, tokens, cost, session time and hours waiting on the owner go to a place of their own, [still to be decided](https://github.com/ferrarolabs/agent-kit/issues/277).
+
+Start date and Target date are the only exception, for now: they are measured, and the board has to show them. Only the maintenance job writes them. They may move to that place later. See [Dates](#dates).
+
+Stage stays a field on every type, even where a job sets it: it says whose turn it is.
+
 ### Stage, in detail
 Stage answers one question: **whose turn is it?** That's what Rust's `S-waiting-on-author` / `S-waiting-on-review` do with labels ([S6](#6-sources)), and what Kubernetes' `triage/needs-information` does ([S5](#6-sources)).
 
@@ -234,7 +241,7 @@ The dates are **what happened, not a plan**. Solo and part-time, a planned date 
 
 - **Target date is the real end**, not a goal. It keeps GitHub's name.
 - **Only [the maintenance job](guides/maintenance-job.md) writes them**, in Rome's days. Never type one by hand. Issues closed before the job's first day, 2026-12-27, have none, and an empty date is never reported as missing.
-- A measured value in a field fits the rule proposed in [a field is a decision; a measurement stays in its record](https://github.com/ferrarolabs/agent-kit/issues/146): only a job writes it.
+- They are the only measured values that are fields, for now: [What becomes a field](#what-becomes-a-field).
 
 ### Which type needs which field
 "Required" means an open issue of that type without it is flagged by the [completeness check](https://github.com/ferrarolabs/agent-kit/issues/75). Pinned fields are the ones the sidebar shows ([S1](#6-sources)).
@@ -328,7 +335,7 @@ Read on 2026-11-02. GitHub's docs were read from their source, [github/docs](htt
 | A value that names the owner (`Needs Elia`) | The kit is generic. Rejected by Elia on the PR |
 | *Needs dev* as the stuck value | It reads as "needs a developer", which is the agent's own job |
 | Separate fields for Stage and agent state | Decision 2 and ADR 0009: one field. Two would drift |
-| Cost $, Opus share %, Waited on me (h) as fields now (ADR 0009) | No writer yet. They're created with the metric that fills them ([usage ledger](https://github.com/ferrarolabs/agent-kit/issues/33), [board metrics](https://github.com/ferrarolabs/agent-kit/issues/34)) |
+| Cost $, Opus share %, Waited on me (h) as fields now (ADR 0009) | They are measurements, so [never fields](#what-becomes-a-field). Where they go is [still to be decided](https://github.com/ferrarolabs/agent-kit/issues/277) |
 | An `Area` single-select field | Areas differ per repo and an issue can have two; fields are org-wide and single-valued |
 | Iterations | Solo and part-time; milestones are enough ([board design §3.9](https://github.com/ferrarolabs/agent-kit/blob/89f8515/docs/project-boards.md#39-roadmap-layout-iterations-dates)) |
 
@@ -341,7 +348,7 @@ Nothing is edited until Elia approves. Then:
 | [Migrate type labels to org issue types](https://github.com/ferrarolabs/agent-kit/issues/46) | Becomes the migration: create Epic and Decision, set each open issue's type, remove `type:*`. Its "if the cloud test passes" is moot |
 | [Decide: Effort values](https://github.com/ferrarolabs/agent-kit/issues/74) | Answered: `S`, `M`, `L` (§3). Close |
 | [Decide: is "Device check" a generic Status?](https://github.com/ferrarolabs/agent-kit/issues/73) | Answered: no. A device check is one way of validating a finished PR: Stage `In validation` (§3). Close |
-| [Move the project's number fields to org issue fields, and add Stage](https://github.com/ferrarolabs/agent-kit/issues/77) | Narrows to creating Stage with the values above. The number fields wait for their metrics |
+| [Move the project's number fields to org issue fields, and add Stage](https://github.com/ferrarolabs/agent-kit/issues/77) | Narrows to creating Stage with the values above. The number fields were put off, then dropped: [a measurement is never a field](#what-becomes-a-field) |
 | [Replace the agent labels with Stage](https://github.com/ferrarolabs/agent-kit/issues/82) | Unchanged in goal; the value names are now fixed (`Ready`, `Working`, `Asking`, `In validation`), and `needs:elia` maps to two of them |
 | [Action: keep project Status in step with labels](https://github.com/ferrarolabs/agent-kit/issues/19) | Obsolete: labels stop carrying state. Replaced by the [Stage ⇄ Status reconciler](https://github.com/ferrarolabs/agent-kit/issues/78). Close as not planned |
 | [Stage ⇄ Status reconciler](https://github.com/ferrarolabs/agent-kit/issues/78) | Status gets the same six values as Stage |
