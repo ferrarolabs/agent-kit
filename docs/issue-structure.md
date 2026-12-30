@@ -348,7 +348,7 @@ Nothing is edited until Elia approves. Then:
 | [Migrate type labels to org issue types](https://github.com/ferrarolabs/agent-kit/issues/46) | Becomes the migration: create Epic and Decision, set each open issue's type, remove `type:*`. Its "if the cloud test passes" is moot |
 | [Decide: Effort values](https://github.com/ferrarolabs/agent-kit/issues/74) | Answered: `S`, `M`, `L` (§3). Close |
 | [Decide: is "Device check" a generic Status?](https://github.com/ferrarolabs/agent-kit/issues/73) | Answered: no. A device check is one way of validating a finished PR: Stage `In validation` (§3). Close |
-| [Move the project's number fields to org issue fields, and add Stage](https://github.com/ferrarolabs/agent-kit/issues/77) | Narrows to creating Stage with the values above. The number fields wait for their metrics |
+| [Move the project's number fields to org issue fields, and add Stage](https://github.com/ferrarolabs/agent-kit/issues/77) | Narrows to creating Stage with the values above. The number fields were put off, then dropped: [a measurement is never a field](#what-becomes-a-field) |
 | [Replace the agent labels with Stage](https://github.com/ferrarolabs/agent-kit/issues/82) | Unchanged in goal; the value names are now fixed (`Ready`, `Working`, `Asking`, `In validation`), and `needs:elia` maps to two of them |
 | [Action: keep project Status in step with labels](https://github.com/ferrarolabs/agent-kit/issues/19) | Obsolete: labels stop carrying state. Replaced by the [Stage ⇄ Status reconciler](https://github.com/ferrarolabs/agent-kit/issues/78). Close as not planned |
 | [Stage ⇄ Status reconciler](https://github.com/ferrarolabs/agent-kit/issues/78) | Status gets the same six values as Stage |
