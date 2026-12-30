@@ -1,39 +1,39 @@
-<!-- markdownlint-disable-file MD033 MD041 -- an issue body starts under the issue title, and has a closed block. Drop every comment in this file when you fill it in. -->
-<!-- The top part is for people: at most 150 words, no file name, no internal term. Check it with check-text.js, next to SKILL.md. -->
+<!-- markdownlint-disable-file MD033 MD041 -->
+<!-- This issue can be public: no passwords, keys or personal data. -->
 **The question.** <!-- One question, answerable in under a minute. -->
 
-**The options.** <!-- One line for each option. -->
+**The options.** <!-- One line for each, with its letter. -->
 
-**What I recommend.** <!-- The option, and why in one sentence. -->
+**What I recommend.** <!-- The letter, and the one criterion that decides it. Say "assumed" if the owner never said it. -->
 
 <details>
 <summary>Details for agents</summary>
 
 ## Question
-<!-- One question, answerable in under a minute. A bigger question becomes several Decisions, grouped under a story or an Epic. -->
+<!-- One question that ends with "?" and names what is being chosen. -->
 
 ## Why now
-<!-- What happens if it stays open, and why it is the owner's to answer. -->
+<!-- What happens if it stays open, and why only the owner can answer it. -->
+
+## Criteria
+<!-- What matters most when choosing, in order, one per line. In the owner's words, or marked "Assumption:". -->
 
 ## Context
-<!-- Optional. The files, ADRs and issues to read, as named links. -->
+<!-- Optional. Files, decisions and issues to read, each with why. Facts already checked, and how. -->
 
 ## Options
-<!-- Two to four. Each: what it gives, what it costs, what it rules out. -->
+<!-- Two to four, A, B, C: what it gives, what it costs, new access, how hard it is to undo. "Do nothing" when it is possible. -->
 
 ## Recommendation
-<!-- The option you would pick, and why. -->
-
-## What it blocks
-<!-- The issues waiting on the answer, as named links. -->
+<!-- The letter, why by the criteria, and what would change your mind. -->
 
 ## Done when
-<!-- The answer is recorded as an ADR, and the blocked issues are updated. Numbered D1, D2. Replace the skeleton. -->
+<!-- Where the answer gets written: the decision record, and each document that must say it. Carrying it out is another issue: that it exists goes here. -->
 - **D1** · …
 
 ## Open questions
-<!-- Only while questions are parked: one per line, each with the recommended answer. Remove the section when it is empty. -->
+<!-- Only while something waits for an answer: one question per line, with the answer you recommend. Delete the section when it is empty. -->
 
-**Priority**: <!-- number, set by the agent: one-line reason. The owner can change it. -->
+**Priority**: <!-- 1 to 100 and why. By hand? Leave it empty: an agent sets it. -->
 
 </details>

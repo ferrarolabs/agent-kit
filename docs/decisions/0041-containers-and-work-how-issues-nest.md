@@ -1,6 +1,6 @@
 # 0041 · Containers and work: how issues nest
 
-**Status:** accepted · 2026-12-27 · from [Define how issues nest](https://github.com/ferrarolabs/agent-kit/issues/207), part of [Issue standard](https://github.com/ferrarolabs/agent-kit/issues/224) · amended by [ADR 0042](0042-the-maintenance-job.md): the job moves containers, no one by hand · amends [ADR 0022](0022-issue-structure-types-and-fields.md): the list of types, the hierarchy line, which types require Effort, the dates
+**Status:** accepted · 2026-12-27 · from [Define how issues nest](https://github.com/ferrarolabs/agent-kit/issues/207), part of [Issue standard](https://github.com/ferrarolabs/agent-kit/issues/224) · amended by [ADR 0042](0042-the-maintenance-job.md): the job moves containers, no one by hand · amends [ADR 0022](0022-issue-structure-types-and-fields.md): the list of types, the hierarchy line, which types require Effort, the dates · amended by [ADR 0044](0044-one-guide-and-one-template-per-issue-type.md): an Epic or a story has no Done when
 
 ## Context
 ADR 0022 said that hierarchy is sub-issues, not a type. Nothing said how deep, or which type may sit under which, so each agent that split work guessed. By December three open Epics sat inside another Epic.

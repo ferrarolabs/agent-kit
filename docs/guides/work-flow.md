@@ -36,9 +36,9 @@ In seven steps:
 
 1. **Read first.** Never ask what the repo answers. Start from `CLAUDE.md` and read at most 10 files.
 2. **Pick the type**: Epic, User story, Technical story, Task, Bug or Decision ([issue structure §2](../issue-structure.md#2-issue-types)). The type decides the questions and the body.
-3. **Find the real need**, with that type's questions. Ask about past events, not hypotheticals (*The Mom Test*). Separate the solution asked for from the problem behind it. For an Epic, a story or a Task a user notices, write the job story: *When … I want … so I can …*. Free text, one question per message.
+3. **Find the real need**, with that type's questions. Ask about past events, not hypotheticals (*The Mom Test*). Separate the solution asked for from the problem behind it. For a User story or a Task a user notices, write the job story: *When … I want … so I can …*. Free text, one question per message.
 4. **Close every gap**, one multiple-choice question at a time, the recommended option first. The owner can say **enough**: what is still open is settled by the recommendation and marked as an assumption.
-5. **Write the body** from the type's template: a short top part for people, then the details for agents ([the writing standard](../issue-structure.md#the-writing-standard)). The details are self-contained, *Given / When / Then* with *Verified by*, numbers instead of adjectives.
+5. **Write the body** from the type's guide and template: a short top part for people, then the details for agents ([the writing standard](../issue-structure.md#the-writing-standard)). The details are self-contained, *Given / When / Then* with *Verified by*, numbers instead of adjectives.
 6. **Cold read.** The `cold-reader` agent reads **only the body**, plus the project's `CLAUDE.md`, which the implementer has too. It lists what it would build, every line it could read two ways, every requirement it can't test, and every case it would guess. Each finding becomes a question. At most two rounds.
 7. **File it**, with one OK for every write. Type, Priority ([ADR 0018](../decisions/0018-agents-set-the-priority-of-the-issues-they-open.md)) and, on a Task or a Bug, Effort are set. Stage stays `Inbox`. Work needing more than one PR becomes a story or an Epic ([§4](#4-epics)).
 
@@ -49,7 +49,7 @@ After `Ready`, the body is frozen: only the owner changes it.
 ### 2.2 Ready → the plan
 The owner sets Stage `Ready`. An agent takes the issue, sets `Working`, reads the body and drafts the technical plan.
 
-A checkable line left exactly as the template or form wrote it, or with no ID, counts as empty: a form filled in by hand can be submitted that way. The agent never plans against it. It asks on the issue and sets `Asking` ([§2.4](#24-the-plan-verdict)).
+A checkable line left exactly as the template wrote it, or with no ID, counts as empty: an issue opened by hand can be submitted that way. The agent never plans against it. It asks on the issue and sets `Asking` ([§2.4](#24-the-plan-verdict)).
 
 Then **refuters**, agents in parallel on a clean context, one per area, try to break the draft. Each is a subagent in `.claude/agents/` ([ADR 0031](../decisions/0031-plan-refuters-are-kit-agents-one-per-area.md)):
 

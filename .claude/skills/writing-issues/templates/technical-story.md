@@ -1,36 +1,32 @@
-<!-- markdownlint-disable-file MD033 MD041 -- an issue body starts under the issue title, and has a closed block. Drop every comment in this file when you fill it in. -->
-<!-- The top part is for people: at most 150 words, no file name, no internal term. Check it with check-text.js, next to SKILL.md. -->
-<!-- A Technical story groups the issues behind one result no user notices. What may sit under it: https://github.com/ferrarolabs/agent-kit/blob/main/docs/issue-structure.md#how-issues-nest -->
-**Why.** <!-- What hurts today, in plain words. A real case helps. -->
+<!-- markdownlint-disable-file MD033 MD041 -->
+<!-- This issue can be public: no passwords, keys or personal data. -->
+**Why.** <!-- What hurts today, in plain words, at most a few lines. A real case helps. -->
 
-**The goal.** <!-- The result to reach, in one or two sentences. -->
+**The goal.** <!-- What gets better for whoever builds, in one or two sentences. -->
 
-**What it covers.** <!-- What is in, in words. No list of sub-issues, no status: GitHub shows both. -->
+**What it covers.** <!-- What is in, in plain words. No list of issues and no status: GitHub shows both. -->
 
-**What you do.** <!-- What the owner must do, or "Nothing." -->
+**What you do.** <!-- What the owner must do, new access or permission included, or "Nothing." -->
 
 <details>
 <summary>Details for agents</summary>
 
 ## Problem
-<!-- What hurts today, for whom, with a real case from the past. No solution here. -->
+<!-- One real case, with its date, link or number. Who pays for it, and why now. No solution here. -->
 
 ## Goal
-<!-- One paragraph: the outcome to reach. End with the job story: When [situation], I want [motivation], so I can [outcome]. -->
+<!-- Today's value and the value to reach, or a state anyone can check. Then what happens when a step fails. -->
+Proven by the last sub-issue: …
 
 ## Context
-<!-- Optional. The files, ADRs and issues an agent must read, as named links. Decisions already taken. -->
+<!-- Files and decisions to read, each with why. Decisions every sub-issue follows: each links the ones it needs. -->
 
 ## Out of scope
-<!-- What this will not do. Rejected reframes, with the owner's reason. -->
-
-## Done when
-<!-- Only that all sub-issues are closed. What proves the Goal as a whole goes in the last sub-issue, with the lowest Priority among them. Replace the skeleton. -->
-- **D1** · …
+<!-- What was left out, and where it went. -->
 
 ## Open questions
-<!-- Only while questions are parked: one per line, each with the recommended answer. Remove the section when it is empty. -->
+<!-- Only while something waits for an answer: one question per line, with the answer you recommend. Delete the section when it is empty. -->
 
-**Priority**: <!-- number, set by the agent: one-line reason. The owner can change it. -->
+**Priority**: <!-- 1 to 100 and why. By hand? Leave it empty: an agent sets it. -->
 
 </details>

@@ -1,6 +1,8 @@
 # Learn — numbered issue lines and the requirements table
 
 > What [Number every checkable issue line and fix the PR's requirements table](https://github.com/ferrarolabs/agent-kit/issues/214) changed, and why. Decision: [ADR 0035](../decisions/0035-the-prs-requirements-table-is-the-gate.md).
+>
+> Since [ADR 0044](../decisions/0044-one-guide-and-one-template-per-issue-type.md) the `.yml` forms, `parseForm` and `formErrors` described here are gone: Markdown templates took their place ([Learn: issue types](issue-types.md)).
 
 ## The feature in one paragraph
 Every line of an issue that an agent must prove now has an ID: `FR1` for a functional requirement, `NFR1` for a non-functional one, `R1` for a Task's requirement, `D1` for a Done when line. The PR answers with one table, `## Requirements met`, that lists each ID with its evidence and a result: `pass`, `owner` or `fail`. A reader can match the two line by line today. A script can do it tomorrow: [the jamly Requirements check](https://github.com/ferrarolabs/agent-kit/issues/215) needs both formats fixed first, and that is what this change does.

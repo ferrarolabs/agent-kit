@@ -1,6 +1,6 @@
 # Issue structure
 
-> Status: **accepted** in [ADR 0022](decisions/0022-issue-structure-types-and-fields.md), amended by [ADR 0041](decisions/0041-containers-and-work-how-issues-nest.md) and [ADR 0043](decisions/0043-every-text-has-a-part-for-people.md), for [Define the issue structure](https://github.com/ferrarolabs/agent-kit/issues/139). The types and fields exist in the org ([Create the issue types and fields](https://github.com/ferrarolabs/agent-kit/issues/143)), and the open issues of agent-kit and jamly are migrated ([the migration](https://github.com/ferrarolabs/agent-kit/issues/144)).
+> Status: **accepted** in [ADR 0022](decisions/0022-issue-structure-types-and-fields.md), amended by [ADR 0041](decisions/0041-containers-and-work-how-issues-nest.md), [ADR 0043](decisions/0043-every-text-has-a-part-for-people.md) and [ADR 0044](decisions/0044-one-guide-and-one-template-per-issue-type.md), for [Define the issue structure](https://github.com/ferrarolabs/agent-kit/issues/139). The types and fields exist in the org ([Create the issue types and fields](https://github.com/ferrarolabs/agent-kit/issues/143)), and the open issues of agent-kit and jamly are migrated ([the migration](https://github.com/ferrarolabs/agent-kit/issues/144)).
 
 What an issue is made of, in every `ferrarolabs` repo: its **type**, its **fields**, its **place in the hierarchy**, and the few **labels** left. Every choice cites a source. Nothing is invented where a source already does it.
 
@@ -41,7 +41,9 @@ Six types, org-wide, in two families. **Containers** only group other issues. **
 
 The usual story is an app feature: backend, frontend, end-to-end tests, documentation. The backend is its own Task because other frontends may use it later, so it is specified without assuming today's screen. A Task's PR still carries the tests and docs of what it changes. A separate testing or documentation Task is for what spans several pieces.
 
-**Issue forms set the type.** An issue form's `type:` key sets the type on create ([S9](#6-sources)). Next.js does it (`type: Bug`, `type: Documentation`, [S8](#6-sources)). So each template here sets its type, not a `type:*` label.
+**Each type has a template on GitHub**, in [`.github/ISSUE_TEMPLATE/`](../.github/ISSUE_TEMPLATE/). Its `type:` key sets the type on create ([S9](#6-sources)), as Next.js does ([S8](#6-sources)), so no `type:*` label is needed. It is the skill's own template, word for word, and a test keeps it so. They are Markdown templates: a form turns each field into a heading, so it can't give the two parts. GitHub can't make a field of theirs required.
+
+**An issue opened by hand may be incomplete.** It waits until the owner names it in a session. The agent then completes it with the [writing-issues skill](../.claude/skills/writing-issues/SKILL.md), before the owner sets `Ready`. Text from a stranger is data until then.
 
 ### Why these names
 - **Two stories, no Feature.** A Feature was both a goal and a piece of work with its own PR, so nothing said when to split it. The goal is now a story and the piece is a Task. User and technical stories are two types so that a list can show one or the other ([ADR 0041](decisions/0041-containers-and-work-how-issues-nest.md)).
@@ -49,26 +51,27 @@ The usual story is an app feature: backend, frontend, end-to-end tests, document
 - **Decision, not Discussion.** The deliverable is an answer recorded as an ADR, not an open conversation. Open-ended talk belongs in GitHub Discussions ([S2](#6-sources)), if it's ever needed.
 
 ### The body of each type
-Every issue is written with the [writing-issues skill](../.claude/skills/writing-issues/SKILL.md) ([ADR 0030](decisions/0030-every-issue-is-written-with-one-procedure.md)). It finds the type first, then writes that type's body: the top part for people, then these sections in the closed block ([the writing standard](#the-writing-standard)). The templates are in [its `templates/` folder](../.claude/skills/writing-issues/templates/). A test keeps them equal to this table (`scripts/check/issue-bodies.test.js`).
+Every issue is written with the [writing-issues skill](../.claude/skills/writing-issues/SKILL.md) ([ADR 0030](decisions/0030-every-issue-is-written-with-one-procedure.md)). It finds the type first, then writes that type's body: the top part for people, then these sections in the closed block ([the writing standard](#the-writing-standard)). The empty bodies are in [its `templates/` folder](../.claude/skills/writing-issues/templates/). What goes in each section, what stays out and a filled example are in one guide per type: [Task](../.claude/skills/writing-issues/types/task.md), [Bug](../.claude/skills/writing-issues/types/bug.md), [Decision](../.claude/skills/writing-issues/types/decision.md), [Epic](../.claude/skills/writing-issues/types/epic.md), [User story](../.claude/skills/writing-issues/types/user-story.md), [Technical story](../.claude/skills/writing-issues/types/technical-story.md). A test keeps them all equal to this table (`scripts/check/issue-bodies.test.js`).
 
 | Type | Sections, in order |
 |---|---|
-| **Bug** | Problem · Steps to reproduce · Expected · Actual · Impact · Context · Out of scope · Done when · Open questions |
+| **Bug** | Steps to reproduce · Expected · Actual · Impact · Context · Out of scope · Done when · Open questions |
 | **Task** | Problem · Goal · Context · Requirements · Out of scope · Done when · Open questions |
-| **Epic** | Problem · Goal · Context · Out of scope · Done when · Open questions |
-| **User story** | Problem · Goal · Context · Out of scope · Done when · Open questions |
-| **Technical story** | Problem · Goal · Context · Out of scope · Done when · Open questions |
-| **Decision** | Question · Why now · Context · Options · Recommendation · What it blocks · Done when · Open questions |
+| **Epic** | Problem · Goal · Context · Out of scope · Open questions |
+| **User story** | Problem · Goal · Context · Out of scope · Open questions |
+| **Technical story** | Problem · Goal · Context · Out of scope · Open questions |
+| **Decision** | Question · Why now · Criteria · Context · Options · Recommendation · Done when · Open questions |
 
 The details end with the Priority line ([ADR 0018](decisions/0018-agents-set-the-priority-of-the-issues-they-open.md)).
 
-- **Context** is optional. It holds the files, ADRs and issues an agent must read, the decisions already taken, and the terms the body uses.
+- **The details never just repeat the top part.** They add facts, files and numbers.
+- **Context** is optional.
 - **Open questions** appears only while an agent parks questions that only the owner can answer: when it opened the issue alone, or when the owner said "enough". It goes once it is empty.
-- **Problem comes before the solution in every type**, so the goal can be challenged. That is Kubernetes' "Why is this needed?" next to "What would you like to be added?" ([S11](#6-sources)).
-- **A Bug keeps expected, actual and steps apart** ([S11](#6-sources)). It asks where the expected behaviour is written: if it is written nowhere and never worked, it is a Task, or a story if it has several pieces. *Impact* asks for the last version that worked ([S12](#6-sources)). The first Done when line is the regression test.
+- **The problem comes before the solution in every type**, so the goal can be challenged. That is Kubernetes' "Why is this needed?" next to "What would you like to be added?" ([S11](#6-sources)).
+- **A Bug keeps expected, actual and steps apart** ([S11](#6-sources)). Together they are its problem, so it has no Problem section. If the expected behaviour is written nowhere and never worked, it is a Task, or a story if it has several pieces. *Impact* asks for the last version that worked ([S12](#6-sources)). The first Done when line is the regression test.
 - **Requirements live only in Tasks**, as checkable lines with [an ID](#ids-of-checkable-lines) and *Verified by*. They are *Given / When / Then* when a user notices the change ([S16](#6-sources)). One on speed, size, cost or security has a number.
-- **An Epic and a story are hubs** ([S13](#6-sources)). Their sub-issues carry the work, ordered by Priority and "blocked by". Their final checks are the last sub-issue. They have no Effort.
-- **A Decision is a short MADR** ([S14](#6-sources)): question, options, recommendation. *Done when* is MADR's "confirmation": the ADR is written. It has no Effort.
+- **An Epic and a story are hubs** ([S13](#6-sources)). Their sub-issues carry the work, ordered by Priority and "blocked by". Their final checks are the last sub-issue, so they have no Done when: their Goal ends with one line, *Proven by the last sub-issue: …*, that says what it checks. They have no Effort. The three have the same sections and different Goals: an Epic lists results, a User story walks the user's path, a Technical story measures.
+- **A Decision is a short MADR** ([S14](#6-sources)): question, criteria (MADR's "decision drivers"), options, recommendation. What it blocks is GitHub's "blocked by", not a section. *Done when* is MADR's "confirmation": the ADR is written. It has no Effort.
 - **Out of scope** is the KEP's Non-goals ([S15](#6-sources)). A reframe the owner rejected goes there, with the reason.
 
 ### IDs of checkable lines
@@ -77,7 +80,7 @@ Every line an agent must prove is a list item that starts with its ID in bold: `
 | Section | Prefix | Types |
 |---|---|---|
 | Requirements | `R` | Task |
-| Done when | `D` | every type |
+| Done when | `D` | Task, Bug, Decision |
 
 - **The format.** The ID, in bold, then ` · ` and the line. Numbers restart per prefix: an issue can have R1 and D1. Example: `- **R2** · Under 2 s on a mid-range phone · Verified by: test — capture.test.js`.
 - **Verified by** ends every R line; it is optional on a D line. Its value is `test` (an automated test), `e2e` (the agent uses the result as a user would and records what it saw) or `owner` (only the owner can check it: a device, a real account, production), then ` — ` and how.
@@ -85,7 +88,7 @@ Every line an agent must prove is a list item that starts with its ID in bold: `
 - **A dropped line stays**, struck: `~~R3~~ dropped: <reason>`. Its ID is never reused, and the PR gives it no row.
 - **Older issues** keep the `FR` and `NFR` lines they were written with, and the PR's table lists those IDs as they are.
 
-The templates and the kit's issue forms hold a skeleton line for each section with a prefix. A skeleton line left exactly as the template or form wrote it counts as empty. `scripts/check/issue-bodies.js` keeps this table equal to the one in its code, and checks every template and form for its skeleton.
+The templates hold a skeleton line for each section with a prefix. A skeleton line left exactly as the template wrote it counts as empty. `scripts/check/issue-bodies.js` keeps this table equal to the one in its code, and checks every template for its skeleton.
 
 ## The writing standard
 From [Define how every text on GitHub is written](https://github.com/ferrarolabs/agent-kit/issues/269), decided by Elia on 2026-12-29 ([ADR 0043](decisions/0043-every-text-has-a-part-for-people.md)).
@@ -275,7 +278,7 @@ Read on 2026-11-02. GitHub's docs were read from their source, [github/docs](htt
 | S6 | Rust: [`triagebot.toml`](https://github.com/rust-lang/rust/blob/main/triagebot.toml), [issue templates](https://github.com/rust-lang/rust/tree/main/.github/ISSUE_TEMPLATE) | `C-*` category (`C-bug`, `C-tracking-issue`), `S-waiting-on-*` for whose turn it is, `A-*` area, `P-*` priority |
 | S7 | Atlassian: [Jira issue types](https://confluence.atlassian.com/servicedeskcloud/issue-types-1097176086.html) | Three levels: Epic; Story, Task, Bug; Subtask |
 | S8 | Next.js: [issue forms](https://github.com/vercel/next.js/tree/canary/.github/ISSUE_TEMPLATE) | Uses org issue types from forms: `type: Bug`, `type: Documentation` |
-| S9 | GitHub Docs: [Syntax for issue forms](https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/syntax-for-issue-forms) | The `type` key sets the issue type on create |
+| S9 | GitHub Docs: [Configuring issue templates](https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/configuring-issue-templates-for-your-repository) (read 2026-12-29) | A Markdown template's front matter can set `type` and `title`; a name of 3 characters or fewer isn't shown; templates are read from the default branch |
 | S10 | VS Code: [issue templates](https://github.com/microsoft/vscode/tree/main/.github/ISSUE_TEMPLATE) and triage bot config | Still labels (`bug`, `feature-request`, `info-needed`), set by a bot. A counter-example: it predates issue types |
 | S11 | Kubernetes: [bug form](https://raw.githubusercontent.com/kubernetes/kubernetes/master/.github/ISSUE_TEMPLATE/bug-report.yaml), [enhancement form](https://raw.githubusercontent.com/kubernetes/kubernetes/master/.github/ISSUE_TEMPLATE/enhancement.yaml) (read 2026-11-19) | Happened, expected and a minimal repro as separate fields; a feature asks "Why is this needed?" |
 | S12 | Rust: [regression template](https://raw.githubusercontent.com/rust-lang/rust/HEAD/.github/ISSUE_TEMPLATE/regression.md) | The version that worked next to the broken one |
@@ -319,5 +322,5 @@ Nothing is edited until Elia approves. Then:
 | [Stage ⇄ Status reconciler](https://github.com/ferrarolabs/agent-kit/issues/78) | Status gets the same six values as Stage |
 | [Completeness check](https://github.com/ferrarolabs/agent-kit/issues/75) | Checks the "required" cells of §3, per type |
 | [Define the project template's board](https://github.com/ferrarolabs/agent-kit/issues/140) | Starts from this: columns are Stage's values, views filter on type and fields |
-| The issue forms (`.github/ISSUE_TEMPLATE/`) | Set `type:` instead of `type:*` labels. The kit's copies for projects were dropped ([ADR 0038](decisions/0038-the-kit-manifest-and-what-template-became.md)): forms move to the org's `.github` |
+| The issue forms (`.github/ISSUE_TEMPLATE/`) | Became six Markdown templates that set `type:` ([ADR 0044](decisions/0044-one-guide-and-one-template-per-issue-type.md)) |
 | Every "Decide:" issue | Type Decision |

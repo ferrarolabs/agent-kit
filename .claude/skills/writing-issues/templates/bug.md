@@ -1,42 +1,39 @@
-<!-- markdownlint-disable-file MD033 MD041 -- an issue body starts under the issue title, and has a closed block. Drop every comment in this file when you fill it in. -->
-<!-- The top part is for people: at most 150 words, no file name, no internal term. Check it with check-text.js, next to SKILL.md. -->
-**What breaks.** <!-- What goes wrong, as whoever meets it sees it. -->
+<!-- markdownlint-disable-file MD033 MD041 -->
+<!-- This issue can be public: no passwords, keys or personal data. -->
+**What breaks.** <!-- What goes wrong, as whoever meets it sees it. A security hole: say only that there is one, no details. -->
 
-**Who it hits and how badly.** <!-- Who, how often, what it costs. -->
+**Who it hits and how badly.** <!-- Who, how often, what it costs them. -->
 
-**What you do.** <!-- What the owner must do, or "Nothing." -->
+**What you do.** <!-- What the owner must do, new access or permission included, or "Nothing." -->
 
 <details>
 <summary>Details for agents</summary>
 
-## Problem
-<!-- One line: what is wrong, for whom. -->
-
 ## Steps to reproduce
-<!-- Where (repo, branch, local or cloud, version), then numbered steps from a clean start. The smallest case that shows it. -->
+<!-- Where (version, device, branch), then numbered steps from a clean start, and how often it happens. Never seen live? Say so. -->
 
 ## Expected
-<!-- What should happen, and where that is written (a requirement, a doc, an ADR). If it is written nowhere, this may be a Task or a story. -->
+<!-- What should happen, for which inputs and people, and where it is written. Written nowhere? It may be a Task. -->
 
 ## Actual
-<!-- What happens, with the real output or error, verbatim. -->
+<!-- The real output or error, cut to the lines that matter. No cause here. -->
 
 ## Impact
-<!-- Who is hit, how often, what it costs. Since when: the last version or commit that worked, if known. -->
+<!-- Only what isn't said above: numbers, the workaround and its cost, the last version that worked. -->
 
 ## Context
-<!-- Optional. The files, ADRs and issues an agent must read, as named links. What has been ruled out. -->
+<!-- Optional. "Suspected cause:", marked as a guess. What was ruled out, and how. What to read. New access. -->
 
 ## Out of scope
-<!-- What the fix must not change. -->
+<!-- What this fix won't address, and where it goes. Another place that may be broken too: choose now if it is in or out. -->
 
 ## Done when
-<!-- D1 is the regression test, seen failing before the fix. Each line checkable, numbered D1, D2. Replace the skeleton. -->
+<!-- D1 is the steps above as a test, seen failing first; if no test can reach it, the steps run again. Then each thing that must still work. -->
 - **D1** · Given … When … Then … · Verified by: test — …
 
 ## Open questions
-<!-- Only while questions are parked: one per line, each with the recommended answer. Remove the section when it is empty. -->
+<!-- Only while something waits for an answer: one question per line, with the answer you recommend. Delete the section when it is empty. -->
 
-**Priority**: <!-- number, set by the agent: one-line reason. The owner can change it. -->
+**Priority**: <!-- 1 to 100 and why. By hand? Leave it empty: an agent sets it. -->
 
 </details>
