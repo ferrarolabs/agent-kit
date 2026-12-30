@@ -1,6 +1,6 @@
 # 0044 · One guide and one template for each issue type
 
-**Status:** accepted · 2026-12-29 · from [One GitHub issue template for each issue type](https://github.com/ferrarolabs/agent-kit/issues/147), part of [Issue standard](https://github.com/ferrarolabs/agent-kit/issues/224) · amends [ADR 0043](0043-every-text-has-a-part-for-people.md) (the sections), [ADR 0035](0035-the-prs-requirements-table-is-the-gate.md) (the forms, where `D` lines are) and [ADR 0041](0041-containers-and-work-how-issues-nest.md) (an Epic's or a story's Done when)
+**Status:** accepted · 2026-12-29 · from [One GitHub issue template for each issue type](https://github.com/ferrarolabs/agent-kit/issues/147), part of [Issue standard](https://github.com/ferrarolabs/agent-kit/issues/224) · amends [ADR 0043](0043-every-text-has-a-part-for-people.md) (the sections), [ADR 0035](0035-the-prs-requirements-table-is-the-gate.md) (the forms, where `D` lines are) and [ADR 0041](0041-containers-and-work-how-issues-nest.md) (an Epic's or a story's Done when) and [ADR 0038](0038-the-kit-manifest-and-what-template-became.md) (where other repos get the templates)
 
 ## Context
 Elia asked for the best way to write each type: what goes in, and what doesn't. Reading the 189 issues of agent-kit and the 21 open ones of jamly showed what was wrong:

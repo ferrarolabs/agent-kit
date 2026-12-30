@@ -37,7 +37,7 @@ Then write the job story, *When [situation], I want [motivation], so I can [outc
 4. "What matters most when you pick?" This gives the Criteria, in the owner's words.
 
 ### Epic
-The User story questions, on the whole goal. Then: "How will we know each result is reached?" Then: "What is the smallest first piece that is useful on its own?" That is the first sub-issue.
+The User story questions, on the whole goal, without the job story. Then: "How will we know each result is reached?" Then: "What is the smallest first piece that is useful on its own?" That is the first sub-issue.
 
 ## 2. The gap questions
 Alone, go through every row too: settle, assume or park each case that applies.

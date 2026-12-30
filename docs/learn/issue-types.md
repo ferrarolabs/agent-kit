@@ -52,7 +52,7 @@ The negative test changes one word *inside a hint*, on one side and then on the 
 [ADR 0044](../decisions/0044-one-guide-and-one-template-per-issue-type.md), with what was rejected: long hints in the templates, a fixed "No new access" line, forms with required fields.
 
 ## What testing found
-- **The first version of the guides lost.** It left more gaps than the old text in five types of six. A separate agent traced more than half of them to the guides themselves.
+- **The first version of the guides lost.** In round 1 it left more gaps than the old text in five types of six. A separate agent traced more than half of that round's gaps to the guides themselves.
 - **An example is copied, flaws included.** The User story example said "it passes if every screen reads as written here". Both writers copied it, and neither had written every screen. Whatever an example does, the next hundred issues will do.
 - **Dropping a line can lose a rule.** The new Bug guide had lost "what the fix must not change". The comparison found it. A review by eye had not.
 - **Patching sentences made Bug worse.** A round of small edits took it from 21 gaps to 24. Reading why each gap was there gave three causes: the guide never asked how far the broken rule reaches, it invited promises nobody can check, and it left "if the cause is the same, fix that too" to whoever builds. Rewriting for those three brought it level: 28 against 28, on requests never used before.

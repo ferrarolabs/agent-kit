@@ -71,7 +71,7 @@ What the owner asks for is often a solution. Find the problem behind it before w
 - **Split the solution from the problem.** Restate the request, then ask what it is for.
 - **Ask about the past, never the hypothetical.** "When did this last happen? What did you do? What did it cost?" Never "would you use…?": everyone says yes.
 - **Ask why until the problem is one this project owns.** Then stop.
-- **Write the job story**, for an Epic, a User story or a Task a user notices: *When [situation], I want [motivation], so I can [outcome]*. It names no solution.
+- **Write the job story**, for a User story or a Task a user notices (an Epic's Goal is measurable results instead): *When [situation], I want [motivation], so I can [outcome]*. It names no solution.
 - **Ask the kill question, as a fact.** "How have you managed without it so far?" If the answer is "fine", say so: it may not be worth building.
 - **Reframe when the evidence says so.** If the need is smaller or different, propose it. The owner chooses. A rejected reframe goes in Out of scope, with the owner's reason, so nobody proposes it again.
 
@@ -119,7 +119,7 @@ The details:
 - **An example where behaviour isn't obvious**: a real input and its expected output.
 - **Assumptions are marked** as `Assumption:` in the line they shape.
 - **Links, by name.** Issues, PRs, ADRs and files are clickable links named by their title.
-- **Done when** holds only what the requirements don't already cover, and every line can be checked before the merge.
+- **Done when** holds only what the requirements don't already cover, and every line can be checked before the merge, or is `Verified by: owner`.
 
 ## 6. Cold read
 Start the `cold-reader` agent (`.claude/agents/cold-reader.md`). Give it **only the body** and, under it, the project's `CLAUDE.md` as "standing rules": the implementer has those too. For an Epic or a story, say that it only groups work, so a detail of one piece belongs to its sub-issue. No conversation, no plan, no links to follow. If that agent isn't available, start a fresh subagent on `claude-opus-5-5` with the brief from `reference.md`, and tell it to use no tools.

@@ -33,7 +33,7 @@ type: Task
 <!-- What a reader would expect here and won't find, and where it goes. -->
 
 ## Done when
-<!-- Only what the requirements don't prove: D1, D2. Each can be checked before the merge. Nothing to add: "None: <reason>". -->
+<!-- Only what the requirements don't prove: D1, D2. Each can be checked before the merge, or is verified by the owner. Nothing to add: "None: <reason>". -->
 - **D1** · …
 
 ## Open questions
