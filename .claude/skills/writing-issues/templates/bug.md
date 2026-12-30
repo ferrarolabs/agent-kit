@@ -13,7 +13,7 @@
 <!-- Where (version, device, branch), then numbered steps from a clean start, and how often it happens. Never seen live? Say so. -->
 
 ## Expected
-<!-- What should happen, with a link to where it is written. Written nowhere? It may be a Task. -->
+<!-- What should happen, for which inputs and people, and where it is written. Written nowhere? It may be a Task. -->
 
 ## Actual
 <!-- The real output or error, cut to the lines that matter. No cause here. -->
@@ -25,10 +25,10 @@
 <!-- Optional. "Suspected cause:", marked as a guess. What was ruled out, and how. What to read. New access. -->
 
 ## Out of scope
-<!-- What the fix must not change. A regression: "Anything not said here works as in [last good version]." Then what it won't address. -->
+<!-- What this fix won't address, and where it goes. Another place that may be broken too: choose now if it is in or out. -->
 
 ## Done when
-<!-- D1 is the steps above as a test, seen failing first; if no test can reach it, the steps run again. Then what must still work. -->
+<!-- D1 is the steps above as a test, seen failing first; if no test can reach it, the steps run again. Then each thing that must still work. -->
 - **D1** · Given … When … Then … · Verified by: test — …
 
 ## Open questions

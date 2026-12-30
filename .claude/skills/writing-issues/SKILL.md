@@ -128,7 +128,7 @@ It returns what it would build, every line it could read two ways, every require
 
 - Compare its "what I would build" with what the owner meant. A difference is a finding.
 - **With the owner**, each finding becomes a question (back to step 4). After "enough", you settle it as an assumption.
-- **Alone**, you settle what the repo answers. The rest go in **Open questions**, one per line, each with your recommended answer.
+- **Alone**, you settle what the repo answers. The rest go in **Open questions**, one per line, each with your recommended answer. That answer is complete enough to build from: its figures, what it needs that doesn't exist yet, and what changes here if the owner answers otherwise.
 - At most **two** cold reads per issue.
 
 ## 7. File it

@@ -4,7 +4,7 @@ Answers one question: **what is better for whoever builds, and how do we measure
 
 ## What goes in, what stays out
 - **Problem.** In: one real case, with its date, link or number; who paid for it (an agent, a developer, CI) and how much; why now. Out: the solution.
-- **Goal.** In: today's value and the value to reach, or a state anyone can check; what happens when a step fails, or a person doesn't answer. Last line: `Proven by the last sub-issue:` what it measures, who runs it and when, and what counts as a pass, for every Goal line. Out: a job story, since no user is in it; adjectives such as "cleaner" or "more robust".
+- **Goal.** In: today's value and the value to reach, or a state anyone can check; what happens when a step fails, or a person doesn't answer. Last line: `Proven by the last sub-issue:` what it measures, who runs it and when, and what counts as a pass, for every Goal line, and what happens if it fails or someone doesn't answer. Out: a job story, since no user is in it; adjectives such as "cleaner" or "more robust".
 - **Context.** In: what to read, each with why; how today's value was measured; decisions every sub-issue follows. A sub-issue that needs one says it in one line and links it. Last, one line `Left to the sub-issues:` with the open details, so nobody thinks they were forgotten. Out: a decision that touches one sub-issue only.
 - **Out of scope.** In: what was left out, with where it went. A reframe the owner rejected, with the reason.
 - **Open questions.** In: what only the owner can answer, with the answer you recommend and what waits for it.
@@ -32,7 +32,7 @@ In the week of 4 May, 62 runs took 18 minutes each at the median. On 6 May a fix
 - No test is dropped: 1,240 today, at least 1,240 after.
 - A test that hangs is stopped after 2 minutes, and the run fails with its name.
 
-Proven by the last sub-issue: an agent reads the first 20 runs after the last change. It passes if their median is under 5 minutes, they ran at least 1,240 tests, and a test made to hang was stopped and named.
+Proven by the last sub-issue: an agent reads the first 20 runs after the last change. It passes if their median is under 5 minutes, they ran at least 1,240 tests, and a test made to hang was stopped and named. If not, the story stays open and the cause becomes a Bug under it.
 
 ## Context
 - [Run times, May](https://example.com/runs): taken from the runs' own start and end. 11 minutes go to the sync tests.

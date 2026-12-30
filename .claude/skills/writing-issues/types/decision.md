@@ -9,8 +9,8 @@ Answers one question: **what do I choose, and what does it cost me?**
 - **Context.** In: what to read, each with why; facts already checked, and how. Out: arguments for an option.
 - **Options.** In: two to four, lettered, each with what it gives, what it costs, any new access, how hard it is to undo. "Do nothing" when it is possible. Out: an option nobody would pick.
 - **Recommendation.** In: the letter, why by the criteria, what would change your mind.
-- **Done when.** In: the decision record; every document that must say the answer, linked, only if it exists; for each answer that needs work, that its issue exists. An answer outside the options is recorded in the owner's words; if it leaves a choice open, set `Asking`. Out: carrying it out, which is its own issue.
-- **Open questions.** In: facts still missing that could change the choice, each with what you expect and what waits for it.
+- **Done when.** In: the decision record; every document that must say the answer, linked, only if it exists; for each answer that needs work, that its issue exists and names what is still to be chosen. An answer outside the options is recorded in the owner's words; if it leaves a choice open, set `Asking`. Out: carrying it out, which is its own issue.
+- **Open questions.** In: facts still missing that could change the choice, each with what you expect, who finds it out, and whether the owner can answer before it is known.
 
 ## Example
 Title: **Decide: do people need an account to join a shared list?**

@@ -6,7 +6,7 @@ Answers one question: **what must be true after one PR?**
 - **Problem.** In: one real case, with its date, link or number; who pays for it (a user, an agent, a developer, CI); why now. Out: the solution, the file to change.
 - **Goal.** In: one or two sentences on what is true afterwards, seen from outside; the job story when a user notices it. Out: how.
 - **Context.** In: files and decisions to read, each with why; facts already checked, and how; the terms the body uses; any new tool, host, secret or permission, with why. Out: implementation steps, what waits for what, the issue's history.
-- **Requirements.** In: one behaviour and one result per line; at least one line for when it goes wrong; what must not change; a number for speed, size, cost or security; a real input and output where it isn't obvious. Out: names of functions and classes, unless other code depends on them.
+- **Requirements.** In: one behaviour and one result per line; at least one line for when it goes wrong; which line wins when two apply; what must not change; a number for speed, size, cost or security; a real input and output where it isn't obvious. Out: names of functions and classes, unless other code depends on them.
 - **Out of scope.** In: what a reader would expect here and won't find, with where it goes. Out: things nobody would expect.
 - **Done when.** In: only proof the requirements don't give. Each line can be checked before the merge, or says `Verified by: owner`. Name a document only if it exists: link it, and give what it must say. Out: "the PR is merged", "the checks are green". Nothing to add: `None: <reason>`.
 - **Open questions.** In: what only the owner can answer, with the answer you recommend and what waits for it. Out: what a file already answers.

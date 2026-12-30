@@ -29,6 +29,10 @@ Approved by Elia on [the plan](https://github.com/ferrarolabs/agent-kit/issues/1
 
 ## Consequences
 - **Other repos get the templates by the sync**, once Elia has seen them work here and a Task adds the six files, one by one, to the manifest. Each sync PR that carries them needs a careful review.
-- **When a type's template or guide changes, its proof runs again**: one clean writer with the version before the change, one with the new, and a cold read of each, without saying which is which. That is 4 short agent runs. @@COST@@
+- **When a type's template or guide changes, its proof runs again**: two clean writers with the version before the change, two with the new, and a cold read of each body, without saying which is which. The counting rule is written before the run. That is 8 short agent runs.
+- **The guides are not proven to leave fewer gaps than the old text.** Each type's last run, two writers a side, new against old: Task 16 and 19, Bug 28 and 28, Decision 13 and 16, Epic 15 and 16, User story 17 and 17, Technical story 14 and 18. No type is worse, but two bodies from the same skill can differ by 6, so this is close to a tie. What the guides give is the same shape, no repeated parts, and a place for what matters.
+- **Bug lost three times before it passed**: 14 against 11, 21 against 16, 24 against 16. Its guide was then rewritten from the causes, and tested on two new requests. Look at it first when a real Bug issue goes wrong.
+- **Some lines came after the last test.** A separate agent traced 32 gaps to the guides. The short fixes to the other five guides, to `SKILL.md` and to `reference.md` were not tested again.
+- **This proof cost about 2.3 million tokens** in four rounds. Run it for one type at a time.
 - **Titles are guidance.** Only the examples' titles are tested.
 - **Issues already open stay valid.** The script never looks at the details' sections. [The one round](https://github.com/ferrarolabs/agent-kit/issues/270) brings them up to date.

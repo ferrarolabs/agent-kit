@@ -46,13 +46,18 @@ if (LINT_LINE + body !== raw[type]) errors.push(`${at(file)}: the text isn't the
 The negative test changes one word *inside a hint*, on one side and then on the other. Changing a heading would have been caught by another check, and would have proven nothing about this one.
 
 ### 5. A blind comparison
-"Is the new guide better?" is easy to answer with what you hope. So two agents wrote the same six issues, one with the old skill and one with the new. Readers who knew nothing got the twelve texts shuffled, and listed what they would have to guess. Only then were the texts matched to the skill that wrote them.
+"Is the new guide better?" is easy to answer with what you hope. So agents wrote the same issues, two with the old skill and two with the new. Readers who knew nothing got the texts shuffled, one each, and listed what they would have to guess. Only then were the texts matched to the skill that wrote them.
 
 ## Decisions
 [ADR 0044](../decisions/0044-one-guide-and-one-template-per-issue-type.md), with what was rejected: long hints in the templates, a fixed "No new access" line, forms with required fields.
 
 ## What testing found
-@@FOUND@@
+- **The first version of the guides lost.** It left more gaps than the old text in five types of six. A separate agent traced more than half of them to the guides themselves.
+- **An example is copied, flaws included.** The User story example said "it passes if every screen reads as written here". Both writers copied it, and neither had written every screen. Whatever an example does, the next hundred issues will do.
+- **Dropping a line can lose a rule.** The new Bug guide had lost "what the fix must not change". The comparison found it. A review by eye had not.
+- **Patching sentences made Bug worse.** A round of small edits took it from 21 gaps to 24. Reading why each gap was there gave three causes: the guide never asked how far the broken rule reaches, it invited promises nobody can check, and it left "if the cause is the same, fix that too" to whoever builds. Rewriting for those three brought it level: 28 against 28, on requests never used before.
+- **A count of gaps is a noisy measure.** Two bodies from the same skill differed by up to 6. With one body each, luck and quality look the same. So each round's counting rule was written before the run, and Bug's last round used new requests: a guide tuned on a request looks good on that request.
+- **The result is close to a tie.** No type leaves more gaps than before, and none leaves far fewer. The numbers are in the ADR.
 
 ## Where to look
 - The guides: `.claude/skills/writing-issues/types/`. Start from `task.md`.

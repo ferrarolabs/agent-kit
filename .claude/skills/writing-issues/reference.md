@@ -52,7 +52,7 @@ Every case below that applies to the work and isn't settled yet is one question.
 | People | Who can do it, who can see it, who is told and how, what happens to someone without access |
 | Data | What is stored, for how long, who deletes it, what a migration changes |
 | Languages | Which ones, plurals, dates and time zones |
-| Failure | What happens when a dependency is down or slow, and what the user sees |
+| Failure | What happens when a dependency is down, slow or answers with an error, and what the user sees |
 | Checking | How each requirement is shown to hold: a test, a probe, a measurement |
 | Environment | Where it runs: a cloud session, a laptop, CI, production, a device |
 
