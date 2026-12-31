@@ -22,5 +22,6 @@ Elia approved the deletions, repo by repo, in [the plan](https://github.com/ferr
 ## Consequences
 - **A new repo starts with GitHub's labels**, until someone asks an agent to run the script there. In such a repo the skill sets none, and says so.
 - **A label added by hand stays.** Nothing watches.
+- **A few seconds stay open**: an old label put on an issue between the last reading and its deletion is lost unsaved. Run it when nobody is labelling. Nobody added a label in the 7 repos while it ran: checked in their events.
 - **The script runs with the session's own access**, on repos attached to it. Nothing technical holds an agent back from `--write`; the rule does.
 - Old labels can be put back only from the saved lists: [agent-kit](https://github.com/ferrarolabs/agent-kit/issues/281), [jamly](https://github.com/ferrarolabs/jamly/issues/69), [bnb-booking-platform](https://github.com/ferrarolabs/bnb-booking-platform/issues/42). The other repos had none in use.

@@ -134,6 +134,8 @@ async function setLabels({ repo, write = false, call, wanted, sleep = (ms) => ne
   if (!write) return result;
 
   if (uses.size) result.saved = await save();
+  // Nothing to save at the first reading: read again, for a label added meanwhile. save() does the same.
+  else if (todo.remove.length && usesOf(await readIssues(), todo.remove).size) throw new Stop('an old label was just added to an issue, so nothing was deleted. Run it again');
   for (const name of todo.remove) await api('DELETE', `${base}/labels/${encodeURIComponent(name)}`);
   for (const { from, to } of todo.fix) await api('PATCH', `${base}/labels/${encodeURIComponent(from)}`, { new_name: to.name, color: to.color, description: to.description });
   for (const l of todo.create) await api('POST', `${base}/labels`, l);

@@ -127,6 +127,17 @@ test('R3: a use added while the list is saved stops the deletion, and the next r
   assert.equal(gh.saves().length, 1);
 });
 
+test('R3: the same when no old label was in use at the first reading', async () => {
+  const gh = world([label('old')]);
+  const late = gh.add('r', 1);
+  let reads = 0;
+  gh.hook = (r) => { if (/issues\?state=all/.test(r.path) && ++reads === 2) late.labels = ['old']; };
+  await assert.rejects(gh.go(), /just added/);
+  assert.deepEqual(gh.names(), ['old']);
+  await gh.go();
+  assert.deepEqual(gh.savedUses(), { old: [1] });
+});
+
 test('R3: odd names are saved and deleted as they are', async () => {
   const names = ['a ``` b', 'a/b?c#d', '🛠️ tooling', 'type:docs', 'x: 5', '100%'];
   const gh = world(names.map((n) => label(n)));
