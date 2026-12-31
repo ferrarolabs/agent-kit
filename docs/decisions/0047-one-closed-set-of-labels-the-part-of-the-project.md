@@ -1,6 +1,6 @@
 # 0047 · One closed set of labels: the part of the project
 
-**Status:** accepted · 2026-12-31 · from [Define what labels are for](https://github.com/ferrarolabs/agent-kit/issues/155), part of [Issue standard](https://github.com/ferrarolabs/agent-kit/issues/224) · amends [ADR 0022](0022-issue-structure-types-and-fields.md) ("Labels only for `area:*`", and that labels may differ per repo)
+**Status:** accepted · 2026-12-31 · from [Define what labels are for](https://github.com/ferrarolabs/agent-kit/issues/155), part of [Issue standard](https://github.com/ferrarolabs/agent-kit/issues/224) · amends [ADR 0022](0022-issue-structure-types-and-fields.md) ("Labels only for `area:*`", and that labels may differ per repo) · how the labels reach the repos: [ADR 0048](0048-the-labels-are-set-once-by-a-script.md)
 
 ## Context
 ADR 0022 moved everything a label used to say into types and fields, and kept `area:*` alone, each repo with its own. On 2026-12-30, of agent-kit's 95 open issues, 56 carried `area:harness`, which there is the whole repo, and 52 still carried a `type:*` label that repeated the issue type or contradicted it. No view used labels. GitHub's own defaults were never used.

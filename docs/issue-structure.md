@@ -1,6 +1,6 @@
 # Issue structure
 
-> Status: **accepted** in [ADR 0022](decisions/0022-issue-structure-types-and-fields.md), amended by [ADR 0041](decisions/0041-containers-and-work-how-issues-nest.md), [ADR 0043](decisions/0043-every-text-has-a-part-for-people.md), [ADR 0044](decisions/0044-one-guide-and-one-template-per-issue-type.md), [ADR 0045](decisions/0045-how-big-an-issue-is.md), [ADR 0046](decisions/0046-a-field-is-a-decision.md) and [ADR 0047](decisions/0047-one-closed-set-of-labels-the-part-of-the-project.md), for [Define the issue structure](https://github.com/ferrarolabs/agent-kit/issues/139). The types and fields exist in the org ([Create the issue types and fields](https://github.com/ferrarolabs/agent-kit/issues/143)), and the open issues of agent-kit and jamly are migrated ([the migration](https://github.com/ferrarolabs/agent-kit/issues/144)).
+> Status: **accepted** in [ADR 0022](decisions/0022-issue-structure-types-and-fields.md), amended by [ADR 0041](decisions/0041-containers-and-work-how-issues-nest.md), [ADR 0043](decisions/0043-every-text-has-a-part-for-people.md), [ADR 0044](decisions/0044-one-guide-and-one-template-per-issue-type.md), [ADR 0045](decisions/0045-how-big-an-issue-is.md), [ADR 0046](decisions/0046-a-field-is-a-decision.md), [ADR 0047](decisions/0047-one-closed-set-of-labels-the-part-of-the-project.md) and [ADR 0048](decisions/0048-the-labels-are-set-once-by-a-script.md), for [Define the issue structure](https://github.com/ferrarolabs/agent-kit/issues/139). The types and fields exist in the org ([Create the issue types and fields](https://github.com/ferrarolabs/agent-kit/issues/143)), and the open issues of agent-kit and jamly are migrated ([the migration](https://github.com/ferrarolabs/agent-kit/issues/144)).
 
 What an issue is made of, in every `ferrarolabs` repo: its **type**, its **fields**, its **place in the hierarchy**, and its **labels**. Every choice cites a source. Nothing is invented where a source already does it.
 
@@ -272,8 +272,6 @@ Every field with a value in a column is pinned to that type.
 
 ## 5. Labels: the part of the project
 
-**Until [every repo has these labels](https://github.com/ferrarolabs/agent-kit/issues/279), set no label, and leave the old ones as they are.**
-
 A GitHub label says **which part of a project an issue changes**: where the change lands, not why it is made. The set is the same 13 names in every repo of the org, and nothing else is a label.
 
 | Label | The issue changes |
@@ -303,6 +301,7 @@ A GitHub label says **which part of a project an issue changes**: where the chan
   - `design` or `frontend`: deciding how it looks is `design`; building it is `frontend`.
 - **A label only filters.** Nothing starts, gets access or skips a review because of one.
 - **The set is closed.** A new name, or a change to one, is the owner's decision, with an ADR. A repo never adds its own.
+- **A new repo gets them from a script**, not by itself. From agent-kit, an agent runs `node scripts/labels/set-labels.js <repo>`, shows the owner what it would delete, and adds `--write` only after the yes. Nothing technical holds that yes: it is a rule for agents.
 - **Security, speed and accessibility are not labels.** They say why, not where: a rule on who can read a row is `database`, a secret is `infrastructure`.
 
 Other projects label the area too: Kubernetes with `area/*` and `sig/*` ([S5](#6-sources)), Rust with `A-*` ([S6](#6-sources)). It is a label and not a field because an issue can have more than one, and an issue field can't ([S1](#6-sources)).
