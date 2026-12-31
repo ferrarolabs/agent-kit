@@ -1,6 +1,6 @@
 # 0022 · Issue structure: five types, five fields, labels only for area
 
-**Status:** accepted · 2026-11-05 (proposed 2026-11-02) · supersedes parts of [ADR 0007](0007-project-boards.md) and [ADR 0009](0009-issue-data-in-issue-fields.md), keeps [ADR 0008](0008-numeric-priority-and-projects-from-the-template.md) · amended by [ADR 0041](0041-containers-and-work-how-issues-nest.md): the list of types, the hierarchy line, which types require Effort, the dates · amended by [ADR 0045](0045-how-big-an-issue-is.md): what Effort means · amended by [ADR 0046](0046-a-field-is-a-decision.md): the bullet "No field without a writer"
+**Status:** accepted · 2026-11-05 (proposed 2026-11-02) · supersedes parts of [ADR 0007](0007-project-boards.md) and [ADR 0009](0009-issue-data-in-issue-fields.md), keeps [ADR 0008](0008-numeric-priority-and-projects-from-the-template.md) · amended by [ADR 0041](0041-containers-and-work-how-issues-nest.md): the list of types, the hierarchy line, which types require Effort, the dates · amended by [ADR 0045](0045-how-big-an-issue-is.md): what Effort means · amended by [ADR 0046](0046-a-field-is-a-decision.md): the bullet "No field without a writer" · amended by [ADR 0047](0047-one-closed-set-of-labels-the-part-of-the-project.md): "Labels only for `area:*`", and that labels may differ per repo
 
 ## Context
 What an issue is made of grew one piece at a time: `type:*` labels, agent labels, org issue fields, project fields. [Labels as code](https://github.com/ferrarolabs/agent-kit/pull/133) was rejected because the labels themselves were never decided.
@@ -22,7 +22,7 @@ The research and its sources are in [issue-structure.md](../issue-structure.md).
   - **Effort**, single select: `S`, `M`, `L`. `L` means split it into an Epic.
   - **Start date**, **Target date**: GitHub's defaults, optional, pinned to Epic only.
 - **Required per type:** Stage and Priority on every type; Effort on Feature, Task and Bug.
-- **Labels only for `area:*`**, which is multi-valued and per repo. Every other label goes (table in [issue-structure.md §5](../issue-structure.md#5-labels-whats-left)).
+- **Labels only for `area:*`**, which is multi-valued and per repo. Every other label goes (table in [issue-structure.md §5](../issue-structure.md#5-labels-the-part-of-the-project)).
 - **Issue forms set the type** with their `type:` key.
 - **No field without a writer.** Cost $, Opus share % and Waited on me (h) are created with the metric that fills them.
 
