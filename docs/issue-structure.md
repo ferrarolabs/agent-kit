@@ -1,8 +1,8 @@
 # Issue structure
 
-> Status: **accepted** in [ADR 0022](decisions/0022-issue-structure-types-and-fields.md), amended by [ADR 0041](decisions/0041-containers-and-work-how-issues-nest.md), [ADR 0043](decisions/0043-every-text-has-a-part-for-people.md), [ADR 0044](decisions/0044-one-guide-and-one-template-per-issue-type.md), [ADR 0045](decisions/0045-how-big-an-issue-is.md) and [ADR 0046](decisions/0046-a-field-is-a-decision.md), for [Define the issue structure](https://github.com/ferrarolabs/agent-kit/issues/139). The types and fields exist in the org ([Create the issue types and fields](https://github.com/ferrarolabs/agent-kit/issues/143)), and the open issues of agent-kit and jamly are migrated ([the migration](https://github.com/ferrarolabs/agent-kit/issues/144)).
+> Status: **accepted** in [ADR 0022](decisions/0022-issue-structure-types-and-fields.md), amended by [ADR 0041](decisions/0041-containers-and-work-how-issues-nest.md), [ADR 0043](decisions/0043-every-text-has-a-part-for-people.md), [ADR 0044](decisions/0044-one-guide-and-one-template-per-issue-type.md), [ADR 0045](decisions/0045-how-big-an-issue-is.md), [ADR 0046](decisions/0046-a-field-is-a-decision.md) and [ADR 0047](decisions/0047-one-closed-set-of-labels-the-part-of-the-project.md), for [Define the issue structure](https://github.com/ferrarolabs/agent-kit/issues/139). The types and fields exist in the org ([Create the issue types and fields](https://github.com/ferrarolabs/agent-kit/issues/143)), and the open issues of agent-kit and jamly are migrated ([the migration](https://github.com/ferrarolabs/agent-kit/issues/144)).
 
-What an issue is made of, in every `ferrarolabs` repo: its **type**, its **fields**, its **place in the hierarchy**, and the few **labels** left. Every choice cites a source. Nothing is invented where a source already does it.
+What an issue is made of, in every `ferrarolabs` repo: its **type**, its **fields**, its **place in the hierarchy**, and its **labels**. Every choice cites a source. Nothing is invented where a source already does it.
 
 ## 1. Rules of thumb
 
@@ -270,12 +270,44 @@ Every field with a value in a column is pinned to that type.
 | Phases | Milestones (`Phase 1 · Foundations`, …) | [S2](#6-sources) |
 | Who | Assignees | [S2](#6-sources) |
 
-## 5. Labels: what's left
+## 5. Labels: the part of the project
 
-Labels stay only for what is **multi-valued and per repo**. An issue field can't be multi-select (single select, text, number, date only, [S1](#6-sources)), and it is org-wide.
+**Until [every repo has these labels](https://github.com/ferrarolabs/agent-kit/issues/279), set no label, and leave the old ones as they are.**
 
-- **Kept:** `area:*` (`area:harness`, and each repo's own). Kubernetes (`area/*`, `sig/*`, [S5](#6-sources)) and Rust (`A-*`, [S6](#6-sources)) do the same.
-- **Dropped**, each with where it goes:
+A GitHub label says **which part of a project an issue changes**: where the change lands, not why it is made. The set is the same 13 names in every repo of the org, and nothing else is a label.
+
+| Label | The issue changes |
+|---|---|
+| `frontend` | What people see and touch: screens, components, the code that runs on their device |
+| `backend` | The code that runs behind it: APIs, sign-in, business rules, calls to outside services. Also the logic of a library, a command-line tool, a device's firmware or an AI feature |
+| `database` | Stored data and what is drawn from it: tables, migrations, queries, who can read a row, backups, analysis |
+| `infrastructure` | Where things run and the accounts they need: hosting, networks, domains, secrets, the settings of a service such as GitHub |
+| `automation` | What runs by itself: CI, deploys, scheduled jobs, syncs, bots, and their scripts |
+| `testing` | The tests themselves, and the tools and data they need |
+| `design` | How it looks, sounds and flows, before it is built: brand, layouts, user flows |
+| `content` | What the audience comes for, to read, watch or hear: texts, translations, photos, audio, video, posts |
+| `documentation` | What explains the project to those who use it or build it: guides, README, records of decisions |
+| `business` | Everything around the product: customers, research, market, prices, money, law, contracts, launch dates |
+| `hardware` | Physical things: electronics, parts, instruments, stage gear, rooms |
+| `agents` | How AI agents work on the project: their rules, skills, permissions, hooks, models. Not an AI inside the product |
+| `workflow` | How the work is organised, whoever does it: issues, fields, boards, PRs, reviews, merging |
+
+- **A Task, a Bug and a Decision have one to three labels.** More than three parts: the three where most of the work is. Whoever opens the issue sets them.
+- **An Epic and a story have none.** They only group issues, and those have their own.
+- **The tests and documents that come with any change don't count.** `testing` and `documentation` are only for an issue whose result is that. An issue that asks a question or checks something gets the parts its answer would change.
+- **When two seem to fit:**
+  - `agents` or `workflow`: a rule only agents follow is `agents`; one that holds for people too is `workflow`.
+  - `agents` or `automation`: a hook or a skill is `agents`; a job that runs with no session open is `automation`.
+  - `automation` or `workflow`: the rule is `workflow`; the job or script that applies it is `automation`. Both, if both change.
+  - `frontend` or `backend`: what runs on the person's device is `frontend`, even with no server behind it.
+  - `design` or `frontend`: deciding how it looks is `design`; building it is `frontend`.
+- **A label only filters.** Nothing starts, gets access or skips a review because of one.
+- **The set is closed.** A new name, or a change to one, is the owner's decision, with an ADR. A repo never adds its own.
+- **Security, speed and accessibility are not labels.** They say why, not where: a rule on who can read a row is `database`, a secret is `infrastructure`.
+
+Other projects label the area too: Kubernetes with `area/*` and `sig/*` ([S5](#6-sources)), Rust with `A-*` ([S6](#6-sources)). It is a label and not a field because an issue can have more than one, and an issue field can't ([S1](#6-sources)).
+
+**Dropped**, each with where it went:
 
 | Label | Goes to |
 |---|---|
@@ -287,10 +319,10 @@ Labels stay only for what is **multi-valued and per repo**. An issue field can't
 | `needs:device-check` | Stage `In validation` |
 | `priority:*` | Already gone (ADR 0008) |
 | `epic:*` (jamly) | An Epic issue, with stories and work as sub-issues |
+| `area:*` | The 13 names above. `area:harness`, the only one agent-kit and jamly had, was the whole repo in agent-kit |
+| GitHub's defaults (`bug`, `good first issue`, …) | Nothing: nobody used them. `documentation` stays as a name, with the meaning above |
 
-GitHub's default labels (`good first issue`, `duplicate`, …) are left alone: they cost nothing and outside contributors know them. What labels are for, beyond `area:*`, is [its own issue](https://github.com/ferrarolabs/agent-kit/issues/155).
-
-**Three rules the table leaves open, settled by the migration** ([plan](https://github.com/ferrarolabs/agent-kit/issues/144#issuecomment-6658223916), approved by Elia):
+**Four rules the table leaves open, settled by the migration** ([plan](https://github.com/ferrarolabs/agent-kit/issues/144#issuecomment-6658223916), approved by Elia):
 - A title that starts with "Decide:" is a **Decision**, whatever its `type:*` label.
 - An issue with sub-issues is an **Epic**. Since [ADR 0041](decisions/0041-containers-and-work-how-issues-nest.md) it can also be a story.
 - `needs:elia` wins over `agent:working`: an issue with both is `Asking`, because nobody is working on it.
