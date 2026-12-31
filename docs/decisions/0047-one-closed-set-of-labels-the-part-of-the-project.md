@@ -14,7 +14,7 @@ The names and the rules are in [Labels: the part of the project](../issue-struct
 He approved [the plan](https://github.com/ferrarolabs/agent-kit/issues/155#issuecomment-8238800277), with the exact text, on 2026-12-31.
 
 ## How the set was tested
-Each time, two agents on two different models labelled the same issues, each on its own, from the text alone. The label they put first is the main one: where most of the work is. The issues were real ones from the org's repos, planned work, and invented ones for possible future repos, some of them not software. Only totals are kept here, because some of those repos are private.
+Each time, two agents labelled the same issues, each on its own, from the text alone. In the first test they ran on the same model, in the other two on different ones. The label they put first is the main one: where most of the work is. The issues were real ones from the org's repos, planned work, and invented ones for possible future repos, some of them not software. Only totals are kept here, because some of those repos are private.
 
 | Test | Issues | No label fits | Readers share a label | Same main label |
 |---|---|---|---|---|
