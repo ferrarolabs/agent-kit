@@ -1,4 +1,5 @@
-// An in-memory GitHub for the maintenance job's tests: only the calls the job makes, answering over `fetch`.
+// An in-memory GitHub for the tests of the maintenance job and of scripts/labels: only the calls they make,
+// answering over `fetch`.
 // Shapes were taken from real answers for agent-kit (2026-12-27). An unknown call is a 404.
 'use strict';
 
@@ -7,13 +8,14 @@ const FIELDS = [
   { id: 11, name: 'Stage', type: 'single_select' }, { id: 12, name: 'Priority', type: 'number' },
   { id: 13, name: 'Start date', type: 'date' }, { id: 14, name: 'Target date', type: 'date' },
 ];
+const ME = 'me'; // the account that makes the calls
 const STAGES = ['Inbox', 'Ready', 'Working', 'Asking', 'In validation', 'Done'];
 
 function fakeIssues({ time = '2026-12-28T10:00:00Z' } = {}) {
   let seq = 1000;
   const gh = {
     time: Date.parse(time), repos: [], issues: [], runs: [], requests: [], hook: null,
-    addRepo(name, extra = {}) { gh.repos.push({ name, visibility: 'public', archived: false, disabled: false, has_issues: true, listed: true, ...extra }); },
+    addRepo(name, extra = {}) { gh.repos.push({ name, visibility: 'public', archived: false, disabled: false, has_issues: true, listed: true, labels: [], ...extra }); },
     // An added event, as GitHub writes it on the parent. It doesn't move the child's updated_at.
     added: (repo, number, at) => ({ event: 'sub_issue_added', created_at: at, sub_issue: { number, repository: { full_name: `${OWNER}/${repo}` } } }),
     // `kids`: numbers in the same repo, or "repo#n". `total`: what GitHub counts, when a sub-issue is hidden.
@@ -21,7 +23,7 @@ function fakeIssues({ time = '2026-12-28T10:00:00Z' } = {}) {
       const { type = 'Task', state = 'open', reason = null, closed = null, created = '2026-12-01T10:00:00Z', kids = [], events = [], assoc = 'MEMBER', ...rest } = o;
       const issue = {
         repo, number, id: ++seq, type, state, reason, closed, created, updated: rest.updated || closed || created, body: '', events, assoc,
-        pr: false, stage: null, priority: null, start: null, target: null, comments: [], ...rest,
+        pr: false, stage: null, priority: null, start: null, target: null, comments: [], labels: [], login: 'someone', locked: false, title: `Title of ${number}`, ...rest,
         kids: kids.map((k) => (typeof k === 'number' ? `${repo}#${k}` : k)),
       };
       gh.issues.push(issue);
@@ -46,7 +48,8 @@ function fakeIssues({ time = '2026-12-28T10:00:00Z' } = {}) {
   const iso = () => new Date(gh.time).toISOString().replace('.000Z', 'Z');
   const fullOf = (i) => (i.repo.includes('/') ? i.repo : `${OWNER}/${i.repo}`);
   const raw = (i) => ({
-    id: i.id, number: i.number, title: `Title of ${i.number}`, body: i.body, state: i.state, state_reason: i.reason,
+    id: i.id, number: i.number, title: i.title, body: i.body, locked: i.locked, user: { login: i.login }, labels: i.labels.map((name) => ({ name })),
+    html_url: `https://github.com/${fullOf(i)}/issues/${i.number}`, state: i.state, state_reason: i.reason,
     created_at: i.created, updated_at: i.updated, closed_at: i.closed, author_association: i.assoc,
     type: i.type ? { name: i.type } : null, repository_url: `https://api.github.com/repos/${fullOf(i)}`,
     ...(i.pr ? { pull_request: {} } : {}),
@@ -54,6 +57,25 @@ function fakeIssues({ time = '2026-12-28T10:00:00Z' } = {}) {
     issue_field_values: FIELDS.map((f) => [f, i[{ 11: 'stage', 12: 'priority', 13: 'start', 14: 'target' }[f.id]]]).filter(([, v]) => v !== null)
       .map(([f, v]) => ({ issue_field_id: f.id, issue_field_name: f.name, data_type: f.type, ...(f.type === 'single_select' ? { value: 1, single_select_option: { name: v } } : { value: v }) })),
   });
+
+  // Label names are the same whatever their letter case, and deleting one takes it off every issue.
+  function labels(repo, { method, body, page, all, name }) {
+    if (!repo) return [404, {}];
+    if (!all) return [200, { name: repo.name, private: repo.visibility !== 'public', visibility: repo.visibility }];
+    const at = (n) => repo.labels.findIndex((x) => x.name.toLowerCase() === n.toLowerCase());
+    if (!name) {
+      if (method === 'GET') return page(repo.labels);
+      if (at(body.name) >= 0) return [422, {}];
+      repo.labels.push({ ...body });
+      return [201, body];
+    }
+    if (at(name) < 0) return [404, {}];
+    const [old] = method === 'DELETE' ? repo.labels.splice(at(name), 1) : [{ ...repo.labels[at(name)] }];
+    for (const i of gh.issues.filter((x) => x.repo === repo.name)) i.labels = i.labels.flatMap((n) => (n !== old.name ? [n] : method === 'DELETE' ? [] : [body.new_name]));
+    if (method === 'DELETE') return [204, null];
+    Object.assign(repo.labels[at(name)], { name: body.new_name, color: body.color, description: body.description });
+    return [200, {}];
+  }
 
   function handle({ method, path, body }) {
     const [p, query = ''] = path.split('?');
@@ -66,13 +88,17 @@ function fakeIssues({ time = '2026-12-28T10:00:00Z' } = {}) {
     if (p === `orgs/${OWNER}/repos`) return page(gh.repos.filter((r) => r.listed));
     if (p === `orgs/${OWNER}/issue-fields`) return page(FIELDS);
     if (p === `repos/${OWNER}/agent-kit/actions/workflows/projects.yml/runs`) return [200, { workflow_runs: gh.runs }];
+    if (p === 'user') return [200, { login: ME }];
+    const l = /^repos\/ferrarolabs\/([^/]+)(?:\/labels(?:\/(.+))?)?$/.exec(p);
+    if (l) return labels(gh.repos.find((r) => r.name === l[1]), { method, body, page, all: p.includes('/labels'), name: l[2] && decodeURIComponent(l[2]) });
     const m = /^repos\/ferrarolabs\/([^/]+)\/issues(?:\/(\d+)(?:\/(.+))?)?$/.exec(p);
     if (!m) return [404, { message: 'Not Found' }];
     const [, repo, number, rest] = m;
     const inRepo = gh.issues.filter((i) => i.repo === repo);
     if (!number) {
       if (method === 'GET') return page(inRepo.map(raw));
-      const issue = gh.add(repo, 1 + Math.max(0, ...inRepo.map((i) => i.number)), { type: null, created: iso(), title: body.title });
+      if (body.body.length > 65536) return [422, {}];
+      const issue = gh.add(repo, 1 + Math.max(0, ...inRepo.map((i) => i.number)), { type: null, created: iso(), title: body.title, login: ME });
       issue.body = body.body;
       return [201, raw(issue)];
     }
@@ -88,7 +114,13 @@ function fakeIssues({ time = '2026-12-28T10:00:00Z' } = {}) {
       }
       return [200, raw(i)];
     }
-    if (rest === 'comments') { i.comments.push(body.body); return [201, {}]; }
+    if (rest === 'comments') {
+      // A test can put in { body, user } to comment as someone else.
+      if (method === 'GET') return page(i.comments.map((c) => (typeof c === 'string' ? { body: c, user: { login: ME } } : c)));
+      i.comments.push(body.body);
+      return [201, {}];
+    }
+    if (rest === 'lock') { i.locked = true; return [204, null]; }
     if (rest === 'timeline') return page(i.events);
     if (rest === 'sub_issues') return page(i.kids.map((k) => gh.get(k)).filter((k) => !k.unlisted).map(raw));
     if (rest === 'sub_issues/priority') {

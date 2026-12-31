@@ -1,0 +1,18 @@
+{
+  "$comment": "The org's labels: the names and order of issue structure §5, which has the full meanings and the rules (ADR 0047). Set in a repo by set-labels.js. Every description starts with 'Area: ': that is how the script knows a label is ours.",
+  "labels": [
+    { "name": "frontend", "color": "1d76db", "description": "Area: what people see and touch, and the code on their device" },
+    { "name": "backend", "color": "5319e7", "description": "Area: APIs, sign-in, business rules, outside services, a tool's or an AI feature's logic" },
+    { "name": "database", "color": "006b75", "description": "Area: stored data, migrations, queries, who can read a row, backups, analysis" },
+    { "name": "infrastructure", "color": "5a6b7b", "description": "Area: hosting, networks, domains, secrets, the settings of a service" },
+    { "name": "automation", "color": "0e8a16", "description": "Area: what runs by itself: CI, deploys, scheduled jobs, syncs, bots" },
+    { "name": "testing", "color": "a2c617", "description": "Area: the tests themselves, and the tools and data they need" },
+    { "name": "design", "color": "d63384", "description": "Area: look, sound and flow before it is built: brand, layouts, user flows" },
+    { "name": "content", "color": "f9a03f", "description": "Area: what the audience reads, watches or hears: texts, translations, photos, audio" },
+    { "name": "documentation", "color": "8fc7f0", "description": "Area: what explains the project: guides, README, records of decisions" },
+    { "name": "business", "color": "b08800", "description": "Area: customers, market, prices, money, law, contracts, launch dates" },
+    { "name": "hardware", "color": "8b572a", "description": "Area: physical things: electronics, parts, instruments, stage gear, rooms" },
+    { "name": "agents", "color": "d93f0b", "description": "Area: how AI agents work on the project: rules, skills, permissions, hooks, models" },
+    { "name": "workflow", "color": "c5b3f5", "description": "Area: how work is organised, for everyone: issues, fields, boards, PRs, reviews" }
+  ]
+}
