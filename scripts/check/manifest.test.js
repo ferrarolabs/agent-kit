@@ -77,6 +77,23 @@ test('R1: globs expand over tracked files only; an untracked file is not synced'
   assert.deepEqual(m.check(dir).files, ['b/1.md']);
 });
 
+// The issue templates (issue 274). Named one by one: a template that is agent-kit's own, or a seventh
+// type, reaches the repos only by a line someone adds here and in the manifest.
+const TEMPLATES = ['bug', 'decision', 'epic', 'task', 'technical-story', 'user-story'].map((t) => `.github/ISSUE_TEMPLATE/${t}.md`);
+
+test('274 R1: the manifest names the six issue templates, no glob, no config.yml, and the CLI prints them', () => {
+  const inFolder = (list) => list.filter((f) => f.startsWith('.github/ISSUE_TEMPLATE')).sort();
+  assert.deepEqual(inFolder(JSON.parse(read('kit-manifest.json')).files), TEMPLATES);
+  assert.deepEqual(inFolder(execFileSync('node', [SCRIPT], { encoding: 'utf8' }).split('\n')), TEMPLATES);
+});
+
+test('274 R2: a project\'s name in an issue template fails, and the error names the line', () => {
+  const file = TEMPLATES[0];
+  assert.equal(checkCopy(repoWith(file, (t) => t)), '', 'control: the unchanged copy passes');
+  const line = read(file).split('\n').length;
+  assert.equal(checkCopy(repoWith(file, (t) => `${t}Seen on jamly.\n`)).split(':').slice(0, 2).join(':'), `${file}:${line}`);
+});
+
 // R2
 test('R2: a files entry that matches nothing fails, and names the entry', () => {
   const dir = fixture({ 'kit-manifest.json': manifest(['a.md', 'does/not/exist/*']), 'a.md': '' });

@@ -240,6 +240,35 @@ test('R3: an edited lock can\'t make the sync delete a repo\'s file or drop its 
   assert.equal(await w.status(), 'skipped: lock');
 });
 
+// ---- The issue templates (issue 274): the kit gains files in a folder where the repo has its own
+
+const FORMS = '.github/ISSUE_TEMPLATE/';
+const SIX = Object.fromEntries(['bug', 'decision', 'epic', 'task', 'technical-story', 'user-story'].map((t) => [`${FORMS}${t}.md`, `kit ${t}\n`]));
+
+test('274 R4: a synced repo gets the six templates, and its config.yml and old forms stay as they are', async () => {
+  const w = world();
+  const own = { [`${FORMS}config.yml`]: 'own config\n', [`${FORMS}feature.yml`]: 'own feature\n', [`${FORMS}bug.yml`]: 'own bug\n' };
+  const r = await w.aligned('box', { files: own });
+  w.kit = w.kitOf(2, SIX);
+  assert.equal(await w.status(), 'opened');
+  const files = w.gh.files('box', 'kit-sync');
+  const inFolder = (paths) => paths.filter((f) => f.startsWith(FORMS)).sort();
+  assert.deepEqual(Object.fromEntries(inFolder(Object.keys(files)).map((f) => [f, files[f]])), { ...SIX, ...own });
+  assert.deepEqual(inFolder(lockOf(files).files), Object.keys(SIX).sort(), 'the lock never claims the repo\'s own');
+  const { body } = r.prs.at(-1);
+  for (const f of Object.keys(SIX)) assert.ok(body.includes(`\`${f}\`: added`), f);
+  for (const f of Object.keys(own)) assert.ok(!body.includes(f), f);
+});
+
+test('274: a repo\'s own file with the name of a kit template is replaced, and the PR says updated', async () => {
+  const w = world();
+  const r = await w.aligned('box', { files: { [`${FORMS}bug.md`]: 'own\n' } });
+  w.kit = w.kitOf(2, SIX);
+  assert.equal(await w.status(), 'opened');
+  assert.equal(w.gh.files('box', 'kit-sync')[`${FORMS}bug.md`], 'kit bug\n');
+  assert.ok(r.prs.at(-1).body.includes(`\`${FORMS}bug.md\`: updated`));
+});
+
 // ---- R4 (as amended: the import line, and the Project rules section where it is missing)
 
 test('R4: a CLAUDE.md without the import gets it as line 1, and nothing else changes', async () => {
