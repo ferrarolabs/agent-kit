@@ -3,7 +3,7 @@
 **Status:** accepted · 2027-01-01 · from [Close Phase 1](https://github.com/ferrarolabs/agent-kit/issues/10)
 
 ## Context
-Phase 1's exit in the [roadmap](../ROADMAP.md) was met on 2026-11-12 ([Phase 1 exit test](https://github.com/ferrarolabs/agent-kit/issues/9)). The phase stayed open. Work kept arriving, and some lines waited for a proof nobody had seen.
+Phase 1's exit in the [roadmap](../ROADMAP.md) was recorded as met on 2026-11-12 ([Phase 1 exit test](https://github.com/ferrarolabs/agent-kit/issues/9)). The phase stayed open. Work kept arriving, and some lines waited for a proof nobody had seen.
 
 The [milestone](https://github.com/ferrarolabs/agent-kit/milestone/1) asks for more: a real jamly feature through the whole work flow. Its check, [one real jamly feature](https://github.com/ferrarolabs/agent-kit/issues/259), starts only when its sibling issues are closed. The issue that closes the phase is one of them, so the phase can't wait for that check.
 
