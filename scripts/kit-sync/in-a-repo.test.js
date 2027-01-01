@@ -27,3 +27,13 @@ test('a freshly synced repo with a CI workflow passes the kit\'s tests', () => {
   assert.ok(Number(r.stdout.match(/^# pass (\d+)/m)?.[1]) > 40, 'control: the tests ran');
   assert.equal(r.status, 0);
 });
+
+test('274 R3: a repo with no issue templates gets the six, equal to agent-kit\'s', () => {
+  const dir = '.github/ISSUE_TEMPLATE/';
+  const { changes } = planRepo({ kit: loadKit(), tree: new Map(), texts: { lock: null, settings: null, claude: null }, history: () => null });
+  const got = changes.filter((c) => c.path.startsWith(dir)).map((c) => [c.path, c.action, c.text]);
+  // Read from disk, not from the kit: the kit compared with itself would always agree.
+  const want = ['bug', 'decision', 'epic', 'task', 'technical-story', 'user-story']
+    .map((t) => [`${dir}${t}.md`, 'add', fs.readFileSync(path.join(__dirname, '..', '..', dir, `${t}.md`), 'utf8')]);
+  assert.deepEqual(got, want);
+});

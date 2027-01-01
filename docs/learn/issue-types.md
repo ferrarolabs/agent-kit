@@ -14,6 +14,7 @@ docs/issue-structure.md            the table: which sections each type has
 ├── templates/<type>.md            the empty body, one short hint per section
 └── reference.md §3                titles, and what stays out of every body
 .github/ISSUE_TEMPLATE/<type>.md   the same template, for a person on GitHub
+kit-manifest.json                  six lines: the sync carries them to the other repos
 scripts/check/issue-bodies.js      in CI: all of these agree
 ```
 
@@ -48,8 +49,18 @@ The negative test changes one word *inside a hint*, on one side and then on the 
 ### 5. A blind comparison
 "Is the new guide better?" is easy to answer with what you hope. So agents wrote the same issues, two with the old skill and two with the new. Readers who knew nothing got the texts shuffled, one each, and listed what they would have to guess. Only then were the texts matched to the skill that wrote them.
 
+### 6. How a template reaches the other repos
+A template is a file, and GitHub reads it from each repo's own default branch. Issue *types* and *fields* belong to the organisation, so every repo has them already. Templates don't.
+
+GitHub has a way to share them: templates in the org's public `.github` repo show in every repo that has no template folder of its own. It is all or nothing, so one file in that folder hides every shared one. We use [the kit sync](kit-sync.md) instead. agent-kit holds the original, and each repo that follows the kit gets a copy by PR, like the rest of the kit.
+
+- **Six lines, not `ISSUE_TEMPLATE/*`.** With a glob, a template made only for agent-kit would reach every repo the day it is added. A list makes spreading a choice.
+- **The sync deletes only what it brought.** Each repo has a lock file that lists the kit's files. A repo's own form is not in it, so the sync never deletes it. It replaces one only when the name is the same as a kit template's. A test proves it with a repo that has three files of its own in the folder.
+- **A test must not compare a thing with itself.** The first plan took both sides of "equal to agent-kit's" from the kit. With a line missing from the manifest, both sides would have lost it, and the test would have passed. Now the names are written in the test and the text is read from disk.
+- **A form is data.** In a public repo anyone can fill it in, the part titled "Details for agents" included. An agent acts only on an issue the owner set to `Ready`. That is a rule, not a lock.
+
 ## Decisions
-[ADR 0044](../decisions/0044-one-guide-and-one-template-per-issue-type.md), with what was rejected: long hints in the templates, a fixed "No new access" line, forms with required fields.
+[ADR 0044](../decisions/0044-one-guide-and-one-template-per-issue-type.md), with what was rejected: long hints in the templates, a fixed "No new access" line, forms with required fields, one shared copy for the org.
 
 ## What testing found
 - **The first version of the guides lost.** In round 1 it left more gaps than the old text in five types of six. A separate agent traced more than half of that round's gaps to the guides themselves.

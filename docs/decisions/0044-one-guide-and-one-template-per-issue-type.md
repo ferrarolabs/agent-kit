@@ -25,6 +25,7 @@ Approved by Elia on [the plan](https://github.com/ferrarolabs/agent-kit/issues/1
 - **The long guidance inside the templates.** It would fill GitHub's text box, and stay hidden in every issue whose hints nobody deleted.
 - **A fixed "No new access" line in every body.** A line that is almost always the same gets skipped. Access is named when there is some.
 - **YAML forms with required fields.** They would give every issue opened by hand another shape.
+- **One shared copy in the org's `.github` repo**, which GitHub shows in every repo with no template folder of its own. Elia chose the sync again on [the plan](https://github.com/ferrarolabs/agent-kit/issues/274#issuecomment-8280882439) (2027-01-01): agent-kit holds the original, and the same job carries it with the rest of the kit. What is lost: a repo that doesn't follow the kit gets no templates.
 - **A private route for security reports, now.** New security work is parked by the [roadmap](../ROADMAP.md). It gets its own issue.
 
 ## Consequences

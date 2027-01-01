@@ -34,6 +34,13 @@ After the sync's PR, a second PR removes from its `CLAUDE.md` the rules that `.c
 
 On the way out, the open sync PR is closed and the `review-level` environment is deleted, with its key. The files and the ruleset stay. If the ruleset requires `Review level`, delete `kit: default branch` by hand in the repo's settings: the check can't be posted without the key, so only an org admin could merge.
 
+## Issue templates
+The sync carries agent-kit's six issue templates, one line each in the manifest. In a repo's `.github/ISSUE_TEMPLATE/`:
+
+- **A file of its own with one of the six names is replaced.** The PR lists it as `updated`, not `added`: look for that in the first one.
+- **Its other files stay**, `config.yml` included.
+- **Its old forms show beside the new templates** until the repo removes them.
+
 ## What a public repo gets besides files
 1. **The ruleset `kit: default branch`**: a PR and the merge queue for everyone but org admins. The repo's own rulesets stay as they are. Don't edit this one: the next run puts it back.
 2. **The environment `review-level`**, with the key of the App that posts the check.

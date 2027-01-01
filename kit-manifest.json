@@ -11,7 +11,13 @@
     "scripts/probe/probe-deny-rules.js",
     "scripts/probe/probe-deny-rules.test.js",
     "scripts/probe/push-to-protected-branches.json",
-    ".github/workflows/kit-review-level.yml"
+    ".github/workflows/kit-review-level.yml",
+    ".github/ISSUE_TEMPLATE/epic.md",
+    ".github/ISSUE_TEMPLATE/user-story.md",
+    ".github/ISSUE_TEMPLATE/technical-story.md",
+    ".github/ISSUE_TEMPLATE/task.md",
+    ".github/ISSUE_TEMPLATE/bug.md",
+    ".github/ISSUE_TEMPLATE/decision.md"
   ],
   "held": [
     ".claude/hooks/**"
