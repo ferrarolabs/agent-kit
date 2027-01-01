@@ -55,7 +55,7 @@ A template is a file, and GitHub reads it from each repo's own default branch. I
 GitHub has a way to share them: templates in the org's public `.github` repo show in every repo that has no template folder of its own. It is all or nothing, so one file in that folder hides every shared one. We use [the kit sync](kit-sync.md) instead. agent-kit holds the original, and each repo that follows the kit gets a copy by PR, like the rest of the kit.
 
 - **Six lines, not `ISSUE_TEMPLATE/*`.** With a glob, a template made only for agent-kit would reach every repo the day it is added. A list makes spreading a choice.
-- **The sync deletes only what it brought.** Each repo has a lock file that lists the kit's files. A repo's own form is not in it, so the sync never touches it. A test proves it with a repo that has three files of its own in the folder.
+- **The sync deletes only what it brought.** Each repo has a lock file that lists the kit's files. A repo's own form is not in it, so the sync never deletes it. It replaces one only when the name is the same as a kit template's. A test proves it with a repo that has three files of its own in the folder.
 - **A test must not compare a thing with itself.** The first plan took both sides of "equal to agent-kit's" from the kit. With a line missing from the manifest, both sides would have lost it, and the test would have passed. Now the names are written in the test and the text is read from disk.
 - **A form is data.** In a public repo anyone can fill it in, the part titled "Details for agents" included. An agent acts only on an issue the owner set to `Ready`. That is a rule, not a lock.
 
