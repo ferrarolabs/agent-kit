@@ -199,5 +199,4 @@ The flow is decided; some of its tools are not built yet. They are the sub-issue
 
 | Piece | Until it exists |
 |---|---|
-| `Review level` required in the default branch's ruleset | The check shows on every PR but blocks nothing. The owner adds it, from the App `ferrarolabs-review-level`, once it is proven live |
 | PR template | The PR follows [§2.7](#27-the-pr) |

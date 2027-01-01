@@ -7,7 +7,7 @@ A harness for AI coding agents ([Claude Code](https://claude.com/claude-code)). 
 | | |
 |---|---|
 | **Goal** | Agents work for hours on real issues; irreversible actions stay out of their reach |
-| **Status** | Phase 1 of 6, foundations ([roadmap](docs/ROADMAP.md)) |
+| **Status** | Phase 1 of 6, foundations, closed on 2027-01-01. Next: the pilot app, then the choice of the next phase ([roadmap](docs/ROADMAP.md)) |
 | **Pilot** | [jamly](https://github.com/ferrarolabs/jamly), a mobile app for bands. A piece runs on a real repo first, jamly or agent-kit itself, before it enters the kit's manifest ([ADR 0001](docs/decisions/0001-separate-kit-piloted-on-jamly.md), [ADR 0036](docs/decisions/0036-the-kits-live-files-are-the-original-synced-by-pr.md)) |
 | **Maintainer** | Elia Ferraro, solo |
 | **Licence** | [MIT](LICENSE) |
@@ -53,7 +53,7 @@ A check that has never failed may not be wired up. Each check below was made to 
 | Push deny rules | First version denied 3 of 12 ways to push to a protected branch. Rewritten rules deny 12 of 12 and still allow 4 feature branches whose names contain `dev` or `main` | [jamly PR 5](https://github.com/ferrarolabs/jamly/pull/5) |
 | Formatting in CI | Without a failing check, unformatted files grew from 2 to 45 in a few days. CI now fails on them | [jamly PR 15](https://github.com/ferrarolabs/jamly/pull/15) |
 | This repo's CI | Markdown lint, links, JSON, scripts, unit tests. A deliberately broken link turned it red, then was reverted | [agent-kit PR 106](https://github.com/ferrarolabs/agent-kit/pull/106) |
-| Account rules in the cloud | A cloud session with `account/CLAUDE.md` installed by the setup script loads it as global instructions | [roadmap, Phase 1](docs/ROADMAP.md#phase-1--foundations-on-jamly--in-progress) |
+| Account rules in the cloud | A cloud session with `account/CLAUDE.md` installed by the setup script loads it as global instructions | [roadmap, Phase 1](docs/ROADMAP.md#phase-1--foundations-on-jamly-) |
 
 ## Workflow
 
@@ -70,7 +70,7 @@ Planned in later phases of the [roadmap](docs/ROADMAP.md), not claimed here:
 
 - Hooks that block an agent from finishing with red checks (Phase 2).
 - Long autonomy across usage limits (Phase 3).
-- The sync that gives every opted-in repo the kit by PR ([Every org repo follows agent-kit](https://github.com/ferrarolabs/agent-kit/issues/85), started ahead of Phase 4), and a second project (Phase 4).
+- A second project on the kit (Phase 4). The sync that carries it is built, and jamly is the first.
 - Parallel agents (Phase 6).
 
 ## Repository map
