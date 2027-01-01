@@ -1,6 +1,6 @@
 # Capture the current screens
 
-**Rule:** before an agent proposes where something goes in the UI, it looks at the screen it changes. It takes a screenshot in the cloud session and puts it in the issue draft. In the PR it shows the screen before and after.
+**Rule:** before an agent proposes where something goes in the UI, it looks at the screen it changes. It takes a screenshot in the cloud session and sends it in the chat with the issue draft. When a PR changes a screen, it sends the screen before and after in the chat too.
 
 ## Why
 Drafting [A4 — Set what I play in this band](https://github.com/ferrarolabs/jamly/issues/16), an agent placed an editor from the docs alone. Nobody could judge the proposal, because nobody could see the screens it changed. A PM knows the product it ships ([Agents know the product's screens before proposing where things go](https://github.com/ferrarolabs/agent-kit/issues/87)).
@@ -50,9 +50,9 @@ The flags take variable *names*. A value that isn't a name (an email, say) is re
 The web build must also talk to a backend. On jamly, `npx expo export` bakes `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY` into the bundle. Without them, the app says it is not configured, and every route behind the gate redirects to sign-in. ADR 0016 allows the live project's URL, its publishable key and a test account in cloud sessions until there are real users. They live in jamly's cloud environment, so run the capture from a session on that environment.
 
 ## Where the screenshots go
-- **Issue draft:** a UI decision includes the current screen.
-- **PR:** before and after, for every screen the PR changes.
-- **Images:** show them inline, never as a bare link. The API can't upload an attachment, so commit small PNGs to the PR branch and embed them with a commit permalink: `![Sign-in](https://raw.githubusercontent.com/<owner>/<repo>/<sha>/docs/learn/img/<file>.png)`. A permalink by commit survives the branch being deleted.
+- **Issue draft:** a UI decision comes with the current screen, sent in the session's chat.
+- **PR:** in the chat too. The rule is in [kit-rules.md](../../.claude/kit-rules.md), the how in the [use-as-user skill, section 9](../../.claude/skills/use-as-user/SKILL.md).
+- **Never in a repo, nor in an issue or a PR for now** ([ADR 0050](../decisions/0050-pictures-of-a-change-go-in-the-sessions-chat.md)). Cloud sessions can't attach a file to an issue yet: [Attach the before and after pictures to the issue, once cloud sessions can](https://github.com/ferrarolabs/agent-kit/issues/291).
 
 ## What it can't see
 - **Native-only screens and modules** (camera, `expo-sqlite`, secure storage): the web build either has no screen there or behaves differently. Say which ones in the issue.

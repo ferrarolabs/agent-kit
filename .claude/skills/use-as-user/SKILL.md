@@ -226,7 +226,7 @@ Comments and the PR alike.
   then a written rule only.
 - Never attach traces or saved sessions.
 
-## 9. The PR
+## 9. The PR and its pictures
 
 Says nothing about the pass, but its cost. It names only a finding that touched or
 questioned a decision on the issue. A bug you fixed within the described behaviour
@@ -236,3 +236,19 @@ The PR description records the pass's cost: runs, wall time, subagent tokens. On
 pilot, a full pass took 3–9 minutes and US$0.30–0.70 on `claude-sonnet-5-5`, and a
 one-case re-run under a minute and US$0.10. Those are the pilot's figures: replace
 them here with this project's own after its first passes.
+
+**The pictures** show the change, they don't report the pass. The rule is in
+[kit-rules.md](../../kit-rules.md); this is how:
+
+- Capture with the declared `shot` helper at `primary`. When it is missing or can't
+  run, use the browser the session has. Keep the files in `runFolder`, or outside the
+  repo: git never sees them.
+- Only the screens and states the PR changes: an error, an empty list or an open
+  editor counts when the change touches it. The viewport, not the full page.
+- Look at each picture before you send it (§8). Use an account made for tests, test
+  data or no sign-in, never a real user's session.
+- Send them with the session's tool for sending files, *before* next to *after*, each
+  named by screen and state. Send them again only when a later push changes the screen.
+- A subagent has no tool for sending files: it reports the paths, and the session that
+  started it sends them.
+- When the session can't send files, the PR says so and names the screens.

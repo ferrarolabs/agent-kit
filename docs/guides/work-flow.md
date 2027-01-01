@@ -129,11 +129,13 @@ Only when §2.5 and §2.6 are all met, the agent opens the PR. Its description h
 
 The script that checks the shape runs again after every edit of the description.
 
+**Pictures.** When the PR changes what a user sees, the agent sends the before and after in the session's chat, and *What to look at* says so. The rule is in [kit-rules.md](../../.claude/kit-rules.md) ([ADR 0050](../decisions/0050-pictures-of-a-change-go-in-the-sessions-chat.md)).
+
 **The requirements table** is the gate ([ADR 0035](../decisions/0035-the-prs-requirements-table-is-the-gate.md)). A section headed `## Requirements met`, with a table whose columns are `ID | Evidence | Result`, one row per ID of the issue ([the IDs](../issue-structure.md#ids-of-checkable-lines)). `owner` rows come first, so the owner sees at once what is left to do; the others follow in the issue's order. A struck ID gets no row. Result is one of:
 
 | Result | When | Evidence |
 |---|---|---|
-| `pass` | The line was checked and holds | A test name, a log line or a screenshot link; for an `e2e` line, what the agent did and saw |
+| `pass` | The line was checked and holds | A test name or a log line; for an `e2e` line, what the agent did and saw |
 | `owner` | Only for a line whose *Verified by* is `owner` | What the owner checks, and how |
 | `fail` | Tried and failed. A PR is not opened with one, but the check names it | What failed |
 

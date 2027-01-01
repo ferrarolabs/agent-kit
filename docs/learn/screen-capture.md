@@ -68,7 +68,7 @@ Starting Chromium in CI for a docs repo is slow and flaky. The browser part is p
 
 - **The script lives in `scripts/`, not in `template/`.** Like the deny-rule probe, it runs from a kit checkout against any project. And nothing goes into `template/` before it is proven on the pilot ([ADR 0014](../decisions/0014-kit-aligned-at-every-harness-merge.md)).
 - **Rejected: `npx expo start --web`.** A dev server, slow to start, and it needs a watcher. A static export is one command and leaves nothing running.
-- **Rejected: committing screenshots to the product repo.** They go stale. They belong in the issue or PR they illustrate.
+- **Rejected: committing screenshots to the product repo.** They go stale. They belong in the issue or PR they illustrate. Cloud sessions can't attach files there yet, so they go in the session's chat ([ADR 0050](../decisions/0050-pictures-of-a-change-go-in-the-sessions-chat.md)).
 - **Rejected: a sign-in flag (`--password`).** It would end up in the command log.
 - **Rejected: fixed `CAPTURE_*` names only.** jamly's environment already holds the account as `JAMLY_TEST_EMAIL` and `JAMLY_TEST_PASSWORD` (ADR 0016). Asking for a second copy under new names means two places to rotate. `--email-env` and `--password-env` read the existing ones.
 
