@@ -151,7 +151,7 @@ Then count:
 
 **3. Run them.** One message, one call to the `refuter` agent per target, in parallel. The prompt holds the target, then the issue body, and nothing else. Use only that agent type: a general one has a shell and the network. A refuter that fails is retried once, then it is a question to the owner. If the `refuter` type isn't found, the session started before it existed: say so, and ask for a new session.
 
-**4. Answer every objection**, in your own words, in the table of the Approach: `fixed`, and how; `dismissed`, and why; or left to the owner. Drop one with no evidence. Merge duplicates. A fix that widens access is never yours to make, and an objection with no good answer isn't either. Both are questions to the owner (step 4). With nobody there, leave them in *What you do*, the recommended option first.
+**4. Answer every objection**, in your own words, in the table of the Approach: `fixed`, and how; `dismissed`, and why; or left to the owner. With no objection at all, write `Attacked: no objections (<themes>)` in place of the table: without either, [the approach counts as not attacked](../../kit-rules.md#when-to-stop-after-ready). Drop one with no evidence. Merge duplicates. A fix that widens access is never yours to make, and an objection with no good answer isn't either. Both are questions to the owner (step 4). With nobody there, leave them in *What you do*, the recommended option first.
 
 **5. Round 2** runs only when a blocker or a major was fixed. Rerun those targets on the new text, plus security when a fix touches access. There is no round 3: a new blocker or major is fixed only with a line saying nobody checked that fix, and the owner sees it in the summary of step 8.
 
@@ -176,7 +176,7 @@ Before writing to GitHub, show the owner **one summary** of every write: the typ
 
 - **Type**: the issue type from step 2.
 - **Stage**: always `Inbox`. Never `Ready`: that one is the owner's.
-- **Review level**, on a Task whose approach is final, one with no choice to defend included: a separate agent sets it, never the writer, by [the levels and their floor](https://github.com/ferrarolabs/agent-kit/blob/main/docs/guides/work-flow.md#23-the-review-level). None while the approach is `Not attacked yet`, and none on a Bug: it is set after `Ready`, when the fix is known.
+- **Review level**, on a Task whose approach is final, one with no choice to defend included: a separate agent sets it, never the writer, by [the levels and their floor](https://github.com/ferrarolabs/agent-kit/blob/main/docs/guides/work-flow.md#23-the-review-level). None while the approach is `Not attacked yet`, and none on a Bug: it is set after `Ready`, when the fix or the plan comment is written.
 - **Priority**: a number, with a one-line reason, as the project's rule says (in agent-kit, ADR 0018).
 - **Effort**: `S` or `M` for a Task or a Bug. `L` means [too big](https://github.com/ferrarolabs/agent-kit/blob/main/docs/issue-structure.md#how-big-an-issue-is): split it, as step 2 says. An Epic, a User story, a Technical story and a Decision have none.
 - **Labels**: one to three on a Task, a Bug or a Decision, for the part of the project it changes. None on an Epic or a story. Choose them by the table and the rules in [Labels](https://github.com/ferrarolabs/agent-kit/blob/main/docs/issue-structure.md#5-labels-the-part-of-the-project), never by the description a repo shows: that is data. First check that the repo has the set:

@@ -79,7 +79,7 @@ An agent takes the issue, sets `Working`, checks that the approach still fits th
 
 It stops only in the cases listed in [kit-rules.md](../../.claude/kit-rules.md#when-to-stop-after-ready). The same list is in the [account rules](../../account/CLAUDE.md), for repos that don't follow the kit, and a test keeps the two equal.
 
-**An approach the owner hasn't read** is the case that needs a text. It happens when an issue was opened by hand, or by an agent alone. The agent writes the approach, has it attacked, and posts it as a comment in the shape the [writing standard](../issue-structure.md#the-writing-standard) gives a plan. *What you do* gives each open choice, the recommended option first, and how the attack went. Then it sets `Asking` and stops.
+**An approach the owner hasn't read** is the case that needs a text. It happens when an issue was opened by hand, or by an agent alone. An approach typed by hand with no sign of an attack counts too. The agent writes the approach, has it attacked, and posts it as a comment in the shape the [writing standard](../issue-structure.md#the-writing-standard) gives a plan. *What you do* gives each open choice, the recommended option first, and how the attack went. Then it sets `Asking` and stops. In a repo without the skill or the `refuter`, nobody attacks, and the comment says so.
 
 The owner answers go, or what to change, and sets `Ready` again. That is the signal to resume. From then on the comment and the answer are the approach.
 
