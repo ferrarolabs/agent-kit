@@ -4,6 +4,7 @@
   "projects": [
     { "title": "Agent work", "number": 3 },
     { "title": "agent-kit", "number": 4, "repo": "agent-kit" },
-    { "title": "Jamly", "number": 5, "repo": "jamly" }
+    { "title": "Jamly", "number": 5, "repo": "jamly" },
+    { "title": "bnb-booking-platform", "number": 8, "repo": "bnb-booking-platform" }
   ]
 }

@@ -9,10 +9,10 @@ const {
 } = require('./lib');
 const spec = require('./project-template.json');
 
-test('the committed registry is valid, with the template and both repo boards', () => {
+test('the committed registry is valid, with the template and every repo board', () => {
   const reg = require('./projects.json');
   assert.strictEqual(registryError(reg), null);
-  assert.deepStrictEqual(reg.projects.map((p) => p.number).sort(), [3, 4, 5]);
+  assert.deepStrictEqual(reg.projects.map((p) => p.number).sort(), [3, 4, 5, 8]);
 });
 
 test('a bad registry is refused', () => {

@@ -1,7 +1,7 @@
 # The project sync
 
 ## The feature
-Every board (the org template, agent-kit, Jamly) is kept in line with `scripts/projects/project-template.json` by a GitHub Action. It runs after every merge to `main` that touches the project scripts, and every night. If something needs Elia, one issue says so.
+Every board (the org template, agent-kit, Jamly, bnb-booking-platform) is kept in line with `scripts/projects/project-template.json` by a GitHub Action. It runs after every merge to `main` that touches the project scripts, and every night. If something needs Elia, one issue says so.
 
 ## How it is layered
 
