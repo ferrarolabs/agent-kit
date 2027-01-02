@@ -43,6 +43,7 @@ Separate agents, given only the new rules, sorted invented issues and [one real 
 | Security present where the rule asks for it | 10 of 10 | 10 of 10 |
 | After `Ready`, stop or build as expected | 14 of 14 | 24 of 24 |
 
+- **The check did not pass as approved.** It asked for every expected theme and at most one target beyond them. Elia accepted 40 of 46 and the one answer over the ceiling (2027-01-02).
 - **The choice of themes is good, not exact.** Two agents pick different themes for the same issue. The six misses are three themes, each missed by both agents: code structure on a list filter (they chose design), failures on the Google sign-in (they chose privacy), stored data on offline edits (they attacked it as security). Chasing the last ones would fit the rules to these cases.
 - **The final text was tried in two parts**: the small issues just before its last wording change, the broad ones after it. That change touched only broad issues.
 - **A third agent judged every target** of the run before the last. None was generic or off its issue. It found one real gap, personal data given to an email service, and the rule on what outsiders receive came from it. Both agents then covered it.
