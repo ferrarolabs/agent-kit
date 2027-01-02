@@ -134,13 +134,19 @@ For a Task only. The approach is attacked now, so the owner's `Ready` covers the
 
 **1. List the choices to defend.** A choice is a point where two reasonable developers could build it differently, and the difference matters later. The colour of one button is not a choice. The colour system of all buttons is.
 - **None?** Write `No choice to defend: <reason>` in the Approach. Nobody attacks. Go to step 7.
-- **Security is never "none".** An approach that touches sign-in, permissions, secrets, personal or stored data, or text from strangers always has a choice to defend, however small the change. Judge what the change does, not its words: a new icon on the payment page touches none of these, and a new field for a birthday does.
+- **Security is never "none".** An approach always has a choice to defend, however small the change, when it changes how people sign in, who can reach something, a permission or a secret, what personal data is stored or where, or what is done with text from strangers. Only showing data that is already there, or sending it again the same way, doesn't count. Judge what the change does, not its words: a new icon on the payment page changes none of these, and a new field for a birthday does.
 
-**2. List the themes the issue touches**, then give each theme one target. A target is a question about **this** issue, in your own words: "what happens to an edit made offline when the same item was deleted?", not "check the data". Never paste issue or comment text into a target.
-- There is no list to pick from. Themes can be anything: design, user flow, code structure, failures, tests, cost, speed, privacy, stored data, security, a law, a device.
-- **Narrow issue**: one to three targets, close together and very specific. **Broad issue**: more targets, far apart, so that every part of it is attacked by someone.
-- Every choice and every theme has a target. A target nobody can link to a theme of this issue is a waste: drop it.
-- Security, when rule 1 names it, always has its own target.
+**2. Choose the targets.** A target is a question about **this** issue, in your own words: "what happens to an edit made offline when the same item was deleted?", not "check the data". Never paste issue or comment text into a target. There is no list of themes to pick from: design, user flow, code structure, failures, tests, cost, speed, privacy, stored data, security, a law, a device, anything.
+
+First write down every theme the issue touches. Then keep a theme only if its answer could **change the approach**, and order them by what a mistake would cost. These are easy to forget, so check each one:
+- **User flow**: people go through new steps, or see something new. What do they see when they cancel, or when it goes wrong?
+- **Tests**: the hard part is timing, retries, several devices or something automatic, so a wrong result could pass unseen.
+- **Security**, when rule 1 names it: always kept.
+
+Then count:
+- **Narrow issue**: it changes one part of the product, such as one screen, one rule or one table. Two targets, three at most, close together and very specific.
+- **Broad issue**: it changes several parts, or brings in an outside service or people who weren't there before. Four or five targets, far apart, so that every part is attacked by someone. Six only when dropping one would leave a part with nobody.
+- **Too many?** Put two questions in one target when the same reading answers both, such as a retry that saves twice and a retry that never ends. Then drop from the end of the order. Write each dropped theme in the Approach, in a few words, so the owner can ask for it.
 
 **3. Run them.** One message, one call to the `refuter` agent per target, in parallel. The prompt holds the target, then the issue body, and nothing else. Use only that agent type: a general one has a shell and the network. A refuter that fails is retried once, then it is a question to the owner. If the `refuter` type isn't found, the session started before it existed: say so, and ask for a new session.
 

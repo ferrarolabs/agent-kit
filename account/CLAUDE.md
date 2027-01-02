@@ -24,11 +24,11 @@ The issue says whose turn it is; a PR means "ready to review" ([ADR 0051](https:
 
 ### When to stop after Ready
 <!-- stops:start -->
-Build from the issue's Approach, and post no plan. First check that it still fits the code. Comment and set `Asking` only when one of these is true:
+Build from the issue's Approach, and post no plan. First check that it still fits the code; a small difference that changes no listed choice is a comment, and you go on. Comment and set `Asking` only when one of these is true:
 
 - **The owner hasn't read the approach**, and it holds a choice to defend. That is when it is missing or marked `Not attacked yet`, or when someone outside the project opened the issue. Write it, have it attacked, have a separate agent set the Review level, post it as a plan comment, then ask. Once the owner answers go and sets `Ready`, it counts as read. A Bug has no Approach section: its fix counts as missing one when it holds a choice to defend.
 - **A choice listed in the approach must change**, or a requirement must.
-- **The work needs access the approach doesn't name**: a tool, a host, a permission, a secret.
+- **The work needs access the approach doesn't name**, for you or for the product: a tool, a host, a permission, a secret.
 - **The Review level would rise** above the issue's.
 - **A choice is the owner's**, or only the owner can unblock you.
 
