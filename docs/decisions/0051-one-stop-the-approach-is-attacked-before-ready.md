@@ -10,7 +10,7 @@ Elia, 2027-01-02: every approach with a decision in it must be defended, so the 
 ## Decision
 - **The issue says what and how.** A Task has an `Approach`: the steps, each choice with its reason and its strongest objection, and the table of objections.
 - **It is attacked before `Ready`**, in the session where the issue is written. `Ready` then approves both, also for sign-in and database work. The agent builds and posts no plan.
-- **A choice to defend decides, not risk or size.** With none, nobody attacks. Access and stored data always count as one.
+- **A choice to defend decides, not risk or size.** With none, nobody attacks. A change in how data or access is handled always counts as one: a new function, endpoint or API on data included (Elia, 2027-01-02). The approved text said "touches stored data", which read literally is almost every feature.
 - **One `refuter`, with its target in the prompt.** Its tools and rules stay in its file, where a check holds them. `refuter-*.md` files fail the check in agent-kit.
 - **The stops after `Ready` are one list**, equal in the account rules and in the kit rules, held by a test. The main one: an approach the owner hasn't read.
 - **Choice lines sit on top of the issue**, outside the 150 words, at most 5 of 25 words. The script fails when one is missing. Otherwise a broad issue would push its choices into the closed block, and the owner would approve what he never saw.
@@ -33,4 +33,17 @@ Elia, 2027-01-02: every approach with a decision in it must be defended, so the 
 - **Open issues aren't rewritten.** Those without an approach stop after `Ready`, until the owner reads one. A plan already waiting for a verdict finishes the old way.
 
 ## How it was tested
-PENDING
+Separate agents, given only the new rules, sorted invented issues and [one real one](https://github.com/ferrarolabs/agent-kit/issues/284). The expected answers were written first, in the issue. All on 2027-01-02. Two of the no-choice and colour examples are close to one in the rules, so those prove less.
+
+| What | First text | Final text |
+|---|---|---|
+| Nobody attacks an issue with no choice | 8 of 8 | 10 of 10 |
+| More refuters than the ceiling | 8 of 16 answers | 1 of 16 |
+| Expected themes that got a target | 42 of 46 | 40 of 46 |
+| Security present where the rule asks for it | 10 of 10 | 10 of 10 |
+| After `Ready`, stop or build as expected | 14 of 14 | 24 of 24 |
+
+- **The choice of themes is good, not exact.** Two agents pick different themes for the same issue. The six misses are three themes, each missed by both agents: code structure on a list filter (they chose design), failures on the Google sign-in (they chose privacy), stored data on offline edits (they attacked it as security). Chasing the last ones would fit the rules to these cases.
+- **The final text was tried in two parts**: the small issues just before its last wording change, the broad ones after it. That change touched only broad issues.
+- **A third agent judged every target** of the run before the last. None was generic or off its issue. It found one real gap, personal data given to an email service, and the rule on what outsiders receive came from it. Both agents then covered it.
+- **The first real run of `refuter`** was on these rules. It found five places where two texts disagreed, one of them a loop: an issue opened by hand would have asked again after every go. All five are fixed. Nobody attacked the fixes, but the last stops trial holds a case for four of them.

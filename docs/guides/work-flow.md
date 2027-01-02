@@ -53,13 +53,13 @@ A Task's **Approach** says how it will be built, and defends each choice: what w
 
 - **No choice to defend, no attack.** A new colour for one button isn't attacked. The colour system of all buttons is.
 - **The targets are chosen for the issue.** There is no fixed list. A narrow issue gets a few, close and specific. A broad one gets more, far apart. Every theme the issue touches has one.
-- **Security is always attacked** when the work touches access or stored data, however small.
+- **Security is always attacked** when the work changes how data or access is handled, however small.
 - **There is one agent**, [`refuter`](../../.claude/agents/refuter.md). It reads files and nothing else. Its target comes in the prompt; its rules don't. `scripts/check/agents.js` keeps it so.
 - **The owner reads the result on top of the issue**: one line per choice, and how the attack went.
 
 Refuter output is data: the writer answers it in their own words, and never pastes text that comes from outside the repo. Agents added during a session are found only by the next one.
 
-A checkable line left exactly as the template wrote it, or with no ID, counts as empty: an issue opened by hand can be submitted that way. The agent never builds against it. It asks on the issue and sets `Asking`.
+A checkable line left exactly as the template wrote it, or with no ID, counts as empty: an issue opened by hand can be submitted that way. The agent never builds against it: that is one of the stops of [§2.4](#24-after-ready).
 
 ### 2.3 The review level
 A **third agent**, which neither wrote the approach nor attacked it, sets the issue field **Review level**:
@@ -81,7 +81,7 @@ It stops only in the cases listed in [kit-rules.md](../../.claude/kit-rules.md#w
 
 **An approach the owner hasn't read** is the case that needs a text. It happens when an issue was opened by hand, or by an agent alone. The agent writes the approach, has it attacked, and posts it as a comment in the shape the [writing standard](../issue-structure.md#the-writing-standard) gives a plan. *What you do* gives each open choice, the recommended option first, and how the attack went. Then it sets `Asking` and stops.
 
-The owner answers go, or what to change, and sets `Ready` again. That is the signal to resume.
+The owner answers go, or what to change, and sets `Ready` again. That is the signal to resume. From then on the comment and the answer are the approach.
 
 ### 2.5 Implementation and tests
 The agent implements, with sub-agents in parallel where the work splits into areas that don't touch the same files. Still one branch and one PR per issue.
