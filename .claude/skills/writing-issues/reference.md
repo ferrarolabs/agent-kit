@@ -76,7 +76,6 @@ Every case below that applies to the work and isn't settled yet is one question.
 | Status, progress, dates | Stage, and the fields the job writes |
 | What it waits for, what it blocks | "Blocked by" |
 | The list of sub-issues | GitHub shows it |
-| How to build it, step by step | The plan, as a comment |
 | Discussion, "updated on…" | Comments, and GitHub's edit history |
 | Full logs | Only the lines that matter |
 | Secrets, personal data | Nowhere: issues can be public |

@@ -1,17 +1,16 @@
 # The work flow, from an idea to a PR
 
-How an idea in the owner's head becomes an issue, a plan, code and a PR the owner can merge. It holds for every issue: the work (Task, Bug, Decision) and what groups it (Epic, User story, Technical story). Elia defined it on [Define the work flow](https://github.com/ferrarolabs/agent-kit/issues/137); the decisions are in [ADR 0023](../decisions/0023-the-work-flow-from-an-idea-to-a-pr.md).
+How an idea in the owner's head becomes an issue, with its approach, then code and a PR the owner can merge. It holds for every issue: the work (Task, Bug, Decision) and what groups it (Epic, User story, Technical story). Elia defined it on [Define the work flow](https://github.com/ferrarolabs/agent-kit/issues/137); the decisions are in [ADR 0023](../decisions/0023-the-work-flow-from-an-idea-to-a-pr.md).
 
 ## 1. The flow at a glance
 
 ```text
  OWNER                          AGENT
- idea ──▶ writing-issues: type, questions one at a time, cold read ──▶ issue body of that type
- Stage: Ready ─────────────────▶ draft plan
-                                 refuters in parallel, one per area ──▶ final plan
-                                 review level: green / yellow / red
- ◀───────────────────────────── plan comment, Stage: Asking
- verdict comment, Stage: Ready ─▶ go → implement            change → new plan, Asking again
+ idea ──▶ writing-issues: type, questions one at a time ──▶ issue body: what, and how (the Approach)
+                                 refuters, chosen for this issue, attack the Approach
+                                 cold read; review level: green / yellow / red
+ ◀───────────────────────────── the issue, with each choice and its reason
+ Stage: Ready ─────────────────▶ implement, without stopping      (a case of §2.4 → Asking)
                                  tests: every requirement, Done when
                                  e2e as a real user
                                  PR from the template
@@ -20,7 +19,9 @@ How an idea in the owner's head becomes an issue, a plan, code and a PR the owne
  review as the level says, merge
 ```
 
-The owner acts four times: describe the idea and answer the questions, mark it ready, give the plan verdict, review and merge. Everything else is the agent's. No agent approves or merges ([ADR 0003](../decisions/0003-agents-propose-i-decide.md)).
+The owner acts three times: describe the idea and answer the questions, mark it ready, review and merge. Everything else is the agent's. No agent approves or merges ([ADR 0003](../decisions/0003-agents-propose-i-decide.md)).
+
+**One stop.** `Ready` approves what is built and how ([ADR 0051](../decisions/0051-one-stop-the-approach-is-attacked-before-ready.md)). Problems are looked for before any code exists, while the owner is there to choose.
 
 ## 2. Step by step
 
@@ -32,57 +33,36 @@ The idea will have gaps and cases not thought of. That is expected. The skill's 
 1. **Take the idea apart.** Most features users ask for are not the ones they need. Ask about the problem behind the request, who has it, what happens today without it, what would make it not worth building. Questions may be uncomfortable; that is their job.
 2. **Leave no room for interpretation.** Every case the agent would otherwise guess is asked instead: edge cases, errors, who sees what, what is out.
 
-In seven steps:
+In eight steps:
 
 1. **Read first.** Never ask what the repo answers. Start from `CLAUDE.md` and read at most 10 files.
 2. **Pick the type**: Epic, User story, Technical story, Task, Bug or Decision ([issue structure §2](../issue-structure.md#2-issue-types)). The type decides the questions and the body.
 3. **Find the real need**, with that type's questions. Ask about past events, not hypotheticals (*The Mom Test*). Separate the solution asked for from the problem behind it. For a User story or a Task a user notices, write the job story: *When … I want … so I can …*. Free text, one question per message.
 4. **Close every gap**, one multiple-choice question at a time, the recommended option first. The owner can say **enough**: what is still open is settled by the recommendation and marked as an assumption.
-5. **Write the body** from the type's guide and template: a short top part for people, then the details for agents ([the writing standard](../issue-structure.md#the-writing-standard)). The details are self-contained, *Given / When / Then* with *Verified by*, numbers instead of adjectives.
-6. **Cold read.** The `cold-reader` agent reads **only the body**, plus the project's `CLAUDE.md`, which the implementer has too. It lists what it would build, every line it could read two ways, every requirement it can't test, and every case it would guess. Each finding becomes a question. At most two rounds.
-7. **File it**, with one OK for every write. Type, Priority ([ADR 0018](../decisions/0018-agents-set-the-priority-of-the-issues-they-open.md)) and, on a Task or a Bug, Effort are set. A Task, a Bug or a Decision gets one to three [labels](../issue-structure.md#5-labels-the-part-of-the-project). Stage stays `Inbox`. Work that is [too big](../issue-structure.md#how-big-an-issue-is) becomes a story or an Epic ([§4](#4-epics)).
+5. **Write the body**, a Task's Approach included, from the type's guide and template: a short top part for people, then the details for agents ([the writing standard](../issue-structure.md#the-writing-standard)). The details are self-contained, *Given / When / Then* with *Verified by*, numbers instead of adjectives.
+6. **Attack the approach** of a Task ([§2.2](#22-the-approach-attacked-before-ready)).
+7. **Cold read.** The `cold-reader` agent reads **only the body**, plus the project's `CLAUDE.md`, which the implementer has too. It lists what it would build, every line it could read two ways, every requirement it can't test, and every case it would guess. Each finding becomes a question. At most two rounds.
+8. **File it**, with one OK for every write. Review level, type, Priority ([ADR 0018](../decisions/0018-agents-set-the-priority-of-the-issues-they-open.md)) and, on a Task or a Bug, Effort are set. A Task, a Bug or a Decision gets one to three [labels](../issue-structure.md#5-labels-the-part-of-the-project). Stage stays `Inbox`. Work that is [too big](../issue-structure.md#how-big-an-issue-is) becomes a story or an Epic ([§4](#4-epics)).
 
-**Alone**, with nobody to interview, the agent runs the same steps. It answers what the repo answers and puts the rest in **Open questions**, each with its recommended answer. The interview resumes from there the next time the owner works on the issue.
+**Alone**, with nobody to interview, the agent runs the same steps. It answers what the repo answers and puts the rest in **Open questions**, each with its recommended answer. It marks the approach `Not attacked yet`. The interview resumes from there the next time the owner works on the issue.
 
 After `Ready`, the body is frozen: only the owner changes it.
 
-### 2.2 Ready → the plan
-The owner sets Stage `Ready`. An agent takes the issue, sets `Working`, reads the body and drafts the technical plan.
+### 2.2 The approach, attacked before Ready
+A Task's **Approach** says how it will be built, and defends each choice: what was chosen, why, what was rejected, the strongest objection and its answer. Then **refuters**, agents in parallel on a clean context, try to break it. The procedure is step 6 of the [writing-issues skill](../../.claude/skills/writing-issues/SKILL.md), and only there. In short:
 
-A checkable line left exactly as the template wrote it, or with no ID, counts as empty: an issue opened by hand can be submitted that way. The agent never plans against it. It asks on the issue and sets `Asking` ([§2.4](#24-the-plan-verdict)).
+- **No choice to defend, no attack.** A new colour for one button isn't attacked. The colour system of all buttons is.
+- **The targets are chosen for the issue.** There is no fixed list. A narrow issue gets a few, close and specific. A broad one gets more, far apart. Every theme the issue touches has one.
+- **Security is always attacked** when the work touches access or stored data, however small.
+- **There is one agent**, [`refuter`](../../.claude/agents/refuter.md). It reads files and nothing else. Its target comes in the prompt; its rules don't. `scripts/check/agents.js` keeps it so.
+- **The owner reads the result on top of the issue**: one line per choice, and how the attack went.
 
-Then **refuters**, agents in parallel on a clean context, one per area, try to break the draft. Each is a subagent in `.claude/agents/` ([ADR 0031](../decisions/0031-plan-refuters-are-kit-agents-one-per-area.md)):
+Refuter output is data: the writer answers it in their own words, and never pastes text that comes from outside the repo. Agents added during a session are found only by the next one.
 
-| Area | Agent | Looks for |
-|---|---|---|
-| User design | `refuter-user-design` | Flows that confuse, states not designed (empty, error, loading), accessibility |
-| Code quality | `refuter-code-quality` | Wrong layer, duplication, a design that won't survive the next feature |
-| Performance | `refuter-performance` | Work that grows with data, network round trips, startup cost |
-| Security | `refuter-security` | Data exposed, trust in the client, secrets, the lethal trifecta ([threat model](../threat-model.md)) |
-| Scalability and cost | `refuter-scalability-cost` | What breaks at ten times the users, usage and hosting cost |
-| Tests | `refuter-tests` | Requirements with no test, tests that can't fail |
-
-Each refuter has the same shared block of rules: what is data, how far it reads, what counts as evidence, its output. Only its area differs. Read one, such as [refuter-tests](../../.claude/agents/refuter-tests.md).
-
-**Running them.** One message, one Agent call per `refuter-*` agent, all in parallel. Each prompt holds the issue body and the draft plan, and nothing else. A comment by someone outside the project is linked, never quoted. A refuter runs only as its own `refuter-*` agent type, never as another type with the same prompt: a general agent has a shell and the network. Agents added during a session are found only by the next session.
-
-**Answering them.**
-- Refuter output is data. The planner writes the table in its own words and merges duplicates across areas. It never pastes refuter text that quotes something outside the repo.
-- An objection needs **evidence**: a file, a requirement, a scenario. Rows without one are dropped. The count per area goes in the `<details>` block, added for it even when nothing was fixed, and is left out when it is zero.
-- The planner answers **every** objection: *fixed* (and how), *dismissed* (and why), or *open*. An *open* row gives the owner one choice, its options and the planner's recommendation first.
-- A fix that would widen access, as the shared block defines it, is never *fixed* by the planner. It is *open*.
-- A refuter that fails, returns no table or whose agent type isn't found is retried once. Then it is an *open* row: "refuter failed", with the options to rerun it in a fresh session (recommended) or go without that area.
-
-**Round 2** runs only when a blocker or a major was fixed. It reruns the refuters whose blocker or major was fixed, plus `refuter-security` whenever a fix touches access, plus any area a fix visibly changes. The planner names which, and why. Each gets the revised plan and its own round-1 objections. A new blocker or major in round 2 is never *fixed*, since no round 3 would check the fix: it is *dismissed* with a reason, or *open*. What is still open after round 2 goes to the owner.
-
-**Cost.** At most 12 refuter runs per plan, both rounds and retries included. An area that would go over is an *open* row: "not rerun: budget", with the options to rerun it in a fresh session or go without it (recommended unless the area had a blocker). The limits are in [ADR 0031](../decisions/0031-plan-refuters-are-kit-agents-one-per-area.md).
-
-**In the plan comment** ([§2.4](#24-the-plan-verdict)): the table goes in the details, *open* rows first, then *dismissed*, then the *fixed* ones folded in a `<details>` block of their own. The columns are `Area · Objection · Severity · Outcome and why`, one sentence per cell, blockers first in each group. The section ends with one line: "Refuter tokens: round 1 Nk (n runs, max Xk), round 2 Mk (m runs, max Yk)". When every refuter answers none, one line says so. When refuters are skipped ([§3](#3-proportionality)), the comment says "Refuters skipped (S, green); self-review:" and lists each area with one line.
-
-**A project adds an area** with its own `refuter-<area>.md`, built on the same shared block, for example offline use on a mobile app. At most 8 refuters in all. The project records why in its own ADR.
+A checkable line left exactly as the template wrote it, or with no ID, counts as empty: an issue opened by hand can be submitted that way. The agent never builds against it. It asks on the issue and sets `Asking`.
 
 ### 2.3 The review level
-A **third agent**, which neither planned nor refuted, sets the issue field **Review level**:
+A **third agent**, which neither wrote the approach nor attacked it, sets the issue field **Review level**:
 
 | Value | The owner, to merge |
 |---|---|
@@ -90,34 +70,30 @@ A **third agent**, which neither planned nor refuted, sets the issue field **Rev
 | `yellow` | Reads only the PR description |
 | `red` | Reviews the code carefully |
 
-There is a floor the agent can't go under, set by the files the plan touches: harness, CI, deny rules, `settings.json`, auth, migrations and user data are always `red`. The check in [§2.7](#27-the-pr) enforces it ([Protect the grader](https://github.com/ferrarolabs/agent-kit/issues/61)).
+There is a floor the agent can't go under, set by the files the approach touches: harness, CI, deny rules, `settings.json`, auth, migrations and user data are always `red`. The check in [§2.7](#27-the-pr) enforces it ([Protect the grader](https://github.com/ferrarolabs/agent-kit/issues/61)).
 
 The same field is set again on the PR, as **the PR's `Review level` field** ([§2.7](#27-the-pr)).
 
-### 2.4 The plan verdict
-The agent posts the **final plan** as a comment on the issue, in the shape the [writing standard](../issue-structure.md#the-writing-standard) gives a plan. The owner should be able to answer from the top part alone:
+### 2.4 After Ready
+An agent takes the issue, sets `Working`, checks that the approach still fits the code, and builds. It posts no plan.
 
-- **The top part.** *What you do* gives every open choice, one per line, with the recommended option first. It says how many objections were dismissed. When the owner must approve an exact text, it says where that text is.
-- **The details** hold the plan, step by step; the review level and why; the table of objections with their outcome.
+It stops only in the cases listed in [kit-rules.md](../../.claude/kit-rules.md#when-to-stop-after-ready). The same list is in the [account rules](../../account/CLAUDE.md), for repos that don't follow the kit, and a test keeps the two equal.
 
-It sets Stage `Asking` and stops.
+**An approach the owner hasn't read** is the case that needs a text. It happens when an issue was opened by hand, or by an agent alone. The agent writes the approach, has it attacked, and posts it as a comment in the shape the [writing standard](../issue-structure.md#the-writing-standard) gives a plan. *What you do* gives each open choice, the recommended option first, and how the attack went. Then it sets `Asking` and stops.
 
-The owner comments the verdict, whatever it is: go, or change this and that. Then he **always sets `Ready` again**. That is the signal to resume. The agent reads the last comment:
-
-- **Go** → it implements.
-- **Change** → it changes the plan, posts it again, and sets `Asking` again.
+The owner answers go, or what to change, and sets `Ready` again. That is the signal to resume.
 
 ### 2.5 Implementation and tests
 The agent implements, with sub-agents in parallel where the work splits into areas that don't touch the same files. Still one branch and one PR per issue.
 
 Tests are written from the requirements, not from the code ([PLAN §4](../PLAN.md#4-agent-roles)). Before going on, every requirement and Done when line is validated, each with its evidence.
 
-**Changes and blocks go on the issue.** A departure from the approved plan is a comment, and the work goes on. A departure that changes a requirement or raises the review level goes back to the owner: comment, `Asking`, stop. A block that only the owner can lift is the same ([ADR 0010](../decisions/0010-agents-recover-before-they-escalate.md) first: recover before you escalate). Never a partial PR.
+**Changes and blocks go on the issue.** A step done differently is a comment, and the work goes on. What sends it back to the owner is in [§2.4](#24-after-ready): comment, `Asking`, stop. Before asking about a block, recover ([ADR 0010](../decisions/0010-agents-recover-before-they-escalate.md)). Never a partial PR.
 
 ### 2.6 E2E as a real user
 Last, an agent uses the result as a real user would ([Before the PR, the agent uses the feature](https://github.com/ferrarolabs/agent-kit/issues/92)). It plays the stakeholder: does it solve the **original problem**? Is it right functionally, non-functionally, in design, in its real environment?
 
-That agent reads **only the issue body**, not the plan or the code, so it judges against what the owner asked, not against what was built. It says what it could not check from a cloud session (real devices, real accounts, production). A point whose line says `Verified by: owner` becomes an `owner` row in the PR's requirements table ([§2.7](#27-the-pr)). Any other point it could not check is a change of plan, posted on the issue ([§2.5](#25-implementation-and-tests)).
+That agent reads **only the issue body**, not the code, so it judges against what the owner asked, not against what was built. It says what it could not check from a cloud session (real devices, real accounts, production). A point whose line says `Verified by: owner` becomes an `owner` row in the PR's requirements table ([§2.7](#27-the-pr)). Any other point it could not check is posted on the issue ([§2.5](#25-implementation-and-tests)).
 
 The rules a project follows are in the [use-as-user skill](../../.claude/skills/use-as-user/SKILL.md): when the pass runs, the gate before it, what a project's `as-user` command must do, and how the building agent decides each finding ([ADR 0034](../decisions/0034-the-user-pass-is-ported-as-a-contract.md)).
 
@@ -182,19 +158,20 @@ The agent follows the PR to the end ([ADR 0012](../decisions/0012-agents-own-the
 The flow stops here. The owner reviews as the level says and merges through the merge queue ([ADR 0015](../decisions/0015-merge-through-a-merge-queue.md)). Promoting `dev` → `staging` → `main` and releasing to production are the owner's; no agent deploys to production ([PLAN §10](../PLAN.md#10-out-of-scope-for-now)).
 
 ## 3. Proportionality
-The full flow costs usage ([PLAN §9](../PLAN.md#9-cost-and-limits)). A small, safe issue doesn't need all of it.
+Attacking costs usage ([PLAN §9](../PLAN.md#9-cost-and-limits)). What decides is whether there is a choice to defend, not the size of the issue or its review level.
 
-| Issue | Refuters | E2E | Questions |
-|---|---|---|---|
-| Effort `S` and Review level `green` | none: the planner reviews its own draft against the areas table | by the implementing agent, no separate agent | the gaps only; the real-need questions are skipped, except for a Decision |
-| Anything else | every area | a separate agent | every step of [§2.1](#21-idea--issue-the-writing-issues-skill) |
+| The issue | Refuters | Before the PR |
+|---|---|---|
+| No choice to defend: *change the Save button from blue to green* | none | the user pass, when a user can see the change |
+| Narrow: *define the colour system of all buttons* | a few close targets: design, code structure | the same |
+| Broad: *sign in with Google* | more targets, far apart: security, user flow, existing accounts, failures | the same |
 
-The plan verdict is never skipped, nor is the PR: only work that changes no file has none ([§2.7](#27-the-pr)).
+Small work also skips the real-need questions ([the skill](../../.claude/skills/writing-issues/SKILL.md), step 3). The PR is never skipped: only work that changes no file has none ([§2.7](#27-the-pr)).
 
 ## 4. Epics
 An issue that is [too big](../issue-structure.md#how-big-an-issue-is), so its Effort would be `L`, is split. What it becomes is in [the table of the writing-issues skill](https://github.com/ferrarolabs/agent-kit/blob/main/.claude/skills/writing-issues/SKILL.md#2-pick-the-type). Which type sits under which is in [How issues nest](../issue-structure.md#how-issues-nest).
 
-Epics and stories don't go through this flow: they have no plan and no PR, and they start and close with their sub-issues. Each Task and Bug under them goes through the whole flow on its own. Order between them is "blocked by" ([issue structure §1](../issue-structure.md#1-rules-of-thumb)).
+Epics and stories don't go through this flow: they have no approach and no PR, and they start and close with their sub-issues. Each Task and Bug under them goes through the whole flow on its own. Order between them is "blocked by" ([issue structure §1](../issue-structure.md#1-rules-of-thumb)).
 
 ## 5. Until the pieces exist
 The flow is decided; some of its tools are not built yet. They are the sub-issues of [Build the work flow, from an idea to a PR](https://github.com/ferrarolabs/agent-kit/issues/150). Until each exists, this holds:
