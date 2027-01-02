@@ -1,6 +1,6 @@
 # 0031 · Plan refuters are kit agents, one per area
 
-**Status:** accepted · 2026-11-20 · from [Plan refuters: parallel agents, one per area, try to break the plan](https://github.com/ferrarolabs/agent-kit/issues/152). Builds step 2 of [ADR 0023](0023-the-work-flow-from-an-idea-to-a-pr.md). Amends [ADR 0014](0014-kit-aligned-at-every-harness-merge.md) for this piece, as [ADR 0030](0030-every-issue-is-written-with-one-procedure.md) did for writing issues.
+**Status:** accepted · 2026-11-20 · from [Plan refuters: parallel agents, one per area, try to break the plan](https://github.com/ferrarolabs/agent-kit/issues/152). Builds step 2 of [ADR 0023](0023-the-work-flow-from-an-idea-to-a-pr.md). Amends [ADR 0014](0014-kit-aligned-at-every-harness-merge.md) for this piece, as [ADR 0030](0030-every-issue-is-written-with-one-procedure.md) did for writing issues. Amended by [ADR 0051](0051-one-stop-the-approach-is-attacked-before-ready.md): one agent with a target per issue, instead of one per area.
 
 ## Context
 ADR 0023 decided that refuters, one per area, try to break every plan before code is written. Until now the planner wrote each refuter's prompt by hand. So each run used different rules, read as much as it liked, and could paste anything into a public plan comment.

@@ -25,6 +25,9 @@ type: Task
 ## Context
 <!-- Optional. What to read and why, facts already checked, decisions taken, new access. No steps, no "depends on". -->
 
+## Approach
+<!-- How it will be built: numbered steps. Then one line per choice: what, why, what was rejected. Not sure? Leave it empty: an agent writes it. -->
+
 ## Requirements
 <!-- One result per line: R1, R2. Verified by test, e2e or owner, then how. Say what happens when it goes wrong, and what must not change. -->
 - **R1** · … · Verified by: test — …

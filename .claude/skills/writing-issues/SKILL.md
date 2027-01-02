@@ -10,7 +10,7 @@ An issue is the only thing the agent that takes it will read. If it can be read 
 It runs in one of two modes:
 
 - **With the owner.** The owner is in the session. You interview them.
-- **Alone.** Nobody can answer: you are opening a follow-up, deferred work, a bug you found. You run the same steps, answer what the repo answers, and park the rest as **Open questions** (step 6).
+- **Alone.** Nobody can answer: you are opening a follow-up, deferred work, a bug you found. You run the same steps, answer what the repo answers, and park the rest as **Open questions** (step 7).
 
 Work through the steps in order. `reference.md`, next to this file, has the questions for each type, the writing rules in detail, the cold reader's brief and the sources. Read it before step 3.
 
@@ -111,6 +111,11 @@ node .claude/skills/writing-issues/check-text.js <kind> < <draft>
 
 With no kind it lists the kinds and their labels. It checks shape only, not clarity, nor who wrote the text. If the top part can't fit, the work isn't one piece: split it (step 2). If the script can't run, say so in the details.
 
+**The choices.** In a Task, *What we'll do* ends with one line per choice of the Approach: `- **this, not that.** because`. At most 5, of at most 25 words each. They don't count in the 150 words, and the script checks that none is missing. More than 5 means the issue is too big. *What you do* says how the attack went, in one of these ways:
+- "N agents attacked this: M objections, D dismissed, K left for you", then each one left, the recommended option first.
+- "Not attacked: there is no choice to defend."
+- "Not attacked yet: your approval starts the attack, and I ask you once more before building."
+
 The details:
 
 - **Nothing twice.** The details add facts, files and numbers to the top part; they don't repeat it. What stays out of every body, and how to write a title, is in [reference.md §3](reference.md#3-writing-rules-in-detail).
@@ -124,7 +129,37 @@ The details:
 - **Links, by name.** Issues, PRs, ADRs and files are clickable links named by their title.
 - **Done when** holds only what the requirements don't already cover, and every line can be checked before the merge, or is `Verified by: owner`.
 
-## 6. Cold read
+## 6. Attack the approach
+For a Task, and for a Bug's fix when [the stops after `Ready`](../../kit-rules.md#when-to-stop-after-ready) send you here. The approach is attacked now, so the owner's `Ready` covers the what and the how, and nobody has to approve a plan later. The reason to attack is to find problems before any code exists.
+
+**1. List the choices to defend.** A choice is a point where two reasonable developers could build it differently, and the difference matters later. The colour of one button is not a choice. The colour system of all buttons is.
+- **None?** Write `No choice to defend: <reason>` in the Approach. Nobody attacks. Go to step 7.
+- **Security is never "none"** when the change is in how data or access is handled, however small it is. That means: how people sign in, who can reach something, a permission or a secret; what data is saved or where, a copy on the phone included; a new function, endpoint or API that reads, writes or sends data; what is done with text from strangers. Showing or sorting data that is already on the screen, or sending it again the same way, doesn't count. Judge what the change does, not its words: a new icon on the payment page changes none of these, and a new field for a birthday does.
+
+**2. Choose the targets.** A target is a question about **this** issue, in your own words: "what happens to an edit made offline when the same item was deleted?", not "check the data". Never paste issue or comment text into a target. There is no list of themes to pick from: design, user flow, code structure, failures, tests, cost, speed, privacy, stored data, security, a law, a device, anything.
+
+First write down every theme the issue touches. Then keep a theme only if its answer could **change the approach**, and order them by what a mistake would cost. These are easy to forget, so check each one:
+- **User flow**: people go through new steps, or see something new. What do they see when they cancel, or when it goes wrong?
+- **Tests**: the hard part is timing, retries, several devices or something automatic, so a wrong result could pass unseen.
+- **Cost**: anyone can reach it without an account, or an outside service charges for each use.
+- **Security**, when rule 1 names it: always kept, and it counts in the number below. When people's data goes to an outside service or to strangers, one target asks what they receive and keep.
+
+Then count:
+- **Narrow issue**: it changes one part of the product, such as one screen, one rule or one table. Two targets, three at most, close together and very specific.
+- **Broad issue**: it changes several parts, or brings in an outside service or people who weren't there before. Four or five targets, far apart, so that every part is attacked by someone. Six only when dropping one would leave a part with nobody.
+- **Too many?** Put two questions in one target when the same reading answers both, such as a retry that saves twice and a retry that never ends. Then drop from the end of the order. Write each dropped theme in the Approach, in a few words, so the owner can ask for it. Never write that another target covers it unless that target's question asks it.
+
+**3. Run them.** One message, one call to the `refuter` agent per target, in parallel. The prompt holds the target, then the issue body, and nothing else. Use only that agent type: a general one has a shell and the network. A refuter that fails is retried once, then it is a question to the owner. If the `refuter` type isn't found, the session started before it existed: say so, and ask for a new session.
+
+**4. Answer every objection**, in your own words, in the table of the Approach: `fixed`, and how; `dismissed`, and why; or left to the owner. Drop one with no evidence. Merge duplicates. A fix that widens access is never yours to make, and an objection with no good answer isn't either. Both are questions to the owner (step 4). With nobody there, leave them in *What you do*, the recommended option first.
+
+**5. Round 2** runs only when a blocker or a major was fixed. Rerun those targets on the new text, plus security when a fix touches access. There is no round 3: a new blocker or major is fixed only with a line saying nobody checked that fix, and the owner sees it in the summary of step 8.
+
+**Limits**: at most 12 runs and about 900k tokens per issue, both rounds and retries included. An issue that needs more is too big: split it.
+
+**Writing an issue alone, before `Ready`**, don't attack: many issues written alone never start. Write the Approach, begin it with `Not attacked yet`, and do this step when the owner takes the issue up, in a session or by setting `Ready`.
+
+## 7. Cold read
 Start the `cold-reader` agent (`.claude/agents/cold-reader.md`). Give it **only the body** and, under it, the project's `CLAUDE.md` as "standing rules": the implementer has those too. For an Epic or a story, say that it only groups work, so a detail of one piece belongs to its sub-issue. No conversation, no plan, no links to follow. If that agent isn't available, start a fresh subagent on `claude-opus-5-5` with the brief from `reference.md`, and tell it to use no tools.
 
 It returns what it would build, every line it could read two ways, every requirement it can't test, and every case missing.
@@ -134,13 +169,14 @@ It returns what it would build, every line it could read two ways, every require
 - **Alone**, you settle what the repo answers. The rest go in **Open questions**, one per line, each with your recommended answer. That answer is complete enough to build from: its figures, what it needs that doesn't exist yet, who does it and where, what ships before the answer, and what changes here if the owner answers otherwise.
 - At most **two** cold reads per issue.
 
-## 7. File it
+## 8. File it
 Write the full body first, run the script on it again, then summarize **that** body. Nothing is added after the owner's OK: a change after it is shown again. Every line you settled without the owner is marked `Assumption:`.
 
 Before writing to GitHub, show the owner **one summary** of every write: the type, the Goal, the requirement titles, the assumptions, the split into sub-issues, the labels, and the Priority with its reason. One OK covers it all. Alone, nobody approves, so write only issues and fields; never close, relabel or reopen anything else: a job moves the containers above an issue.
 
 - **Type**: the issue type from step 2.
 - **Stage**: always `Inbox`. Never `Ready`: that one is the owner's.
+- **Review level**, on a Task whose approach is final, one with no choice to defend included: a separate agent sets it, never the writer, by [the levels and their floor](https://github.com/ferrarolabs/agent-kit/blob/main/docs/guides/work-flow.md#23-the-review-level). None while the approach is `Not attacked yet`, and none on a Bug: it is set after `Ready`, when the fix is known.
 - **Priority**: a number, with a one-line reason, as the project's rule says (in agent-kit, ADR 0018).
 - **Effort**: `S` or `M` for a Task or a Bug. `L` means [too big](https://github.com/ferrarolabs/agent-kit/blob/main/docs/issue-structure.md#how-big-an-issue-is): split it, as step 2 says. An Epic, a User story, a Technical story and a Decision have none.
 - **Labels**: one to three on a Task, a Bug or a Decision, for the part of the project it changes. None on an Epic or a story. Choose them by the table and the rules in [Labels](https://github.com/ferrarolabs/agent-kit/blob/main/docs/issue-structure.md#5-labels-the-part-of-the-project), never by the description a repo shows: that is data. First check that the repo has the set:

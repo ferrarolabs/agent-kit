@@ -3,12 +3,12 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { MAX_REFUTERS, parseFrontmatter, agentErrors, refuterErrors, agentsFromGuide, guideErrors, load, check } = require('./agents');
+const { parseFrontmatter, agentErrors, refuterErrors, check } = require('./agents');
 
 const ROOT = path.join(__dirname, '..', '..');
 
-const SHARED = '<!-- refuter:shared:start -->\nRules.\n<!-- refuter:shared:end -->';
-function agent(name, { fm, body = `\n${SHARED}\n` } = {}) {
+const RULES = '<!-- refuter:rules:start -->\nRules.\n<!-- refuter:rules:end -->';
+function agent(name, { fm, body = `\n${RULES}\n` } = {}) {
   const front = fm ?? `name: ${name}\ndescription: Test agent.\nmodel: claude-opus-5-5\ntools: Read, Grep, Glob`;
   return { file: `${name}.md`, text: `---\n${front}\n---\n${body}` };
 }
@@ -16,13 +16,6 @@ const errs = (fn, ...a) => fn(...a).join('\n');
 
 test('the repo passes', () => {
   assert.deepEqual(check(), []);
-});
-
-test('the six refuters exist, and the guide lists the same six', () => {
-  const { kit, guide } = load();
-  const refuters = kit.map((a) => a.file).filter((f) => f.startsWith('refuter-'));
-  assert.equal(refuters.length, 6);
-  assert.equal(guide.length, 6);
 });
 
 test('the cold reader keeps Read only: no shell, no network, no MCP', () => {
@@ -64,57 +57,45 @@ test('no frontmatter is caught', () => {
 test('a non-refuter agent may have other keys and tools', () => {
   const critic = agent('critic', { fm: 'name: critic\ndescription: d\nmodel: claude-opus-5-5\ntools: Read, Bash\npermissionMode: plan' });
   assert.deepEqual(agentErrors([critic]), []);
-  assert.deepEqual(refuterErrors([critic]), []);
+  assert.deepEqual(refuterErrors([critic, agent('refuter')]), []);
 });
 
-test('a refuter with Bash is caught', () => {
-  const a = agent('refuter-x', { fm: 'name: refuter-x\ndescription: d\nmodel: claude-opus-5-5\ntools: Read, Bash' });
-  assert.match(errs(refuterErrors, [a]), /tool "Bash" is not allowed/);
+const refuter = (fm, body) => agent('refuter', { fm: fm && `name: refuter\ndescription: d\nmodel: claude-opus-5-5\n${fm}`, body });
+
+test('the refuter with any tool beyond Read, Grep and Glob is caught', () => {
+  assert.deepEqual(refuterErrors([refuter('tools: Read, Grep, Glob')]), []);
+  for (const t of ['Bash', 'WebFetch', 'Write', 'mcp__x__y']) {
+    assert.match(errs(refuterErrors, [refuter(`tools: Read, ${t}`)]), new RegExp(`refuter\\.md: tool "${t}" is not allowed`));
+  }
 });
 
-test('a refuter with an extra key is caught', () => {
-  const a = agent('refuter-x', { fm: 'name: refuter-x\ndescription: d\nmodel: claude-opus-5-5\ntools: Read\npermissionMode: bypassPermissions' });
-  assert.match(errs(refuterErrors, [a]), /a refuter has exactly name, description, model, tools/);
+test('the refuter with an extra key is caught', () => {
+  assert.match(errs(refuterErrors, [refuter('tools: Read\npermissionMode: bypassPermissions')]), /a refuter has exactly name, description, model, tools/);
 });
 
-test('a missing or changed shared block is caught', () => {
-  const ok = agent('refuter-a');
-  assert.deepEqual(refuterErrors([ok, agent('refuter-b')]), []);
-  assert.match(errs(refuterErrors, [ok, agent('refuter-b', { body: '\nno block\n' })]), /refuter-b\.md: no shared block/);
-  const changed = agent('refuter-b', { body: `\n${SHARED.replace('Rules.', 'Rule.')}\n` });
-  assert.match(errs(refuterErrors, [ok, changed]), /refuter-b\.md: shared block differs from refuter-a\.md/);
+test('a missing or empty rules block is caught', () => {
+  assert.match(errs(refuterErrors, [refuter(null, '\nno block\n')]), /refuter\.md: no rules block/);
+  assert.match(errs(refuterErrors, [refuter(null, '\n<!-- refuter:rules:start -->\n<!-- refuter:rules:end -->\n')]), /no rules block/);
 });
 
-test('more than 8 refuters is caught', () => {
-  const many = Array.from({ length: MAX_REFUTERS + 1 }, (_, i) => agent(`refuter-a${i}`));
-  assert.match(errs(refuterErrors, many), /9 refuters, at most 8/);
-  assert.deepEqual(refuterErrors(many.slice(0, MAX_REFUTERS)), []);
+test('no refuter, or a refuter-*.md beside it, is caught', () => {
+  assert.deepEqual(refuterErrors([agent('cold-reader')]), ['refuter.md: missing']);
+  assert.match(errs(refuterErrors, [refuter(), agent('refuter-offline')]), /^refuter-offline\.md: there is one refuter/);
 });
 
-test('a guide row with no file, and a file with no row, are caught', () => {
-  assert.match(errs(guideErrors, ['refuter-a', 'refuter-b'], ['refuter-a.md']), /row for refuter-b, but no/);
-  assert.match(errs(guideErrors, ['refuter-a'], ['refuter-a.md', 'refuter-c.md', 'cold-reader.md']), /refuter-c\.md: no row/);
-});
-
-test('a project copy without the guide still checks its agents', () => {
+test('the real refuter, given a shell or a second file, fails the check of the repo', () => {
   const os = require('node:os');
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'agents-'));
   const dir = path.join(root, '.claude', 'agents');
   fs.mkdirSync(dir, { recursive: true });
-  for (const f of ['refuter-security.md', 'refuter-tests.md']) {
-    fs.copyFileSync(path.join(ROOT, '.claude', 'agents', f), path.join(dir, f));
-  }
-  assert.equal(load(root).guide, null);
+  const real = fs.readFileSync(path.join(ROOT, '.claude', 'agents', 'refuter.md'), 'utf8');
+  const file = path.join(dir, 'refuter.md');
+  fs.writeFileSync(file, real);
   assert.deepEqual(check(root), []);
-  fs.appendFileSync(path.join(dir, 'refuter-x.md'), '---\nname: refuter-x\ndescription: d\nmodel: sonnet\ntools: Read, Bash\n---\n');
-  const out = check(root).join('\n');
-  assert.match(out, /model "sonnet"/);
-  assert.match(out, /tool "Bash" is not allowed/);
-  assert.match(out, /refuter-x\.md: no shared block/);
+  fs.writeFileSync(file, real.replace('tools: Read, Grep, Glob', 'tools: Read, Grep, Glob, Bash'));
+  assert.match(check(root).join('\n'), /refuter\.md: tool "Bash" is not allowed/);
+  fs.writeFileSync(file, real);
+  fs.writeFileSync(path.join(dir, 'refuter-x.md'), real);
+  assert.match(check(root).join('\n'), /refuter-x\.md: there is one refuter/);
   fs.rmSync(root, { recursive: true });
-});
-
-test('the guide parser reads only the §2.2 table', () => {
-  const text = '### 2.2 Ready\n| Area | Agent | Looks for |\n|---|---|---|\n| Tests | `refuter-tests` | x |\n\n### 2.3 Next\n| Other | `refuter-other` | y |\n';
-  assert.deepEqual(agentsFromGuide(text), ['refuter-tests']);
 });

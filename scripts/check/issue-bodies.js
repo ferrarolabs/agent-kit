@@ -38,7 +38,9 @@ const PUBLIC_LINE = '<!-- This issue can be public: no passwords, keys or person
 const PRIORITY_LINE = '**Priority**: <!-- 1 to 100 and why. By hand? Leave it empty: an agent sets it. -->\n';
 const MAX_HINT = 200; // characters
 const MAX_GUIDE = 700; // words
+const MAX_TASK_GUIDE = 850; // a Task's also shows an Approach (ADR 0051)
 const MAX_EXAMPLE = 300; // words in the example's details
+const MAX_TASK_EXAMPLE = 400; // a Task's also holds its Approach (ADR 0051)
 const MAX_TITLE = 80; // characters
 
 const ID_ANY = /^- \*\*([A-Z]+)(\d+)\*\* · /m;
@@ -266,7 +268,8 @@ function guideErrors(guides, doc) {
       if (!NO_OUT[type].includes(section) && !/ Out: \S/.test(item)) errors.push(`${where}, ${section}: doesn't say what stays out`);
     }
     const words = wordCount(guides[type]);
-    if (words > MAX_GUIDE) errors.push(`${where}: ${words} words, at most ${MAX_GUIDE}`);
+    const most = type === 'Task' ? MAX_TASK_GUIDE : MAX_GUIDE;
+    if (words > most) errors.push(`${where}: ${words} words, at most ${most}`);
     errors.push(...exampleErrors(type, title, example, sections).map((e) => `${type} example: ${e}`));
   }
   return errors;
@@ -295,7 +298,8 @@ function exampleErrors(type, title, text, sections) {
   }
   if (!/^\*\*Priority\*\*: \d{1,3}, set by the agent: \S/m.test(text)) errors.push('no Priority with its number and reason');
   const details = wordCount(text.slice(text.indexOf('<details>')));
-  if (details > MAX_EXAMPLE) errors.push(`${details} words in the details, at most ${MAX_EXAMPLE}`);
+  const most = type === 'Task' ? MAX_TASK_EXAMPLE : MAX_EXAMPLE;
+  if (details > most) errors.push(`${details} words in the details, at most ${most}`);
   return errors;
 }
 

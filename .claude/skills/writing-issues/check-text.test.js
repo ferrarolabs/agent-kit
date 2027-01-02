@@ -169,3 +169,28 @@ test('with no kind it lists the kinds at once, with stdin left open', async () =
   assert.equal(code, 2);
   assert.match(err, /^Usage/);
 });
+
+// Choice lines under "What we'll do", and an Approach that lists as many.
+function withChoices(top, listed = top.length) {
+  const approach = `## Approach\n1. Build it.\n\n${'- **A, not B.** Because.\n'.repeat(listed)}\n## Requirements\n- **R1** · x\n`;
+  return text('task', 150)
+    .replace("**What we'll do.** One.", `**What we'll do.** One.\n${top.map((c) => `${c}\n`).join('')}`)
+    .replace('</details>', `${approach}\n</details>`);
+}
+const choice = (n) => `- **A, not B.** ${words(n - 3)}`;
+
+test('choice lines are outside the limit: five of 25 words pass, a sixth or a longer one fails', () => {
+  assert.equal(errors(withChoices([])), '');
+  assert.deepEqual(check('task', withChoices(Array(5).fill(choice(25)))), { errors: [], words: 150, limit: 150 });
+  assert.match(errors(withChoices(Array(6).fill(choice(25)))), /^6 choice lines: at most 5/);
+  assert.match(errors(withChoices([choice(26)])), /^choice line of 26 words, at most 25/);
+});
+
+test('a choice missing from the top part, or only there, fails', () => {
+  assert.match(errors(withChoices([choice(5)], 2)), /^the Approach lists 2 choices, the top part has 1/);
+  assert.match(errors(withChoices([choice(5)], 0)), /^the Approach lists 0 choices, the top part has 1/);
+});
+
+test('a bullet with no bold start is no choice: it counts in the limit', () => {
+  assert.match(errors(withChoices(['- plain'])), /151 words/);
+});

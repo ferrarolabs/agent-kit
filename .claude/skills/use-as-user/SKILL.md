@@ -22,7 +22,7 @@ project is in the declared file, `.claude/use-as-user.json`: never guess one.
   a label or an error message included, however much else the PR holds.
 - **Skip it** when there is nothing to see: a migration alone, a harness or docs
   change, or a project whose declared file says `"userFacing": false`. A skip known
-  at planning is one line in the plan comment, with its reason. A skip found later
+  at planning is one line in the issue's Approach, with its reason. A skip found later
   (a viewport, or the whole pass) goes in the round's comment (step 7), without
   `Asking`.
 - The pass is for apps with screens. A project whose users have no screen (a CLI, an
@@ -31,8 +31,8 @@ project is in the declared file, `.claude/use-as-user.json`: never guess one.
 ## 2. Before the first pass: the gate
 
 Once per session, and again on the final branch before the PR. `"userFacing": false`
-in the declared file ends the gate at once: no pass, no `Asking`, one line in the plan
-comment. Otherwise check the lines below in order, and stop at the first that fails:
+in the declared file ends the gate at once: no pass, no `Asking`, one line in the PR's
+details. Otherwise check the lines below in order, and stop at the first that fails:
 no pass, set `Asking`. Lines after it are `not reached`. A line you found no evidence
 for has failed: a guard nobody shows you is a missing guard.
 
@@ -51,7 +51,7 @@ The `Asking` comment has a fixed shape: one line with the one thing you recommen
 owner do, then only the checks that failed or weren't reached, as a short list, each
 with its rule id, or `guard` or `command` for lines 2 and 3, and `failed` or
 `not reached`. End with one line: "Or answer: skip the pass for this PR." If the owner
-does, the plan comment records the skip and its reason.
+does, the PR's details record the skip and its reason.
 
 ### The declared file
 

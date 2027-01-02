@@ -29,6 +29,8 @@ const KINDS = {
 };
 // A comment with fewer words than this, all of it counted, stays whole: no labels, no block.
 const WHOLE_COMMENT = 100;
+// The choice lines: `- **this, not that.** because` under "What we'll do". They don't count in the limit.
+const CHOICES = { label: 'What we\'ll do', max: 5, words: 25 };
 
 const EXTENSIONS = 'md|js|cjs|mjs|jsx|ts|tsx|json|jsonc|jsonl|ya?ml|toml|sh|py|rb|go|rs|java|kt|swift|sql|css|scss|html|xml|csv|txt|log|lock|env|png|jpe?g|svg|pdf';
 const FILE_NAME = new RegExp(`\\.(?:${EXTENSIONS})(?::\\d+)*(?:['’]s)?$`, 'i');
@@ -119,6 +121,29 @@ function wordErrors(visible) {
   return errors;
 }
 
+const CHOICE_LINE = /^- \*\*[^*\n]+\*\*[^\n]*$/gm;
+
+// The choice lines of the top part, as written.
+function choicesOf(top) {
+  return labelsOf(top).filter((l) => l.label === CHOICES.label).flatMap((l) => l.text.match(CHOICE_LINE) || []);
+}
+
+// Few and short; and as many as the "## Approach" section of the details lists, when there is one.
+function choiceErrors(choices, details) {
+  const errors = [];
+  if (choices.length > CHOICES.max) errors.push(`${choices.length} choice lines: at most ${CHOICES.max}. The issue is too big: split it`);
+  for (const c of choices) {
+    const n = wordsOf(c).length;
+    if (n > CHOICES.words) errors.push(`choice line of ${n} words, at most ${CHOICES.words}: ${c.slice(0, 50)}…`);
+  }
+  const approach = details.split(/^## /m).find((s) => /^Approach\s*\n/.test(s));
+  const listed = approach === undefined ? null : (approach.match(CHOICE_LINE) || []).length;
+  if (listed !== null && listed !== choices.length) {
+    errors.push(`the Approach lists ${listed} choices, the top part has ${choices.length} choice lines: want one each`);
+  }
+  return errors;
+}
+
 // { errors, words, limit } for a text of a kind.
 function check(kind, text) {
   const { limit, labels } = KINDS[kind];
@@ -151,7 +176,12 @@ function check(kind, text) {
   const top = source.slice(0, block.start);
   const visible = dropSignature(`${top}\n${source.slice(block.end)}`);
   errors.push(...labelErrors(top, labels), ...wordErrors(visible));
-  const words = wordsOf(visible).length;
+  let words = wordsOf(visible).length;
+  if (labels.includes(CHOICES.label)) {
+    const choices = choicesOf(top);
+    errors.push(...choiceErrors(choices, code.slice(block.start, block.end)));
+    words -= choices.reduce((n, c) => n + wordsOf(c).length, 0);
+  }
   if (words > limit) errors.push(`${words} words outside the block: at most ${limit}`);
   return { errors, words, limit };
 }
@@ -161,6 +191,7 @@ function usage() {
     'Usage: node check-text.js <kind> < <draft>',
     `The top part has these labels, each in bold at the start of a line. Then one <details> block titled "${TITLE}".`,
     ...Object.entries(KINDS).map(([kind, k]) => `  ${kind}, at most ${k.limit} words: ${k.labels.join(' · ')}`),
+    `A choice line, "- **this, not that.** because", goes under "${CHOICES.label}": at most ${CHOICES.max}, of ${CHOICES.words} words each, not counted in the limit.`,
     'In the top part: no file name or path, no internal term. A common command is fine.',
     `A comment under ${WHOLE_COMMENT} words needs no labels and no block.`,
     'This checks shape only, not who wrote the text or whether it is clear.',
@@ -191,4 +222,4 @@ function main() {
 
 if (require.main === module) process.exitCode = main();
 
-module.exports = { KINDS, TITLE, check, labelsOf, stripCode };
+module.exports = { KINDS, TITLE, CHOICES, check, labelsOf, stripCode };

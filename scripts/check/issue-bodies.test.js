@@ -51,11 +51,11 @@ test('every type has a template, and its sections match the doc', () => {
   assert.deepEqual(priorityLineErrors(templates, raw), []);
 });
 
-// A change here is a decision of its own. The last one: ADR 0044.
+// A change here is a decision of its own. The last one: ADR 0051.
 test('the doc table "The body of each type" is pinned', () => {
   assert.deepEqual(load().doc, {
     Bug: ['Steps to reproduce', 'Expected', 'Actual', 'Impact', 'Context', 'Out of scope', 'Done when', 'Open questions'],
-    Task: ['Problem', 'Goal', 'Context', 'Requirements', 'Out of scope', 'Done when', 'Open questions'],
+    Task: ['Problem', 'Goal', 'Context', 'Approach', 'Requirements', 'Out of scope', 'Done when', 'Open questions'],
     Epic: ['Problem', 'Goal', 'Context', 'Out of scope', 'Open questions'],
     'User story': ['Problem', 'Goal', 'Context', 'Out of scope', 'Open questions'],
     'Technical story': ['Problem', 'Goal', 'Context', 'Out of scope', 'Open questions'],
@@ -133,6 +133,14 @@ test('a long hint, a second one, one that names a script, or another Priority or
   assert.match(errorsAfter(TASK, (t) => t.replace('can be public', 'is public')), /Task template: doesn't start with/);
 });
 
+test('a Task copy without Approach fails, whichever it is', () => {
+  const drop = (t) => t.replace(/^## Approach\n<!--.*-->\n\n/m, '');
+  assert.match(errorsAfter(TASK, drop), /Task: doc says .*Approach/);
+  assert.match(errorsAfter(`${GH}task.md`, drop), /task\.md: the text isn't the skill's template/);
+  assert.match(errorsAfter(`${TYPES_DIR}task.md`, (t) => t.replace(/^- \*\*Approach\.\*\*.*\n/m, '')), /Task guide: covers/);
+  assert.match(errorsAfter(DOC, (t) => t.replace('Context · Approach · ', 'Context · ')), /Task: doc says/);
+});
+
 test('a GitHub template that differs from the skill in one word of a hint fails, whichever side changed', () => {
   const want = /ISSUE_TEMPLATE\/task\.md: the text isn't the skill's template/;
   assert.match(errorsAfter(`${GH}task.md`, (t) => t.replace('would expect here', 'might expect here')), want);
@@ -162,7 +170,7 @@ test('a guide that misses a section, an "In" or an "Out", or is too long, fails'
   assert.match(guide((t) => t.replace(/^- \*\*Goal\.\*\*.*\n/m, '')), /Task guide: covers "Problem · Context/);
   assert.match(guide((t) => t.replace('**Goal.** In: ', '**Goal.** ')), /Task guide, Goal: doesn't start with "In:"/);
   assert.match(guide((t) => t.replace(' Out: how.', '')), /Task guide, Goal: doesn't say what stays out/);
-  assert.match(guide((t) => `${t}${'word '.repeat(700)}`), /Task guide: \d+ words, at most 700/);
+  assert.match(guide((t) => `${t}${'word '.repeat(700)}`), /Task guide: \d+ words, at most 850/);
 });
 
 test('an example that breaks a rule fails', () => {
@@ -175,7 +183,8 @@ test('an example that breaks a rule fails', () => {
   assert.match(task('## Goal\n', '## Goal\n<!-- x -->\n'), /Task example: a hint is left/);
   assert.match(task('## Goal\n', '## Goal\n…\n'), /Task example: a skeleton line is left/);
   assert.match(task('**Priority**: 60, set by the agent: it', '**Priority**: it'), /Task example: no Priority/);
-  assert.match(task('## Goal\n', `## Goal\n${'word '.repeat(60)}\n`), /Task example: \d+ words in the details, at most 300/);
+  assert.match(task('## Goal\n', `## Goal\n${'word '.repeat(150)}\n`), /Task example: \d+ words in the details, at most 400/);
+  assert.match(task('- **The name on every item, not behind a tap.** In', 'In'), /Task example: the Approach lists 1 choices, the top part has 0/);
   assert.match(task('Title: **The', 'Title: **feat(list): The'), /Task example: title .*only a Decision has a prefix/);
   assert.match(task('Title: **The', `Title: **${'x'.repeat(60)} The`), /Task example: title of \d+ characters/);
   assert.match(errorsAfter(`${TYPES_DIR}decision.md`, (t) => t.replace('**Decide: do', '**Do')), /Decision example: title/);

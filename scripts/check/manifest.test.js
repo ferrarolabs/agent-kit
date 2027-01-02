@@ -279,7 +279,7 @@ test('a missing link from the seed CLAUDE.md or the work-flow guide, or a missin
 test('kit-rules.md and account/CLAUDE.md link the same ADR for the three rules they share', () => {
   const kit = read('.claude/kit-rules.md');
   const account = read('account/CLAUDE.md');
-  for (const adr of ['0010-agents-recover-before-they-escalate.md', '0012-agents-own-their-pr-to-the-end.md', '0023-the-work-flow-from-an-idea-to-a-pr.md']) {
+  for (const adr of ['0010-agents-recover-before-they-escalate.md', '0012-agents-own-their-pr-to-the-end.md', '0051-one-stop-the-approach-is-attacked-before-ready.md']) {
     assert.ok(kit.includes(`docs/decisions/${adr}`), `kit-rules.md links ${adr}`);
     assert.ok(account.includes(`docs/decisions/${adr}`), `account/CLAUDE.md links ${adr}`);
   }
